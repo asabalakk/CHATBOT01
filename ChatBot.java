@@ -28,7 +28,7 @@ public class ChatBot {
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
                     <title>AI Chat Assistant</title>
                     <style>
-                        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+                        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100dvh; }
                         header { background: #1f1f1f; padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid #333; }
                         #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
                         .msg { max-width: 80%; padding: 10px 14px; border-radius: 15px; line-height: 1.4; white-space: pre-wrap; }
