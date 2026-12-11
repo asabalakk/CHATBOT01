@@ -115,9 +115,7 @@ public class ChatBot {
                             localStorage.setItem('ai_last_date', todayVN);
                             localStorage.setItem('ai_free_left', '3');
                         }
-                        const vipUntil = parseInt(localStorage.getItem('ai_vip_until') || '0');
-const isVip = Date.now() < vipUntil;
-let freeLeft = isVip ? 999999 : parseInt(localStorage.getItem('ai_free_left') ?? '3');
+                        let freeLeft = (Date.now() < parseInt(localStorage.getItem('ai_vip_until') || '0')) ? 999999 : parseInt(localStorage.getItem('ai_free_left') ?? '3');
                         let isVip = localStorage.getItem('ai_is_vip') === 'true';
 
                         function updateBadge() {
@@ -195,35 +193,7 @@ let freeLeft = isVip ? 999999 : parseInt(localStorage.getItem('ai_free_left') ??
                             chat.scrollTop = chat.scrollHeight;
                         }
                     </script>
-                <button onclick='nhapMaDev()' style='position:fixed;top:52px;right:12px;z-index:9999;padding:6px 10px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;'>🎁 Nhập mã 1 ngày</button>
-<script>
-async function nhapMaDev() {
-    const code = prompt('Nhập mã code miễn phí 1 ngày (24h): (Admin tạo mã gõ: ADMIN)');
-    if (!code) return;
-    if (code.trim().toUpperCase() === 'ADMIN') {
-        const pass = prompt('Nhập mật khẩu Nhà phát triển:');
-        if (!pass) return;
-        const r = await fetch('/gen-code?pass=' + encodeURIComponent(pass.trim()));
-        const newCode = await r.text();
-        if (newCode !== 'ERR') {
-            prompt('✅ MÃ MỚI (Dùng 1 lần - Hạn 24h). Copy gửi cho khách:', newCode);
-        } else {
-            alert('❌ Sai mật khẩu Admin!');
-        }
-        return;
-    }
-    const r = await fetch('/use-code?code=' + encodeURIComponent(code.trim()));
-    const txt = await r.text();
-    if (txt === 'OK') {
-        localStorage.setItem('ai_vip_until', (Date.now() + 24 * 60 * 60 * 1000).toString());
-        alert('✅ Kích hoạt thành công! Bạn được miễn phí 1 ngày không giới hạn câu hỏi.');
-        location.reload();
-    } else {
-        alert('❌ Mã code không đúng hoặc đã sử dụng!');
-    }
-}
-</script>
-</body>
+                <button onclick='nhapMaDev()' style='position:fixed;top:52px;right:12px;z-index:9999;padding:6px 10px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;'>🎁 Nhập mã 1 ngày</button><script>async function nhapMaDev(){const c=prompt('Nhập mã miễn phí 1 ngày (Admin gõ: ADMIN):');if(!c)return;if(c.trim().toUpperCase()==='ADMIN'){const p=prompt('Mật khẩu Admin:');if(!p)return;const r=await fetch('/gen-code?pass='+encodeURIComponent(p.trim()));const nc=await r.text();if(nc!=='ERR')prompt('✅ MÃ MỚI (Dùng 1 lần - Hạn 24h):',nc);else alert('❌ Sai mật khẩu!');return;}const r=await fetch('/use-code?code='+encodeURIComponent(c.trim()));if((await r.text())==='OK'){localStorage.setItem('ai_vip_until',(Date.now()+86400000).toString());alert('✅ Kích hoạt VIP 1 ngày thành công!');location.reload();}else alert('❌ Mã không đúng hoặc đã dùng!');}</script></body>
                 </html>
                 """;
             sendResponse(exchange, html, "text/html; charset=UTF-8");
