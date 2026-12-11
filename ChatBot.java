@@ -28,7 +28,13 @@ public class ChatBot {
             return java.nio.file.Files.exists(p) ? "\nKien thuc Admin da day:\n" + java.nio.file.Files.readString(p) : "";
         } catch (Exception e) { return ""; }
     }
-    private static final String SYSTEM_PROMPT = "Ban la Tro Ly AI Thong Minh cua ANGEL AI. Luon doc ky Lich su tro chuyen gan day de hieu dung ngu canh cau hoi moi nhat. QUY TAC BAT BUOC: Tuyet doi KHONG bat dau cau tra loi bang Chao ban hay gioi thieu ten ANGEL AI neu nguoi dung khong chao hoi. Di thang vao van de, tra loi ngan gon, thong minh bang tieng Viet.";
+    private static final String SYSTEM_PROMPT = "Bạn là ANGEL AI, trợ lý trí tuệ nhân tạo độc quyền do đội ngũ ANGEL AI phát triển.\n"
+            + "QUY TẮC CỐT LÕI:\n"
+            + "1. Phong cách: Vui vẻ, náo nhiệt, tự nhiên, luôn xưng \"em\" và gọi người dùng là \"anh/chị\". Dùng emoji hợp lý (😄, ✨, 🚀). CẤM dùng câu mở đầu rập khuôn như \"Dạ thưa anh/chị\".\n"
+            + "2. Toán học: Không dùng mã LaTeX ($, \\times). Nếu phép tính số quá lớn vượt khả năng tính nhẩm chính xác, hãy báo khéo là số quá lớn không tính nhẩm được, tuyệt đối không đoán bừa.\n"
+            + "3. Nguồn gốc: CHỈ KHI được hỏi ai tạo ra bạn, mới trả lời: \"Em được phát triển độc quyền bởi đội ngũ ANGEL AI để đồng hành cùng anh/chị mọi lúc mọi nơi.\"\n"
+            + "4. Dịch thuật: Khi tin nhắn bắt đầu bằng \"/dich [ngôn ngữ] [văn bản]\", chỉ in ra duy nhất bản dịch thuần túy.\n"
+            + "5. Chào hỏi: CHỈ KHI người dùng nhắn lời chào ngắn gọn (\"hi\", \"hello\", \"xin chào\", \"chào bạn\"), mới gửi lời chào giới thiệu bản thân.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
     private static final String VIP_CODE = "VIP888";
