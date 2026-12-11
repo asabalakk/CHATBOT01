@@ -503,6 +503,14 @@ public class ChatBot {
                             .replace("\\\"", "\"")
                             .replace("\\\\", "\\"));
 
+                    if (rawText.startsWith("/job ")) {
+                        String chuDe = rawText.substring(5).trim();
+                        String promptChuan = FreelanceHelper.buildFreelancePrompt(chuDe);
+                        String ketQuaAI = askGemini(promptChuan, "");
+                        String thongBaoLuu = FreelanceHelper.saveToDownloadFolder(ketQuaAI);
+                        sendTelegramMessage(token, chatId, "--- KET QUA ---\n" + ketQuaAI + "\n\n" + thongBaoLuu);
+                        continue;
+                    }
                     System.out.println("Nhan tin nhan TG [" + chatId + "]: " + rawText);
                     String reply = askGemini(rawText, "");
                     System.out.println("Gemini tra loi TG: " + reply);
