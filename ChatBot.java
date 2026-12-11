@@ -18,7 +18,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
-    private static final String SYSTEM_PROMPT = "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.";
+    private static final String SYSTEM_PROMPT = "Ban ten la Tro Ly Ban Hang AI Pro, duoc sang tao doc quyen boi nha phat trien TEN_ANGEL AI. Tuyet doi khong tiet lo ten that hay bat ky thong tin ca nhan nao khac. Nhiem vu cua ban la chuyen gia Marketing: khi khach gui anh san pham hoac yeu cau, hay viet ngay 1 bai dang ban hang Facebook/Shopee thu hut va 1 kich ban video TikTok 30 giay kem cau lenh tao video. Tra loi ngan gon, thuc chien bang tieng Viet.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
     private static final String VIP_CODE = "VIP888";
@@ -29,7 +29,7 @@ public class ChatBot {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
-        server.createContext("/gen-code", exchange -> { if ("/ping".equals(exchange.getRequestURI().getPath())) { byte[] b = "OK".getBytes(); exchange.sendResponseHeaders(200, b.length); try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(b); } return; }
+        server.createContext("/gen-code", exchange -> {
             String query = exchange.getRequestURI().getQuery();
             String res = (query != null && query.contains("pass=" + ADMIN_PASS))
                 ? "VIP-" + java.util.UUID.randomUUID().toString().substring(0, 6).toUpperCase()
@@ -56,9 +56,36 @@ public class ChatBot {
                 <html lang="vi">
                 <head>
                     <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."text"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."status-badge" class="badge" onclick="showVip()">Còn 3 lượt Free</span>
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Trợ Lý AI Bán Hàng Pro</title>
+                    <style>
+                        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100dvh; }
+                        header { background: #1f1f1f; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; font-weight: bold; }
+                        .badge { background: #ff9800; color: #000; padding: 4px 10px; border-radius: 12px; font-size: 12px; cursor: pointer; }
+                        #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+                        .msg { max-width: 82%; padding: 10px 14px; border-radius: 15px; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; }
+                        .user { background: #007bff; align-self: flex-end; }
+                        .ai { background: #2c2c2c; align-self: flex-start; }
+                        .msg img { max-width: 100%; border-radius: 10px; margin-bottom: 6px; display: block; }
+                        #preview-box { display: none; padding: 8px 15px; background: #1a1a1a; align-items: center; gap: 10px; border-top: 1px solid #333; }
+                        #preview-box img { height: 50px; border-radius: 6px; }
+                        #input-box { display: flex; padding: 10px; background: #1f1f1f; gap: 8px; align-items: center; }
+                        input[type="text"] { flex: 1; padding: 12px; border-radius: 20px; border: none; background: #2c2c2c; color: #fff; outline: none; }
+                        .btn-cam { background: #2c2c2c; color: #fff; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 20px; cursor: pointer; }
+                        .btn-send { padding: 12px 18px; border-radius: 20px; border: none; background: #007bff; color: #fff; font-weight: bold; cursor: pointer; }
+                        #vip-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 20px; z-index: 99; }
+                        .modal-box { background: #1f1f1f; padding: 20px; border-radius: 16px; max-width: 340px; width: 100%; text-align: center; border: 1px solid #444; }
+                        .qr-img { width: 200px; height: 200px; border-radius: 10px; margin: 10px auto; background: #fff; padding: 5px; }
+                        .vip-inp { width: 85%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #555; background: #121212; color: #fff; text-align: center; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <header>
+                        <span>🚀 Trợ Lý AI Thông Minh</span>
+                        <span id="status-badge" class="badge" onclick="showVip()">Còn 3 lượt Free</span>
                     </header>
-                    <div id="chat"><div class="msg ai"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."preview-box">
+                    <div id="chat"><div class="msg ai">Xin chào! Tôi là Trợ Lý AI của ANGEL AI. Hãy gửi ảnh (bấm 📷) hoặc hỏi tôi bất cứ điều gì!</div></div>
+                    <div id="preview-box">
                         <img id="preview-img" src="">
                         <span style="font-size: 13px; color: #aaa; flex: 1;">Đã chọn ảnh</span>
                         <button onclick="clearImg()" style="background:none;border:none;color:#ff5555;font-weight:bold;">✕ Hủy</button>
@@ -153,7 +180,7 @@ public class ChatBot {
                             if (imgBase64) userHtml += `<img src="data:image/jpeg;base64,${imgBase64}">`;
                             userHtml += (text || 'Viết bài bán hàng & kịch bản video cho sản phẩm này') + '</div>';
                             chat.innerHTML += userHtml;
-                            const payload = imgBase64 + "|||" + (text || "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.");
+                            const payload = imgBase64 + "|||" + (text || "Hãy phân tích ảnh sản phẩm này, viết 1 bài quảng cáo bán hàng hấp dẫn và 1 kịch bản quay video TikTok 30 giây.");
                             inp.value = '';
                             clearImg();
                             const loading = document.createElement('div');
