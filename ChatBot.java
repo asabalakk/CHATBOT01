@@ -298,7 +298,7 @@ public class ChatBot {
         long lastUpdateId = 0;
         while (true) {
             try {
-                String url = "https://telegram.org" + token + "/getUpdates?offset=" + (lastUpdateId + 1) + "&timeout=20";
+                String url = "https://api.telegram.org/bot" + token + "/getUpdates?offset=" + (lastUpdateId + 1) + "&timeout=20";
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(url)).GET().build();
                 HttpResponse<String> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
                 String body = res.body();
@@ -326,7 +326,7 @@ public class ChatBot {
 
     private static void sendTelegramMessage(String token, String chatId, String text) {
         try {
-            String url = "https://telegram.org" + token + "/sendMessage";
+            String url = "https://api.telegram.org/bot" + token + "/sendMessage";
             String json = "{\"chat_id\":" + chatId + ",\"text\":\"" + escapeJson(text) + "\"}";
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(url))
