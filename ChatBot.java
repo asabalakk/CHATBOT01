@@ -18,6 +18,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
+    private static final java.util.List<String> CHAT_HISTORY = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     private static final String SYSTEM_PROMPT = "Ban la Tro Ly AI Thong Minh cua ANGEL AI. Luon doc ky Lich su tro chuyen gan day de hieu dung ngu canh cau hoi moi nhat. QUY TAC BAT BUOC: Tuyet doi KHONG bat dau cau tra loi bang Chao ban hay gioi thieu ten ANGEL AI neu nguoi dung khong chao hoi. Di thang vao van de, tra loi ngan gon, thong minh bang tieng Viet.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
@@ -185,7 +186,7 @@ public class ChatBot {
                             clearImg();
                             const loading = document.createElement('div');
                             loading.className = 'msg ai';
-                            loading.innerText = 'Đang lên ý tưởng chốt đơn...';
+                            loading.innerText = 'Đang lên ý tưởng suy nghĩ...';
                             chat.appendChild(loading);
                             chat.scrollTop = chat.scrollHeight;
                             const res = await fetch('/chat', { method: 'POST', body: payload });
@@ -234,7 +235,10 @@ public class ChatBot {
         if (apiKey == null || apiKey.isEmpty()) return "Loi: Chua cai dat GEMINI_API_KEY!";
         try {
             String url = "https://generativelanguage" + ".googleapis" + ".com/v1beta/models/" + MODEL + ":generateContent?key=" + apiKey;
-            String fullPrompt = escapeJson(SYSTEM_PROMPT + "\nYeu cau: " + prompt);
+            String histStr = String.join("\n", CHAT_HISTORY);
+            CHAT_HISTORY.add("Nguoi dung: " + prompt);
+            while (CHAT_HISTORY.size() > 8) CHAT_HISTORY.remove(0);
+            String fullPrompt = escapeJson(SYSTEM_PROMPT + (histStr.isEmpty() ? "" : "\nLich su tro chuyen gan day:\n" + histStr) + "\nNguoi dung: " + prompt);
             String jsonBody;
             if (base64Img != null && !base64Img.isEmpty()) {
                 jsonBody = "{\"contents\": [{\"parts\": [{\"text\": \"" + fullPrompt + "\"}, {\"inline_data\": {\"mime_type\": \"image/jpeg\", \"data\": \"" + base64Img + "\"}}]}]}";
