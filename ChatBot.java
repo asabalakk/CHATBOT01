@@ -1,3 +1,5 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
@@ -270,7 +272,9 @@ public class ChatBot {
                 }
                 return "❌ Sai mật khẩu! Nhập: /xemnao <mật_khẩu>";
             }
-            if (pLow.startsWith("/xoadong ")) {
+            String kqToan = tinhToanNhanh(pTrim);
+        if (kqToan != null) return kqToan;
+        if (pLow.startsWith("/xoadong ")) {
                 String rest = pTrim.substring(9).trim();
                 if (rest.startsWith(ADMIN_PASS + " ")) {
                     try {
@@ -399,4 +403,30 @@ public class ChatBot {
         m.appendTail(sb);
         return sb.toString();
     }
+
+    private static String tinhToanNhanh(String input) {
+        String clean = input.replaceAll("\\s+", "").replace("÷", "/").replace(":", "/").replace("x", "*").replace("X", "*");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(-?\\d+(?:\\.\\d+)?)([+\\-*/])(-?\\d+(?:\\.\\d+)?)$").matcher(clean);
+        if (m.matches()) {
+            try {
+                BigDecimal s1 = new BigDecimal(m.group(1));
+                String op = m.group(2);
+                BigDecimal s2 = new BigDecimal(m.group(3));
+                BigDecimal kq;
+                switch (op) {
+                    case "+": kq = s1.add(s2); break;
+                    case "-": kq = s1.subtract(s2); break;
+                    case "*": kq = s1.multiply(s2); break;
+                    case "/":
+                        if (s2.compareTo(BigDecimal.ZERO) == 0) return "Ối anh/chị ơi, số nào chia cho 0 cũng không tính được đâu ạ! 😄";
+                        kq = s1.divide(s2, 6, RoundingMode.HALF_UP).stripTrailingZeros();
+                        break;
+                    default: return null;
+                }
+                return "Tính xong ngay cho anh/chị đây ạ! 🚀\n👉 Kết quả là: " + kq.toPlainString() + " ✨";
+            } catch (Exception e) { return null; }
+        }
+        return null;
+    }
+
 }
