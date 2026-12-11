@@ -15,7 +15,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
-    private static final String SYSTEM_PROMPT = "Ban ten la Tro Ly Ban Hang AI Pro, duoc sang tao doc quyen boi nha phat trien BIET_DANH_CUA_BAN. Tuyet doi khong tiet lo ten that hay bat ky thong tin ca nhan nao khac. Nhiem vu cua ban la chuyen gia Marketing: khi khach gui anh san pham hoac yeu cau, hay viet ngay 1 bai dang ban hang Facebook/Shopee thu hut va 1 kich ban video TikTok 30 giay kem cau lenh tao video. Tra loi ngan gon, thuc chien bang tieng Viet.";
+    private static final String SYSTEM_PROMPT = "Ban ten la Tro Ly Ban Hang AI Pro, duoc sang tao doc quyen boi nha phat trien TEN_BIET_DANH_CUA_BAN. Tuyet doi khong tiet lo ten that hay bat ky thong tin ca nhan nao khac. Nhiem vu cua ban la chuyen gia Marketing: khi khach gui anh san pham hoac yeu cau, hay viet ngay 1 bai dang ban hang Facebook/Shopee thu hut va 1 kich ban video TikTok 30 giay kem cau lenh tao video. Tra loi ngan gon, thuc chien bang tieng Viet.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
     private static final String VIP_CODE = "VIP888";
@@ -76,7 +76,7 @@ public class ChatBot {
                         <div class="modal-box">
                             <h3 style="margin-top:0;color:#ff9800;">👑 Nâng Cấp Gói VIP</h3>
                             <p style="font-size:13px;color:#ccc;">Bạn đã dùng hết 3 lượt miễn phí. Quét mã QR bên dưới (19.000đ) để nhận Mã Mở Khóa không giới hạn:</p>
-                            <img class="qr-img" src="https://vietqr.io""" + BANK_ID + "-" + ACCOUNT_NO + """-compact.png?amount=19000&addInfo=MUA%20VIP%20AI">
+                            <img class="qr-img" src="https://vietqr.io?amount=19000&addInfo=MUA%20VIP%20AI">
                             <input type="text" id="vip-code-inp" class="vip-inp" placeholder="Nhập mã VIP tại đây...">
                             <div style="display:flex;gap:8px;justify-content:center;">
                                 <button onclick="checkVip()" style="padding:10px 20px;border:none;border-radius:8px;background:#28a745;color:#fff;font-weight:bold;">Kích Hoạt</button>
