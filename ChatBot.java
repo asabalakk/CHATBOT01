@@ -1,3 +1,59 @@
+     server.setExecutor(null);
+     server.start();
+     System.out.println("Web Server dang chay tai cong: " + port);
+
+     // Chay song song Telegram Bot
+     new Thread(ChatBot::startTelegramBot).start();
+    private static void startTelegramBot() {
+        String token = System.getenv("TELEGRAM_TOKEN");
+        if (token == null || token.isEmpty()) {
+            System.out.println("Chua cau hinh TELEGRAM_TOKEN!");
+            return;
+        }
+        System.out.println("Dang khoi dong Telegram Bot...");
+        long lastUpdateId = 0;
+        while (true) {
+            try {
+                String url = "https://telegram.org" + token + "/getUpdates?offset=" + (lastUpdateId + 1) + "&timeout=20";
+                HttpRequest req = HttpRequest.newBuilder().uri(URI.create(url)).GET().build();
+                HttpResponse<String> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+                String body = res.body();
+
+                Matcher mId = Pattern.compile("\"update_id\":(\\d+)").matcher(body);
+                Matcher mChat = Pattern.compile("\"chat\":\\{\"id\":(-?\\d+)").matcher(body);
+                Matcher mText = Pattern.compile("\"text\":\"((?:\\\\.|[^\"\\\\])*)\"").matcher(body);
+
+                while (mId.find() && mChat.find() && mText.find()) {
+                    lastUpdateId = Long.parseLong(mId.group(1));
+                    String chatId = mChat.group(1);
+                    String rawText = mText.group(1)
+                            .replace("\\n", "\n")
+                            .replace("\\\"", "\"")
+                            .replace("\\\\", "\\");
+
+                    String reply = askGemini(rawText, "");
+                    sendTelegramMessage(token, chatId, reply);
+                }
+            } catch (Exception e) {
+                try { Thread.sleep(3000); } catch (InterruptedException ignored) {}
+            }
+        }
+    }
+
+    private static void sendTelegramMessage(String token, String chatId, String text) {
+        try {
+            String url = "https://telegram.org" + token + "/sendMessage";
+            String json = "{\"chat_id\":" + chatId + ",\"text\":\"" + escapeJson(text) + "\"}";
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+            CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {
+            System.out.println("Loi gui tin nhan Telegram: " + e.getMessage());
+        }
+    }
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
