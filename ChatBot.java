@@ -297,7 +297,7 @@ public class ChatBot {
     if (res.startsWith('OK24H|')) {
       const gift = res.split('|')[1];
       addVipHours(24);
-      prompt('🎉 Kích hoạt VIP 24h thành công!\n🎁 Quà tặng kèm 1 CODE MIỄN PHÍ 3 TIẾNG cho bạn bè (Sao chép bên dưới):', gift);
+      prompt('🎉 Kích hoạt VIP 24h thành công! Quà tặng kèm 1 CODE MIỄN PHÍ 3 TIẾNG cho bạn bè (Sao chép bên dưới):', gift);
       location.reload();
     } else if (res === 'OK3H') {
       addVipHours(3);
@@ -309,7 +309,7 @@ public class ChatBot {
   });
 
   document.getElementById('btnRefCode').addEventListener('click', async function() {
-    const input = prompt('🎁 MÃ GIỚI THIỆU CỦA BẠN LÀ: ' + myRef + '\n(Gửi mã này cho bạn bè nhập để cả 2 cùng nhận +2 giờ VIP!)\n\n👉 Nếu bạn có mã của bạn bè, hãy nhập vào ô dưới đây để nhận ngay +2 giờ VIP:', '');
+    const input = prompt('🎁 MÃ GIỚI THIỆU CỦA BẠN LÀ: ' + myRef + ' | Gửi mã này cho bạn bè để cả 2 cùng nhận +2h VIP! Nhập mã của bạn bè vào dưới đây để nhận +2h:', '');
     if (!input || !input.trim()) return;
     const ref = input.trim().toUpperCase();
     if (ref === myRef) { alert('❌ Bạn không thể tự nhập mã giới thiệu của chính mình!'); return; }
