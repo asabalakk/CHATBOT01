@@ -55,17 +55,57 @@ public class ChatBot {
             exchange.sendResponseHeaders(200, bytes.length);
             try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
         });
+        final java.util.Map<String, Long> REF_REWARDS = new java.util.concurrent.ConcurrentHashMap<>();
+        final java.util.Set<String> USED_REFS = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
+
         server.createContext("/use-code", exchange -> {
             String query = exchange.getRequestURI().getQuery();
             String res = "ERR";
             if (query != null && query.startsWith("code=")) {
-                String code = query.substring(5).trim().toUpperCase();
-                if (VALID_CODES.remove(code)) res = "OK";
+                String c = java.net.URLDecoder.decode(query.substring(5), java.nio.charset.StandardCharsets.UTF_8).trim().toUpperCase();
+                if (VALID_CODES.remove(c)) {
+                    if (c.startsWith("FREE3H-")) {
+                        res = "OK3H";
+                    } else {
+                        String gift3h = "FREE3H-" + Integer.toHexString((int)(Math.random()*0xFFFFFF)).toUpperCase();
+                        VALID_CODES.add(gift3h);
+                        res = "OK24H|" + gift3h;
+                    }
+                }
             }
             byte[] bytes = res.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(200, bytes.length);
             try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
         });
+        
+        server.createContext("/ref", exchange -> {
+            String query = exchange.getRequestURI().getQuery();
+            String res = "ERR";
+            if (query != null) {
+                String action = "", myId = "", targetRef = "";
+                for (String p : query.split("&")) {
+                    if (p.startsWith("act=")) action = p.substring(4);
+                    if (p.startsWith("me=")) myId = p.substring(3).toUpperCase();
+                    if (p.startsWith("ref=")) targetRef = p.substring(4).toUpperCase();
+                }
+                if ("check".equals(action) && !myId.isEmpty()) {
+                    Long bonus = REF_REWARDS.remove(myId);
+                    res = (bonus != null && bonus > 0) ? String.valueOf(bonus) : "0";
+                } else if ("claim".equals(action) && !myId.isEmpty() && targetRef.startsWith("REF-") && targetRef.length() >= 8) {
+                    if (!targetRef.equals(myId) && !USED_REFS.contains(myId)) {
+                        USED_REFS.add(myId);
+                        REF_REWARDS.merge(targetRef, 7200000L, Long::sum);
+                        res = "OK";
+                    } else if (USED_REFS.contains(myId)) {
+                        res = "USED";
+                    }
+                }
+            }
+            byte[] bytes = res.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
+        });
+
         server.createContext("/", exchange -> {
             String html = """
                 <!DOCTYPE html>
@@ -209,7 +249,98 @@ public class ChatBot {
                             chat.scrollTop = chat.scrollHeight;
                         }
                     </script>
-                <button id='btnDevCode' type='button' style='position:fixed;top:52px;right:12px;z-index:999999;padding:6px 12px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);'>🎁 Nhập mã 1 ngày</button><script>document.getElementById('btnDevCode').addEventListener('click',async function(){const c=prompt('Nhập mã miễn phí 1 ngày (Admin gõ: ADMIN):');if(!c)return;if(c.trim().toUpperCase()==='ADMIN'){const p=prompt('Mật khẩu Admin:');if(!p)return;const r=await fetch('/gen-code?pass='+encodeURIComponent(p.trim()));const nc=await r.text();if(nc!=='ERR')prompt('✅ MÃ MỚI (Dùng 1 lần - Hạn 24h):',nc);else alert('❌ Sai mật khẩu!');return;}const r=await fetch('/use-code?code='+encodeURIComponent(c.trim()));if((await r.text())==='OK'){localStorage.setItem('ai_vip_until',(Date.now()+86400000).toString());alert('✅ Kích hoạt VIP 1 ngày thành công!');location.reload();}else alert('❌ Mã không đúng hoặc đã dùng!');});(function(){const u=parseInt(localStorage.getItem('ai_vip_until')||'0');if(Date.now()<u){setInterval(()=>{const d=u-Date.now();if(d<=0)return;const h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000);document.querySelectorAll('span,div,button').forEach(el=>{if(el.children.length===0&&el.textContent.includes('lượt Free'))el.textContent='👑 VIP: Còn '+h+'g '+m+'p';});},1000);}setInterval(()=>{document.querySelectorAll('div').forEach(el=>{if(el.children.length===0&&el.textContent.trim().length>40&&!el.dataset.cp&&!el.textContent.includes('Xin chào!')){el.dataset.cp='1';const b=document.createElement('button');b.textContent='📋 Copy';b.style.cssText='display:block;margin-top:8px;padding:4px 10px;background:#374151;color:#fff;border:1px solid #4b5563;border-radius:6px;font-size:12px;cursor:pointer;';b.onclick=()=>{navigator.clipboard.writeText(el.innerText.replace('📋 Copy','').trim());b.textContent='✅ Đã copy!';setTimeout(()=>b.textContent='📋 Copy',2000);};el.appendChild(b);}});},1000);})();</script><script>(function(){window._hist=[];const of=window.fetch;window.fetch=async function(u,o){const url=String(u);if(o&&o.method==='POST'&&o.body&&!url.includes('verify')&&!url.includes('code')){try{const j=JSON.parse(o.body);const k=j.prompt!==undefined?'prompt':(j.message!==undefined?'message':'text');const raw=j[k];if(raw){if(window._hist.length>0){j[k]='Lich su tro chuyen:\n'+window._hist.slice(-6).join('\n')+'\nKhach hoi tiep: '+raw;o.body=JSON.stringify(j);}const res=await of.apply(this,arguments);const cl=res.clone();cl.text().then(t=>{try{const rj=JSON.parse(t);const ans=rj.reply||rj.response||rj.text||rj.answer||t;window._hist.push('Khach: '+raw,'AI: '+String(ans).slice(0,300));}catch(e){window._hist.push('Khach: '+raw,'AI: '+t.slice(0,300));}});return res;}}catch(e){}}return of.apply(this,arguments);};})();</script></body>
+                <button id='btnDevCode' type='button' style='position:fixed;top:52px;right:12px;z-index:999999;padding:6px 12px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);'>🎟 Nhập mã VIP</button>
+<button id='btnRefCode' type='button' style='position:fixed;top:88px;right:12px;z-index:999999;padding:6px 12px;background:#f59e0b;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);'>🎁 Giới thiệu +2h</button>
+<script>
+(function(){
+  let myRef = localStorage.getItem('ai_my_ref');
+  if (!myRef) {
+    myRef = 'REF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    localStorage.setItem('ai_my_ref', myRef);
+  }
+  function addVipHours(hours) {
+    const now = Date.now();
+    const cur = parseInt(localStorage.getItem('ai_vip_until') || '0');
+    const base = cur > now ? cur : now;
+    localStorage.setItem('ai_vip_until', (base + hours * 3600000).toString());
+    localStorage.setItem('ai_is_vip', 'true');
+  }
+  setInterval(async () => {
+    try {
+      const r = await fetch('/ref?act=check&me=' + encodeURIComponent(myRef));
+      const ms = parseInt(await r.text());
+      if (ms > 0) {
+        const now = Date.now();
+        const cur = parseInt(localStorage.getItem('ai_vip_until') || '0');
+        localStorage.setItem('ai_vip_until', ((cur > now ? cur : now) + ms).toString());
+        localStorage.setItem('ai_is_vip', 'true');
+        alert('🎉 Bạn vừa nhận được +' + (ms/3600000) + ' giờ VIP từ bạn bè giới thiệu!');
+        location.reload();
+      }
+    } catch(e) {}
+  }, 8000);
+
+  document.getElementById('btnDevCode').addEventListener('click', async function() {
+    const c = prompt('Nhập mã VIP 24h hoặc mã quà tặng 3h (Admin gõ ADMIN):');
+    if (!c) return;
+    if (c.trim().toUpperCase() === 'ADMIN') {
+      const p = prompt('Mật khẩu Admin:');
+      if (!p) return;
+      const r = await fetch('/gen-code?pass=' + encodeURIComponent(p.trim()));
+      const t = await r.text();
+      if (t !== 'ERR') prompt('✅ MÃ VIP 24H MỚI (Tự động tặng kèm mã 3h khi khách kích hoạt):', t);
+      else alert('❌ Sai mật khẩu!');
+      return;
+    }
+    const r = await fetch('/use-code?code=' + encodeURIComponent(c.trim()));
+    const res = await r.text();
+    if (res.startsWith('OK24H|')) {
+      const gift = res.split('|')[1];
+      addVipHours(24);
+      prompt('🎉 Kích hoạt VIP 24h thành công!\n🎁 Quà tặng kèm 1 CODE MIỄN PHÍ 3 TIẾNG cho bạn bè (Sao chép bên dưới):', gift);
+      location.reload();
+    } else if (res === 'OK3H') {
+      addVipHours(3);
+      alert('🎉 Kích hoạt thành công mã quà tặng 3 GIỜ VIP!');
+      location.reload();
+    } else {
+      alert('❌ Mã VIP không đúng hoặc đã sử dụng!');
+    }
+  });
+
+  document.getElementById('btnRefCode').addEventListener('click', async function() {
+    const input = prompt('🎁 MÃ GIỚI THIỆU CỦA BẠN LÀ: ' + myRef + '\n(Gửi mã này cho bạn bè nhập để cả 2 cùng nhận +2 giờ VIP!)\n\n👉 Nếu bạn có mã của bạn bè, hãy nhập vào ô dưới đây để nhận ngay +2 giờ VIP:', '');
+    if (!input || !input.trim()) return;
+    const ref = input.trim().toUpperCase();
+    if (ref === myRef) { alert('❌ Bạn không thể tự nhập mã giới thiệu của chính mình!'); return; }
+    const r = await fetch('/ref?act=claim&me=' + encodeURIComponent(myRef) + '&ref=' + encodeURIComponent(ref));
+    const res = await r.text();
+    if (res === 'OK') {
+      addVipHours(2);
+      alert('🎉 Nhập mã giới thiệu thành công! Bạn và người giới thiệu đều được cộng +2 GIỜ VIP!');
+      location.reload();
+    } else if (res === 'USED') {
+      alert('⚠️ Bạn đã từng nhập mã giới thiệu trước đó rồi!');
+    } else {
+      alert('❌ Mã giới thiệu không hợp lệ (Mã đúng có dạng REF-XXXXXX)!');
+    }
+  });
+
+  const u = parseInt(localStorage.getItem('ai_vip_until') || '0');
+  if (Date.now() < u) {
+    setInterval(() => {
+      const d = u - Date.now();
+      if (d <= 0) { localStorage.removeItem('ai_is_vip'); return; }
+      const h = Math.floor(d / 3600000), m = Math.floor((d % 3600000) / 60000);
+      document.querySelectorAll('span,div,button').forEach(el => {
+        if (el.children.length === 0 && el.textContent.includes('lượt Free'))
+          el.textContent = '👑 VIP: Còn ' + h + 'g ' + m + 'p';
+      });
+    }, 1000);
+  }
+})();
+</script>
+<script>(function(){window._hist=[];const of=window.fetch;window.fetch=async function(u,o){const url=String(u);if(o&&o.method==='POST'&&o.body&&!url.includes('verify')&&!url.includes('code')){try{const j=JSON.parse(o.body);const k=j.prompt!==undefined?'prompt':(j.message!==undefined?'message':'text');const raw=j[k];if(raw){if(window._hist.length>0)j[k]='Lich su tro chuyen:\n'+window._hist.slice(-6).join('\n')+'\nKhach hoi tiep: '+raw;o.body=JSON.stringify(j);}const res=await of.apply(this,arguments);const cl=res.clone();cl.text().then(t=>{try{const rj=JSON.parse(t);const ans=rj.reply||rj.response||rj.text||rj.answer||t;window._hist.push('Khach: '+raw,'AI: '+t.slice(0,300));}catch(e){window._hist.push('Khach: '+raw,'AI: '+t.slice(0,300));}});return res;}catch(e){}}return of.apply(this,arguments);};})();</script></body>
                 </html>
                 """;
             sendResponse(exchange, html, "text/html; charset=UTF-8");
