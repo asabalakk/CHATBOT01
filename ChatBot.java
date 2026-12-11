@@ -362,7 +362,7 @@ public class ChatBot {
 
                 Matcher mId = Pattern.compile("\"update_id\":(\\d+)").matcher(body);
                 Matcher mChat = Pattern.compile("\"chat\":\\{\"id\":(-?\\d+)").matcher(body);
-                Matcher mText = Pattern.compile("\"text\":\"((?:\\\\.|[^\"\\\\])*)\"").matcher(body);
+                Matcher mText = Pattern.compile("\"text\":\"((?:\\\\.|[^\"\\\\]+)*)\"").matcher(body);
 
                 while (mId.find() && mChat.find() && mText.find()) {
                     lastUpdateId = Long.parseLong(mId.group(1));
