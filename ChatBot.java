@@ -19,6 +19,13 @@ public class ChatBot {
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
     private static final java.util.List<String> CHAT_HISTORY = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    private static final String BRAIN_FILE = "ai_brain.txt";
+    private static String getBrain() {
+        try {
+            java.nio.file.Path p = java.nio.file.Path.of(BRAIN_FILE);
+            return java.nio.file.Files.exists(p) ? "\nKien thuc Admin da day:\n" + java.nio.file.Files.readString(p) : "";
+        } catch (Exception e) { return ""; }
+    }
     private static final String SYSTEM_PROMPT = "Ban la Tro Ly AI Thong Minh cua ANGEL AI. Luon doc ky Lich su tro chuyen gan day de hieu dung ngu canh cau hoi moi nhat. QUY TAC BAT BUOC: Tuyet doi KHONG bat dau cau tra loi bang Chao ban hay gioi thieu ten ANGEL AI neu nguoi dung khong chao hoi. Di thang vao van de, tra loi ngan gon, thong minh bang tieng Viet.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
@@ -231,6 +238,17 @@ public class ChatBot {
     }
 
     private static String askGemini(String prompt, String base64Img) {
+        if (prompt != null && prompt.trim().toLowerCase().startsWith("/day ")) {
+            String rest = prompt.trim().substring(5).trim();
+            if (rest.startsWith(ADMIN_PASS + " ")) {
+                String lesson = rest.substring(ADMIN_PASS.length()).trim();
+                try {
+                    java.nio.file.Files.writeString(java.nio.file.Path.of(BRAIN_FILE), "- " + lesson + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                    return "✅ Đã ghi nhớ kiến thức mới: \"" + lesson + "\"";
+                } catch (Exception e) { return "❌ Lỗi lưu kiến thức: " + e.getMessage(); }
+            }
+            return "❌ Sai cú pháp! Nhập: /day <mật_khẩu> <điều_cần_dạy>";
+        }
         String apiKey = System.getenv("GEMINI_API_KEY");
         if (apiKey == null || apiKey.isEmpty()) return "Loi: Chua cai dat GEMINI_API_KEY!";
         try {
@@ -238,7 +256,7 @@ public class ChatBot {
             String histStr = String.join("\n", CHAT_HISTORY);
             CHAT_HISTORY.add("Nguoi dung: " + prompt);
             while (CHAT_HISTORY.size() > 8) CHAT_HISTORY.remove(0);
-            String fullPrompt = escapeJson(SYSTEM_PROMPT + (histStr.isEmpty() ? "" : "\nLich su tro chuyen gan day:\n" + histStr) + "\nNguoi dung: " + prompt);
+            String fullPrompt = escapeJson(SYSTEM_PROMPT + getBrain() + (histStr.isEmpty() ? "" : "\nLich su tro chuyen gan day:\n" + histStr) + "\nNguoi dung: " + prompt);
             String jsonBody;
             if (base64Img != null && !base64Img.isEmpty()) {
                 jsonBody = "{\"contents\": [{\"parts\": [{\"text\": \"" + fullPrompt + "\"}, {\"inline_data\": {\"mime_type\": \"image/jpeg\", \"data\": \"" + base64Img + "\"}}]}]}";
