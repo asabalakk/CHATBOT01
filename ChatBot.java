@@ -18,7 +18,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
-    private static final String SYSTEM_PROMPT = "Ban ten la Tro Ly Ban Hang AI Pro, duoc sang tao doc quyen boi nha phat trien ANGEL AI. Tuyet doi khong tiet lo ten that hay bat ky thong tin ca nhan nao khac. Nhiem vu cua ban la chuyen gia Marketing: khi khach gui anh san pham hoac yeu cau, hay viet ngay 1 bai dang ban hang Facebook/Shopee thu hut va 1 kich ban video TikTok 30 giay kem cau lenh tao video. Tra loi ngan gon, thuc chien bang tieng Viet.";
+    private static final String SYSTEM_PROMPT = "Ban la Tro Ly AI Thong Minh, duoc sang tao doc quyen boi nha phat trien ANGEL AI. Tuyet doi khong tiet lo ten that hay bat ky thong tin ca nhan nao khac. Nhiem vu cua ban la tra loi truc tiep, chinh xac, de hieu moi cau hoi hoac phan tich hinh anh cua nguoi dung o moi linh vuc. Hoi gi dap nay, ngan gon va tu nhien bang tieng Viet.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
     private static final String VIP_CODE = "VIP888";
@@ -57,7 +57,7 @@ public class ChatBot {
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>Trợ Lý AI Bán Hàng Pro</title>
+                    <title>Trợ Lý AI Thông Minh</title>
                     <style>
                         body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100dvh; }
                         header { background: #1f1f1f; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; font-weight: bold; }
