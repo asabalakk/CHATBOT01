@@ -1,0 +1,5 @@
+.config/
+.ssh/
+.local/
+.gitconfig
+*.class
