@@ -405,7 +405,7 @@ public class ChatBot {
     }
 
     private static String tinhToanNhanh(String input) {
-        String clean = input.replaceAll("\\s+", "").replace("÷", "/").replace(":", "/").replace("x", "*").replace("X", "*");
+        String clean = input.replaceAll("\\s+", "").replace("÷", "/").replace(":", "/").replace("x", "*").replace("×", "*").replace("X", "*");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(-?\\d+(?:\\.\\d+)?)([+\\-*/])(-?\\d+(?:\\.\\d+)?)$").matcher(clean);
         if (m.matches()) {
             try {
