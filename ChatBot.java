@@ -18,7 +18,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
-    private static final String SYSTEM_PROMPT = "Ban ten la Tro Ly Ban Hang AI Pro, duoc sang tao doc quyen boi nha phat trien TEN_Thịnh AI. Tuyet doi khong tiet lo ten that hay bat ky thong tin ca nhan nao khac. Nhiem vu cua ban la chuyen gia Marketing: khi khach gui anh san pham hoac yeu cau, hay viet ngay 1 bai dang ban hang Facebook/Shopee thu hut va 1 kich ban video TikTok 30 giay kem cau lenh tao video. Tra loi ngan gon, thuc chien bang tieng Viet.";
+    private static final String SYSTEM_PROMPT = "Bạn là Trợ Lý AI Thông Minh do Thịnh AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
     private static final String VIP_CODE = "VIP888";
@@ -57,7 +57,7 @@ public class ChatBot {
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>Trợ Lý AI Bán Hàng Pro</title>
+                    <title>Trợ Lý AI AI Pro</title>
                     <style>
                         body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100dvh; }
                         header { background: #1f1f1f; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; font-weight: bold; }
@@ -177,10 +177,7 @@ public class ChatBot {
                             if (!isVip) { freeLeft--; localStorage.setItem('ai_free_left', freeLeft); updateBadge(); }
 
                             let userHtml = '<div class="msg user">';
-                            if (imgBase64) userHtml += `<img src="data:image/jpeg;base64,${imgBase64}">`;
-                            userHtml += (text || 'Viết bài bán hàng & kịch bản video cho sản phẩm này') + '</div>';
-                            chat.innerHTML += userHtml;
-                            const payload = imgBase64 + "|||" + (text || "Hãy phân tích ảnh sản phẩm này, viết 1 bài quảng cáo bán hàng hấp dẫn và 1 kịch bản quay video TikTok 30 giây.");
+                            if (imgBase64) userHtml += `<img src="data:image/jpeg;base64,${imgBase64}"Bạn là Trợ Lý AI Thông Minh do Thịnh AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."|||" + (text || "Bạn là Trợ Lý AI Thông Minh do Thịnh AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.");
                             inp.value = '';
                             clearImg();
                             const loading = document.createElement('div');
