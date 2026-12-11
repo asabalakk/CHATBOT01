@@ -91,7 +91,21 @@ public class ChatBot {
                             localStorage.setItem('ai_last_date', todayVN);
                             localStorage.setItem('ai_free_left', '3');
                         }
-                        let freeLeft = parseInt(localStorage.getItem('ai_free_left') ?? '3');
+                        const vipUntil = parseInt(localStorage.getItem('ai_vip_until') || '0');
+const isVip = Date.now() < vipUntil;
+let freeLeft = isVip ? 999999 : parseInt(localStorage.getItem('ai_free_left') ?? '3');
+window.nhapMaDev = function() {
+    const code = prompt("Nhập mã code từ nhà phát triển để miễn phí 1 ngày (24h):");
+    if (!code) return;
+    const validCodes = ["DEV2026", "VIP1NGAY", "FREE24H"];
+    if (validCodes.includes(code.trim().toUpperCase())) {
+        localStorage.setItem('ai_vip_until', (Date.now() + 24 * 60 * 60 * 1000).toString());
+        alert("✅ Kích hoạt thành công! Bạn được miễn phí 1 ngày không giới hạn câu hỏi.");
+        location.reload();
+    } else {
+        alert("❌ Mã code không hợp lệ!");
+    }
+};
                         let isVip = localStorage.getItem('ai_is_vip') === 'true';
 
                         function updateBadge() {
@@ -169,7 +183,7 @@ public class ChatBot {
                             chat.scrollTop = chat.scrollHeight;
                         }
                     </script>
-                </body>
+                <button onclick="nhapMaDev()" style="position:fixed;bottom:12px;right:12px;z-index:9999;padding:8px 12px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🎁 Nhập mã 1 ngày</button></body>
                 </html>
                 """;
             sendResponse(exchange, html, "text/html; charset=UTF-8");
