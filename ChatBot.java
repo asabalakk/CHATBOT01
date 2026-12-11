@@ -185,7 +185,7 @@ public class ChatBot {
                             clearImg();
                             const loading = document.createElement('div');
                             loading.className = 'msg ai';
-                            loading.innerText = 'Đang lên ý tưởng chốt đơn...';
+                            loading.innerText = 'Đang lên ý tưởng suy nghĩ...';
                             chat.appendChild(loading);
                             chat.scrollTop = chat.scrollHeight;
                             const res = await fetch('/chat', { method: 'POST', body: payload });
