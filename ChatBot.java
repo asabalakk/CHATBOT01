@@ -18,7 +18,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
-    private static final String SYSTEM_PROMPT = "Bạn là Trợ Lý AI Thông Minh do Thịnh AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.";
+    private static final String SYSTEM_PROMPT = "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
     private static final String VIP_CODE = "VIP888";
@@ -177,7 +177,7 @@ public class ChatBot {
                             if (!isVip) { freeLeft--; localStorage.setItem('ai_free_left', freeLeft); updateBadge(); }
 
                             let userHtml = '<div class="msg user">';
-                            if (imgBase64) userHtml += `<img src="data:image/jpeg;base64,${imgBase64}"Bạn là Trợ Lý AI Thông Minh do Thịnh AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."|||" + (text || "Bạn là Trợ Lý AI Thông Minh do Thịnh AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.");
+                            if (imgBase64) userHtml += `<img src="data:image/jpeg;base64,${imgBase64}"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."|||" + (text || "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.");
                             inp.value = '';
                             clearImg();
                             const loading = document.createElement('div');
