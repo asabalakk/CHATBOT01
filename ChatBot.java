@@ -195,31 +195,31 @@ let freeLeft = isVip ? 999999 : parseInt(localStorage.getItem('ai_free_left') ??
                             chat.scrollTop = chat.scrollHeight;
                         }
                     </script>
-                <button onclick="nhapMaDev()" style="position:fixed;top:52px;right:12px;z-index:9999;padding:6px 10px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);">🎁 Nhập mã 1 ngày</button>
+                <button onclick='nhapMaDev()' style='position:fixed;top:52px;right:12px;z-index:9999;padding:6px 10px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;'>🎁 Nhập mã 1 ngày</button>
 <script>
 async function nhapMaDev() {
-    const code = prompt("Nhập mã code miễn phí 1 ngày (24h):\n(Nếu là Admin tạo mã, gõ: ADMIN)");
+    const code = prompt('Nhập mã code miễn phí 1 ngày (24h): (Admin tạo mã gõ: ADMIN)');
     if (!code) return;
-    if (code.trim().toUpperCase() === "ADMIN") {
-        const pass = prompt("Nhập mật khẩu Nhà phát triển:");
+    if (code.trim().toUpperCase() === 'ADMIN') {
+        const pass = prompt('Nhập mật khẩu Nhà phát triển:');
         if (!pass) return;
-        const r = await fetch("/gen-code?pass=" + encodeURIComponent(pass.trim()));
+        const r = await fetch('/gen-code?pass=' + encodeURIComponent(pass.trim()));
         const newCode = await r.text();
-        if (newCode !== "ERR") {
-            prompt("✅ ĐÃ TẠO MÃ MỚI (Dùng 1 lần - Hạn 24h). Copy mã gửi cho khách:", newCode);
+        if (newCode !== 'ERR') {
+            prompt('✅ MÃ MỚI (Dùng 1 lần - Hạn 24h). Copy gửi cho khách:', newCode);
         } else {
-            alert("❌ Sai mật khẩu Admin!");
+            alert('❌ Sai mật khẩu Admin!');
         }
         return;
     }
-    const r = await fetch("/use-code?code=" + encodeURIComponent(code.trim()));
+    const r = await fetch('/use-code?code=' + encodeURIComponent(code.trim()));
     const txt = await r.text();
-    if (txt === "OK") {
+    if (txt === 'OK') {
         localStorage.setItem('ai_vip_until', (Date.now() + 24 * 60 * 60 * 1000).toString());
-        alert("✅ Kích hoạt thành công! Bạn được miễn phí 1 ngày không giới hạn câu hỏi.");
+        alert('✅ Kích hoạt thành công! Bạn được miễn phí 1 ngày không giới hạn câu hỏi.');
         location.reload();
     } else {
-        alert("❌ Mã code không đúng hoặc đã có người sử dụng!");
+        alert('❌ Mã code không đúng hoặc đã sử dụng!');
     }
 }
 </script>
