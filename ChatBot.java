@@ -76,7 +76,7 @@ public class ChatBot {
                         <div class="modal-box">
                             <h3 style="margin-top:0;color:#ff9800;">👑 Nâng Cấp Gói VIP</h3>
                             <p style="font-size:13px;color:#ccc;">Bạn đã dùng hết 3 lượt miễn phí. Quét mã QR bên dưới (19.000đ) để nhận Mã Mở Khóa không giới hạn:</p>
-                            <img class="qr-img" src="https://vietqr.io?amount=19000&addInfo=MUA%20VIP%20AI">
+                            <img class="qr-img" src="https://img.vietqr.io/image/VBA-6609205303322-compact2.png?amount=19000&addInfo=MUA%20VIP%20AI&accountName=NGUYEN%20TRUONG%20THINH">
                             <input type="text" id="vip-code-inp" class="vip-inp" placeholder="Nhập mã VIP tại đây...">
                             <div style="display:flex;gap:8px;justify-content:center;">
                                 <button onclick="checkVip()" style="padding:10px 20px;border:none;border-radius:8px;background:#28a745;color:#fff;font-weight:bold;">Kích Hoạt</button>
