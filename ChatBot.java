@@ -239,16 +239,63 @@ public class ChatBot {
     }
 
     private static String askGemini(String prompt, String base64Img) {
-        if (prompt != null && prompt.trim().toLowerCase().startsWith("/day ")) {
-            String rest = prompt.trim().substring(5).trim();
-            if (rest.startsWith(ADMIN_PASS + " ")) {
-                String lesson = rest.substring(ADMIN_PASS.length()).trim();
-                try {
-                    java.nio.file.Files.writeString(java.nio.file.Path.of(BRAIN_FILE), "- " + lesson + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
-                    return "✅ Đã ghi nhớ kiến thức mới: \"" + lesson + "\"";
-                } catch (Exception e) { return "❌ Lỗi lưu kiến thức: " + e.getMessage(); }
+        if (prompt != null) {
+            String pTrim = prompt.trim();
+            String pLow = pTrim.toLowerCase();
+            if (pLow.startsWith("/day ")) {
+                String rest = pTrim.substring(5).trim();
+                if (rest.startsWith(ADMIN_PASS + " ")) {
+                    String lesson = rest.substring(ADMIN_PASS.length()).trim();
+                    try {
+                        java.nio.file.Files.writeString(java.nio.file.Path.of(BRAIN_FILE), "- " + lesson + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                        return "✅ Đã ghi nhớ kiến thức mới: \"" + lesson + "\"";
+                    } catch (Exception e) { return "❌ Lỗi lưu kiến thức: " + e.getMessage(); }
+                }
+                return "❌ Sai cú pháp! Nhập: /day <mật_khẩu> <điều_cần_dạy>";
             }
-            return "❌ Sai cú pháp! Nhập: /day <mật_khẩu> <điều_cần_dạy>";
+            if (pLow.startsWith("/xemnao")) {
+                String rest = pTrim.substring(7).trim();
+                if (rest.equals(ADMIN_PASS)) {
+                    try {
+                        java.nio.file.Path path = java.nio.file.Path.of(BRAIN_FILE);
+                        if (!java.nio.file.Files.exists(path)) return "📭 Bộ não hiện đang trống.";
+                        java.util.List<String> lines = java.nio.file.Files.readAllLines(path);
+                        if (lines.isEmpty()) return "📭 Bộ não hiện đang trống.";
+                        StringBuilder sb = new StringBuilder("🧠 DANH SÁCH KIẾN THỨC ĐÃ DẠY:\n\n");
+                        for (int i = 0; i < lines.size(); i++) {
+                            sb.append(i + 1).append(". ").append(lines.get(i)).append("\n");
+                        }
+                        return sb.toString();
+                    } catch (Exception e) { return "❌ Lỗi đọc não: " + e.getMessage(); }
+                }
+                return "❌ Sai mật khẩu! Nhập: /xemnao <mật_khẩu>";
+            }
+            if (pLow.startsWith("/xoadong ")) {
+                String rest = pTrim.substring(9).trim();
+                if (rest.startsWith(ADMIN_PASS + " ")) {
+                    try {
+                        int idx = Integer.parseInt(rest.substring(ADMIN_PASS.length()).trim()) - 1;
+                        java.nio.file.Path path = java.nio.file.Path.of(BRAIN_FILE);
+                        java.util.List<String> lines = new java.util.ArrayList<>(java.nio.file.Files.readAllLines(path));
+                        if (idx < 0 || idx >= lines.size()) return "❌ Số dòng không tồn tại!";
+                        String removed = lines.remove(idx);
+                        java.nio.file.Files.write(path, lines);
+                        return "🗑️ Đã xóa dòng " + (idx + 1) + ": " + removed;
+                    } catch (Exception e) { return "❌ Lỗi xóa dòng! Nhập: /xoadong <mật_khẩu> <số_thứ_tự>"; }
+                }
+                return "❌ Sai cú pháp! Nhập: /xoadong <mật_khẩu> <số_thứ_tự>";
+            }
+            if (pLow.startsWith("/xoanao")) {
+                String rest = pTrim.substring(7).trim();
+                if (rest.equals(ADMIN_PASS)) {
+                    try {
+                        java.nio.file.Files.writeString(java.nio.file.Path.of(BRAIN_FILE), "");
+                        CHAT_HISTORY.clear();
+                        return "🧹 Đã xóa sạch bộ nhớ não bộ và lịch sử trò chuyện!";
+                    } catch (Exception e) { return "❌ Lỗi xóa não: " + e.getMessage(); }
+                }
+                return "❌ Sai mật khẩu! Nhập: /xoanao <mật_khẩu>";
+            }
         }
         String apiKey = System.getenv("GEMINI_API_KEY");
         if (apiKey == null || apiKey.isEmpty()) return "Loi: Chua cai dat GEMINI_API_KEY!";
@@ -310,10 +357,10 @@ public class ChatBot {
                 while (mId.find() && mChat.find() && mText.find()) {
                     lastUpdateId = Long.parseLong(mId.group(1));
                     String chatId = mChat.group(1);
-                    String rawText = mText.group(1)
+                    String rawText = decodeUnicode(mText.group(1)
                             .replace("\\n", "\n")
                             .replace("\\\"", "\"")
-                            .replace("\\\\", "\\");
+                            .replace("\\\\", "\\"));
 
                     System.out.println("Nhan tin nhan TG [" + chatId + "]: " + rawText);
                     String reply = askGemini(rawText, "");
@@ -341,5 +388,15 @@ public class ChatBot {
         } catch (Exception e) {
             System.out.println("Loi gui tin nhan Telegram: " + e.getMessage());
         }
+    }
+
+    private static String decodeUnicode(String s) {
+        Matcher m = Pattern.compile("\\\\u([0-9a-fA-F]{4})").matcher(s);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            m.appendReplacement(sb, String.valueOf((char) Integer.parseInt(m.group(1), 16)));
+        }
+        m.appendTail(sb);
+        return sb.toString();
     }
 }
