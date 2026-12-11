@@ -11,6 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ChatBot {
+    private static final HttpClient CLIENT = HttpClient.newHttpClient();
     private static final String MODEL = "gemini-3.5-flash-lite";
     private static final String SYSTEM_PROMPT = "Ban la tro ly AI chuyen nghiep. Hay tra loi ngan gon, huu ich va than thien.";
 
@@ -97,7 +98,7 @@ public class ChatBot {
         String apiKey = System.getenv("GEMINI_API_KEY");
         if (apiKey == null || apiKey.isEmpty()) return "Loi: Chua cai dat GEMINI_API_KEY tren he thong!";
         try {
-            HttpClient client = HttpClient.newHttpClient();
+            
             String url = "https://generativelanguage" + ".googleapis" + ".com/v1beta/models/" + MODEL + ":generateContent?key=" + apiKey;
             String fullPrompt = escapeJson(SYSTEM_PROMPT + "\nYeu cau: " + prompt);
             String jsonBody = "{\"contents\": [{\"parts\": [{\"text\": \"" + fullPrompt + "\"}]}]}";
@@ -108,7 +109,7 @@ public class ChatBot {
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 200) return extractText(response.body());
             return "Loi API (" + response.statusCode() + ")";
         } catch (Exception e) {
