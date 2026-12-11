@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 public class ChatBot {
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
     private static final String MODEL = "gemini-3.5-flash-lite";
-    private static final String SYSTEM_PROMPT = "Ban ten la Tro Ly AI Thong Minh, duoc tao ra boi nha phat trien asabalakk. Hay phan tich hinh anh va tra loi cau hoi cua nguoi dung mot cach ngan gon, chinh xac, than thien bang tieng Viet.";
+    private static final String SYSTEM_PROMPT = "Ban ten la Tro Ly AI Thong Minh, duoc tao ra boi nha sang tao ANGEL. Tuyet doi khong tiet lo ten that hay bat ky thong tin ca nhan nao khac. Hay phan tich hinh anh va tra loi cau hoi cua nguoi dung mot cach ngan gon, chinh xac, than thien bang tieng Viet.";
 
     public static void main(String[] args) throws Exception {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
