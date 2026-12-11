@@ -118,9 +118,10 @@ public class ChatBot {
                         const vipUntil = parseInt(localStorage.getItem('ai_vip_until') || '0');
 const isVip = Date.now() < vipUntil;
 let freeLeft = isVip ? 999999 : parseInt(localStorage.getItem('ai_free_left') ?? '3');
+
 window.nhapMaDev = async function() {
     const code = prompt("Nhập mã code miễn phí 1 ngày (24h):
-(Nếu là Nhà phát triển tạo mã, gõ: ADMIN)");
+(Nếu là Admin tạo mã, gõ: ADMIN)");
     if (!code) return;
     if (code.trim().toUpperCase() === "ADMIN") {
         const pass = prompt("Nhập mật khẩu Nhà phát triển:");
@@ -221,7 +222,7 @@ window.nhapMaDev = async function() {
                             chat.scrollTop = chat.scrollHeight;
                         }
                     </script>
-                <button onclick="nhapMaDev()" style="position:fixed;top:52px;right:12px;z-index:9999;padding:6px 10px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);">🎁 Nhập mã 1 ngày</button></body>
+                <button onclick="nhapMaDev()" style="position:fixed;top:52px;right:12px;z-index:9999;padding:6px 10px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">🎁 Nhập mã 1 ngày</button></body>
                 </html>
                 """;
             sendResponse(exchange, html, "text/html; charset=UTF-8");
