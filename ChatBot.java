@@ -11,6 +11,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ChatBot {
+    private static final String ADMIN_PASS = "thinh2026";
+    private static final java.util.Set<String> VALID_CODES = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
     private static final String MODEL = "gemini-3.5-flash-lite";
     
@@ -26,6 +29,27 @@ public class ChatBot {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
+        server.createContext("/gen-code", exchange -> {
+            String query = exchange.getRequestURI().getQuery();
+            String res = (query != null && query.contains("pass=" + ADMIN_PASS))
+                ? "VIP-" + java.util.UUID.randomUUID().toString().substring(0, 6).toUpperCase()
+                : "ERR";
+            if (!res.equals("ERR")) VALID_CODES.add(res);
+            byte[] bytes = res.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
+        });
+        server.createContext("/use-code", exchange -> {
+            String query = exchange.getRequestURI().getQuery();
+            String res = "ERR";
+            if (query != null && query.startsWith("code=")) {
+                String code = query.substring(5).trim().toUpperCase();
+                if (VALID_CODES.remove(code)) res = "OK";
+            }
+            byte[] bytes = res.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
+        });
         server.createContext("/", exchange -> {
             String html = """
                 <!DOCTYPE html>
@@ -94,16 +118,30 @@ public class ChatBot {
                         const vipUntil = parseInt(localStorage.getItem('ai_vip_until') || '0');
 const isVip = Date.now() < vipUntil;
 let freeLeft = isVip ? 999999 : parseInt(localStorage.getItem('ai_free_left') ?? '3');
-window.nhapMaDev = function() {
-    const code = prompt("Nhập mã code từ nhà phát triển để miễn phí 1 ngày (24h):");
+window.nhapMaDev = async function() {
+    const code = prompt("Nhập mã code miễn phí 1 ngày (24h):
+(Nếu là Nhà phát triển tạo mã, gõ: ADMIN)");
     if (!code) return;
-    const validCodes = ["DEV2026", "VIP1NGAY", "FREE24H"];
-    if (validCodes.includes(code.trim().toUpperCase())) {
+    if (code.trim().toUpperCase() === "ADMIN") {
+        const pass = prompt("Nhập mật khẩu Nhà phát triển:");
+        if (!pass) return;
+        const r = await fetch("/gen-code?pass=" + encodeURIComponent(pass.trim()));
+        const newCode = await r.text();
+        if (newCode !== "ERR") {
+            prompt("✅ ĐÃ TẠO MÃ MỚI (Dùng 1 lần - Hạn 24h). Copy mã gửi cho khách:", newCode);
+        } else {
+            alert("❌ Sai mật khẩu Admin!");
+        }
+        return;
+    }
+    const r = await fetch("/use-code?code=" + encodeURIComponent(code.trim()));
+    const txt = await r.text();
+    if (txt === "OK") {
         localStorage.setItem('ai_vip_until', (Date.now() + 24 * 60 * 60 * 1000).toString());
         alert("✅ Kích hoạt thành công! Bạn được miễn phí 1 ngày không giới hạn câu hỏi.");
         location.reload();
     } else {
-        alert("❌ Mã code không hợp lệ!");
+        alert("❌ Mã code không đúng hoặc đã có người sử dụng!");
     }
 };
                         let isVip = localStorage.getItem('ai_is_vip') === 'true';
@@ -183,7 +221,7 @@ window.nhapMaDev = function() {
                             chat.scrollTop = chat.scrollHeight;
                         }
                     </script>
-                <button onclick="nhapMaDev()" style="position:fixed;bottom:12px;right:12px;z-index:9999;padding:8px 12px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🎁 Nhập mã 1 ngày</button></body>
+                <button onclick="nhapMaDev()" style="position:fixed;top:52px;right:12px;z-index:9999;padding:6px 10px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);">🎁 Nhập mã 1 ngày</button></body>
                 </html>
                 """;
             sendResponse(exchange, html, "text/html; charset=UTF-8");
