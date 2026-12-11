@@ -86,6 +86,11 @@ public class ChatBot {
                     </div>
                     <script>
                         let imgBase64 = "";
+                        const todayVN = new Date().toLocaleDateString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'});
+                        if (localStorage.getItem('ai_last_date') !== todayVN) {
+                            localStorage.setItem('ai_last_date', todayVN);
+                            localStorage.setItem('ai_free_left', '3');
+                        }
                         let freeLeft = parseInt(localStorage.getItem('ai_free_left') ?? '3');
                         let isVip = localStorage.getItem('ai_is_vip') === 'true';
 
