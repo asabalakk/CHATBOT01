@@ -29,7 +29,7 @@ public class ChatBot {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
-        server.createContext("/gen-code", exchange -> {
+        server.createContext("/gen-code", exchange -> { if ("/ping".equals(exchange.getRequestURI().getPath())) { byte[] b = "OK".getBytes(); exchange.sendResponseHeaders(200, b.length); try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(b); } return; }
             String query = exchange.getRequestURI().getQuery();
             String res = (query != null && query.contains("pass=" + ADMIN_PASS))
                 ? "VIP-" + java.util.UUID.randomUUID().toString().substring(0, 6).toUpperCase()
@@ -49,11 +49,6 @@ public class ChatBot {
             byte[] bytes = res.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(200, bytes.length);
             try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
-        });
-        server.createContext("/ping", exchange -> {
-            byte[] b = "OK".getBytes();
-            exchange.sendResponseHeaders(200, b.length);
-            try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(b); }
         });
         server.createContext("/", exchange -> {
             String html = """
