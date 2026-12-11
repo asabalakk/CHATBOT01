@@ -315,10 +315,14 @@ public class ChatBot {
                             .replace("\\\"", "\"")
                             .replace("\\\\", "\\");
 
+                    System.out.println("Nhan tin nhan TG [" + chatId + "]: " + rawText);
                     String reply = askGemini(rawText, "");
+                    System.out.println("Gemini tra loi TG: " + reply);
                     sendTelegramMessage(token, chatId, reply);
                 }
             } catch (Exception e) {
+                System.out.println("Loi vong lap TG: " + e.getMessage());
+                e.printStackTrace();
                 try { Thread.sleep(3000); } catch (InterruptedException ignored) {}
             }
         }
