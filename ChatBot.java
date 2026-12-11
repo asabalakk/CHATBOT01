@@ -50,6 +50,11 @@ public class ChatBot {
             exchange.sendResponseHeaders(200, bytes.length);
             try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
         });
+        server.createContext("/ping", exchange -> {
+            byte[] b = "OK".getBytes();
+            exchange.sendResponseHeaders(200, b.length);
+            try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(b); }
+        });
         server.createContext("/", exchange -> {
             String html = """
                 <!DOCTYPE html>
