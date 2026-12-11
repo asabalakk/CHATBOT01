@@ -18,7 +18,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     
     // BƯỚC 1: Bộ não chuyên gia + Biệt danh ẩn danh
-    private static final String SYSTEM_PROMPT = "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.";
+    private static final String SYSTEM_PROMPT = "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.";
 
     // BƯỚC 2: Cấu hình thu tiền (Bạn có thể đổi mã VIP và thông tin ngân hàng)
     private static final String VIP_CODE = "VIP888";
@@ -29,7 +29,7 @@ public class ChatBot {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
-        server.createContext("/gen-code", exchange -> { if ("/ping".equals(exchange.getRequestURI().getPath())) { byte[] b = "OK".getBytes(); exchange.sendResponseHeaders(200, b.length); try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(b); } return; }
+        server.createContext("/gen-code", exchange -> {
             String query = exchange.getRequestURI().getQuery();
             String res = (query != null && query.contains("pass=" + ADMIN_PASS))
                 ? "VIP-" + java.util.UUID.randomUUID().toString().substring(0, 6).toUpperCase()
@@ -50,42 +50,20 @@ public class ChatBot {
             exchange.sendResponseHeaders(200, bytes.length);
             try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
         });
+        server.createContext("/ping", exchange -> {
+            byte[] b = "OK".getBytes();
+            exchange.sendResponseHeaders(200, b.length);
+            try (java.io.OutputStream os = exchange.getResponseBody()) { os.write(b); }
+        });
         server.createContext("/", exchange -> {
             String html = """
                 <!DOCTYPE html>
                 <html lang="vi">
                 <head>
                     <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>Trợ Lý AI AI Pro</title>
-                    <style>
-                        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100dvh; }
-                        header { background: #1f1f1f; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; font-weight: bold; }
-                        .badge { background: #ff9800; color: #000; padding: 4px 10px; border-radius: 12px; font-size: 12px; cursor: pointer; }
-                        #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-                        .msg { max-width: 82%; padding: 10px 14px; border-radius: 15px; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; }
-                        .user { background: #007bff; align-self: flex-end; }
-                        .ai { background: #2c2c2c; align-self: flex-start; }
-                        .msg img { max-width: 100%; border-radius: 10px; margin-bottom: 6px; display: block; }
-                        #preview-box { display: none; padding: 8px 15px; background: #1a1a1a; align-items: center; gap: 10px; border-top: 1px solid #333; }
-                        #preview-box img { height: 50px; border-radius: 6px; }
-                        #input-box { display: flex; padding: 10px; background: #1f1f1f; gap: 8px; align-items: center; }
-                        input[type="text"] { flex: 1; padding: 12px; border-radius: 20px; border: none; background: #2c2c2c; color: #fff; outline: none; }
-                        .btn-cam { background: #2c2c2c; color: #fff; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 20px; cursor: pointer; }
-                        .btn-send { padding: 12px 18px; border-radius: 20px; border: none; background: #007bff; color: #fff; font-weight: bold; cursor: pointer; }
-                        #vip-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 20px; z-index: 99; }
-                        .modal-box { background: #1f1f1f; padding: 20px; border-radius: 16px; max-width: 340px; width: 100%; text-align: center; border: 1px solid #444; }
-                        .qr-img { width: 200px; height: 200px; border-radius: 10px; margin: 10px auto; background: #fff; padding: 5px; }
-                        .vip-inp { width: 85%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #555; background: #121212; color: #fff; text-align: center; font-weight: bold; }
-                    </style>
-                </head>
-                <body>
-                    <header>
-                        <span>🚀 Trợ Lý AI Thông Minh</span>
-                        <span id="status-badge" class="badge" onclick="showVip()">Còn 3 lượt Free</span>
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."text"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."status-badge" class="badge" onclick="showVip()">Còn 3 lượt Free</span>
                     </header>
-                    <div id="chat"><div class="msg ai">Xin chào! Tôi là Trợ lý AI. Bạn có thể gửi ảnh (bấm 📷) hoặc hỏi tôi bất cứ điều gì!</div></div>
-                    <div id="preview-box">
+                    <div id="chat"><div class="msg ai"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."preview-box">
                         <img id="preview-img" src="">
                         <span style="font-size: 13px; color: #aaa; flex: 1;">Đã chọn ảnh</span>
                         <button onclick="clearImg()" style="background:none;border:none;color:#ff5555;font-weight:bold;">✕ Hủy</button>
@@ -177,12 +155,15 @@ public class ChatBot {
                             if (!isVip) { freeLeft--; localStorage.setItem('ai_free_left', freeLeft); updateBadge(); }
 
                             let userHtml = '<div class="msg user">';
-                            if (imgBase64) userHtml += `<img src="data:image/jpeg;base64,${imgBase64}"Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên."|||" + (text || "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.");
+                            if (imgBase64) userHtml += `<img src="data:image/jpeg;base64,${imgBase64}">`;
+                            userHtml += (text || 'Viết bài bán hàng & kịch bản video cho sản phẩm này') + '</div>';
+                            chat.innerHTML += userHtml;
+                            const payload = imgBase64 + "|||" + (text || "Bạn là Trợ Lý AI Thông Minh do ANGEL AI phát triển. Trả lời trực tiếp, chính xác, dễ hiểu mọi câu hỏi hoặc phân tích hình ảnh của người dùng ở mọi lĩnh vực. Hỏi gì đáp nấy, ngắn gọn và tự nhiên.");
                             inp.value = '';
                             clearImg();
                             const loading = document.createElement('div');
                             loading.className = 'msg ai';
-                            loading.innerText = 'Đang lên ý tưởng suy nghĩ...';
+                            loading.innerText = 'Đang lên ý tưởng chốt đơn...';
                             chat.appendChild(loading);
                             chat.scrollTop = chat.scrollHeight;
                             const res = await fetch('/chat', { method: 'POST', body: payload });
@@ -190,7 +171,7 @@ public class ChatBot {
                             chat.scrollTop = chat.scrollHeight;
                         }
                     </script>
-                <script>async function nhapMaDev(){const c=prompt('Nhập mã miễn phí 1 ngày (Admin gõ: ADMIN):');if(!c)return;if(c.trim().toUpperCase()==='ADMIN'){const p=prompt('Mật khẩu Admin:');if(!p)return;const r=await fetch('/gen-code?pass='+encodeURIComponent(p.trim()));const nc=await r.text();if(nc!=='ERR')prompt('✅ MÃ MỚI (Dùng 1 lần - Hạn 24h):',nc);else alert('❌ Sai mật khẩu!');return;}const r=await fetch('/use-code?code='+encodeURIComponent(c.trim()));if((await r.text())==='OK'){localStorage.setItem('ai_vip_until',(Date.now()+86400000).toString());alert('✅ Kích hoạt VIP 1 ngày thành công!');location.reload();}else alert('❌ Mã không đúng hoặc đã dùng!');}</script><script>(function(){const u=parseInt(localStorage.getItem('ai_vip_until')||'0');if(Date.now()<u){setInterval(()=>{const d=u-Date.now();if(d<=0)return;const h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000);document.querySelectorAll('span,div,button').forEach(el=>{if(el.children.length===0&&el.textContent.includes('lượt Free'))el.textContent='👑 VIP: Còn '+h+'g '+m+'p';});},1000);}})();</script><script>(function(){const addCopy=()=>{document.querySelectorAll('div').forEach(el=>{if(el.children.length===0&&el.textContent.trim().length>40&&!el.dataset.cp&&!el.textContent.includes('Chào bạn!')){el.dataset.cp='1';const b=document.createElement('button');b.textContent='📋 Copy';b.style.cssText='display:block;margin-top:8px;padding:4px 10px;background:#374151;color:#fff;border:1px solid #4b5563;border-radius:6px;font-size:12px;cursor:pointer;';b.onclick=()=>{navigator.clipboard.writeText(el.innerText.replace('📋 Copy','').trim());b.textContent='✅ Đã copy!';setTimeout(()=>b.textContent='📋 Copy',2000);};el.appendChild(b);}});};setInterval(addCopy,1000);})();</script><button id='btnDevCode' type='button' style='position:fixed;top:52px;right:12px;z-index:999999;padding:6px 12px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);'>🎁 Nhập mã 1 ngày</button><script>document.getElementById('btnDevCode').addEventListener('click',function(){if(typeof window.nhapMaDev==='function')window.nhapMaDev();});</script></body>
+                <button id='btnDevCode' type='button' style='position:fixed;top:52px;right:12px;z-index:999999;padding:6px 12px;background:#10b981;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.3);'>🎁 Nhập mã 1 ngày</button><script>document.getElementById('btnDevCode').addEventListener('click',async function(){const c=prompt('Nhập mã miễn phí 1 ngày (Admin gõ: ADMIN):');if(!c)return;if(c.trim().toUpperCase()==='ADMIN'){const p=prompt('Mật khẩu Admin:');if(!p)return;const r=await fetch('/gen-code?pass='+encodeURIComponent(p.trim()));const nc=await r.text();if(nc!=='ERR')prompt('✅ MÃ MỚI (Dùng 1 lần - Hạn 24h):',nc);else alert('❌ Sai mật khẩu!');return;}const r=await fetch('/use-code?code='+encodeURIComponent(c.trim()));if((await r.text())==='OK'){localStorage.setItem('ai_vip_until',(Date.now()+86400000).toString());alert('✅ Kích hoạt VIP 1 ngày thành công!');location.reload();}else alert('❌ Mã không đúng hoặc đã dùng!');});(function(){const u=parseInt(localStorage.getItem('ai_vip_until')||'0');if(Date.now()<u){setInterval(()=>{const d=u-Date.now();if(d<=0)return;const h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000);document.querySelectorAll('span,div,button').forEach(el=>{if(el.children.length===0&&el.textContent.includes('lượt Free'))el.textContent='👑 VIP: Còn '+h+'g '+m+'p';});},1000);}setInterval(()=>{document.querySelectorAll('div').forEach(el=>{if(el.children.length===0&&el.textContent.trim().length>40&&!el.dataset.cp&&!el.textContent.includes('Xin chào!')){el.dataset.cp='1';const b=document.createElement('button');b.textContent='📋 Copy';b.style.cssText='display:block;margin-top:8px;padding:4px 10px;background:#374151;color:#fff;border:1px solid #4b5563;border-radius:6px;font-size:12px;cursor:pointer;';b.onclick=()=>{navigator.clipboard.writeText(el.innerText.replace('📋 Copy','').trim());b.textContent='✅ Đã copy!';setTimeout(()=>b.textContent='📋 Copy',2000);};el.appendChild(b);}});},1000);})();</script></body>
                 </html>
                 """;
             sendResponse(exchange, html, "text/html; charset=UTF-8");
