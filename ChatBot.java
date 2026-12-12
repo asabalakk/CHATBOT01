@@ -724,7 +724,7 @@ if (rawText.startsWith("/datvip")) {
                + "📌 BƯỚC THANH TOÁN:\n"
                + "1. Bấm lệnh /qr " + tien + " để lấy mã QR ngân hàng.\n"
                + "2. Khi chuyển khoản, ghi ĐÚNG nội dung: DH" + maDon + "\n\n"
-               + "⚡ Ngay sau khi chuyển khoản 5 giây, Bot sẽ TỰ ĐỘNG gửi Mã kích hoạt VIP vào tin nhắn này cho bạn!";
+               + "⚡ Sau khi chuyển khoản xong, bạn chụp bill gửi tại đây — Admin sẽ gửi ngay Mã kích hoạt VIP cho bạn trong 1 phút!";
     sendTelegramMessage(token, chatId, msg);
     continue;
 }
