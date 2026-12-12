@@ -10,59 +10,75 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PostcardMaker {
-    // Bắt buộc bật chế độ Headless để Java vẽ ảnh được trên Termux
     static {
         System.setProperty("java.awt.headless", "true");
+        ImageIO.setUseCache(false);
     }
 
     public static File createPostcard(String bgPrompt, String wishText, String outputFileName) throws Exception {
-        // 1. Tải ảnh nền nghệ thuật từ AI (kích thước chuẩn Postcard ngang 1024x768)
-        String encodedPrompt = URLEncoder.encode(bgPrompt + ", aesthetic postcard background, soft lighting, no text, high quality", StandardCharsets.UTF_8);
-        String imageUrl = "https://pollinations.ai" + encodedPrompt + "?width=1024&height=768&nologo=true";
-        
-        BufferedImage bgImage = ImageIO.read(new URL(imageUrl));
         int width = 1024;
         int height = 768;
+        BufferedImage bgImage = null;
+        File tempBg = new File("temp_bg_" + System.currentTimeMillis() + ".jpg");
+
+        // 1. Dùng curl của Termux tải ảnh nền trực tiếp về file (ổn định 100%, hỗ trợ chuyển hướng)
+        try {
+            String encodedPrompt = URLEncoder.encode(bgPrompt + ", aesthetic postcard background, soft lighting, no text, high quality", StandardCharsets.UTF_8);
+            String imageUrl = "https://" + "image.pollinations.ai" + "/prompt/" + encodedPrompt + "?width=1024&height=768&nologo=true&model=flux&seed=" + System.currentTimeMillis();
+            
+            ProcessBuilder pb = new ProcessBuilder("curl", "-s", "-L", "--max-time", "20", "-o", tempBg.getAbsolutePath(), imageUrl);
+            Process p = pb.start();
+            p.waitFor();
+
+            if (tempBg.exists() && tempBg.length() > 1000) {
+                bgImage = ImageIO.read(tempBg);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (tempBg.exists()) tempBg.delete();
+        }
 
         // 2. Tạo khung vẽ Postcard
         BufferedImage postcard = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = postcard.createGraphics();
-
-        // Bật khử răng cưa cho chữ và hình siêu nét
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-        // Vẽ ảnh nền
-        g2d.drawImage(bgImage, 0, 0, width, height, null);
+        if (bgImage != null) {
+            g2d.drawImage(bgImage, 0, 0, width, height, null);
+        } else {
+            // Nền nghệ thuật Gradient dự phòng cao cấp nếu API ảnh bận
+            GradientPaint gp = new GradientPaint(0, 0, new Color(28, 40, 51), width, height, new Color(211, 84, 0));
+            g2d.setPaint(gp);
+            g2d.fillRect(0, 0, width, height);
+        }
 
-        // 3. Phủ lớp nền tối mờ ở giữa để làm nổi bật lời chúc tiếng Việt
-        g2d.setColor(new Color(0, 0, 0, 110));
+        // 3. Phủ lớp nền tối mờ ở giữa làm nổi bật chữ
+        g2d.setColor(new Color(0, 0, 0, 115));
         g2d.fillRoundRect(80, 120, width - 160, height - 240, 40, 40);
 
-        // 4. Vẽ khung viền trắng nghệ thuật kiểu Postcard
-        g2d.setColor(new Color(255, 255, 255, 220));
+        // 4. Vẽ khung viền trắng Postcard
+        g2d.setColor(new Color(255, 255, 255, 225));
         g2d.setStroke(new BasicStroke(6));
         g2d.drawRoundRect(40, 40, width - 80, height - 80, 30, 30);
 
-        // 5. Vẽ lời chúc tiếng Việt (tự động xuống dòng)
+        // 5. Vẽ lời chúc tiếng Việt tự động căn giữa & ngắt dòng
         g2d.setFont(new Font("DejaVu Serif", Font.BOLD, 38));
         g2d.setColor(Color.WHITE);
-        drawWrappedText(g2d, wishText, width / 2, height / 2 - 40, width - 240, 52);
+        drawWrappedText(g2d, wishText, width / 2, height / 2 - 30, width - 240, 54);
 
-        // 6. Chữ ký nhỏ ở góc dưới
+        // 6. Chữ ký thương hiệu
         g2d.setFont(new Font("DejaVu Sans", Font.ITALIC, 22));
-        g2d.setColor(new Color(255, 255, 255, 180));
+        g2d.setColor(new Color(255, 255, 255, 190));
         g2d.drawString("POSTCARD • ANGEL AI STUDIO", width - 380, height - 65);
 
         g2d.dispose();
 
-        // Lưu ra file ảnh PNG
         File outputFile = new File(outputFileName);
         ImageIO.write(postcard, "png", outputFile);
         return outputFile;
     }
 
-    // Hàm hỗ trợ tự động ngắt dòng văn bản căn giữa
     private static void drawWrappedText(Graphics2D g2d, String text, int centerX, int startY, int maxWidth, int lineHeight) {
         FontMetrics fm = g2d.getFontMetrics();
         String[] words = text.split(" ");
@@ -87,42 +103,15 @@ public class PostcardMaker {
         }
     }
 
-    // Hàm gửi ảnh trực tiếp qua Telegram API (sendPhoto)
     public static void sendTelegramPhoto(String botToken, String chatId, File photoFile, String caption) throws Exception {
-        String boundary = "---Boundary" + System.currentTimeMillis();
-        URL url = new URL("https://telegram.org" + botToken + "/sendPhoto");
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setDoOutput(true);
-        conn.setRequestMethod("POST");
-        conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
-
-        try (OutputStream out = conn.getOutputStream();
-             PrintWriter writer = new PrintWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8), true)) {
-
-            // Gửi chat_id
-            writer.append("--").append(boundary).append("\r\n");
-            writer.append("Content-Disposition: form-data; name=\"chat_id\"\r\n\r\n").append(chatId).append("\r\n");
-
-            // Gửi caption
-            writer.append("--").append(boundary).append("\r\n");
-            writer.append("Content-Disposition: form-data; name=\"caption\"\r\n\r\n").append(caption).append("\r\n");
-
-            // Gửi file ảnh
-            writer.append("--").append(boundary).append("\r\n");
-            writer.append("Content-Disposition: form-data; name=\"photo\"; filename=\"").append(photoFile.getName()).append("\"\r\n");
-            writer.append("Content-Type: image/png\r\n\r\n").flush();
-
-            try (FileInputStream fis = new FileInputStream(photoFile)) {
-                byte[] buffer = new byte[4096];
-                int bytesRead;
-                while ((bytesRead = fis.read(buffer)) != -1) {
-                    out.write(buffer, 0, bytesRead);
-                }
-                out.flush();
-            }
-            writer.append("\r\n--").append(boundary).append("--\r\n").flush();
-        }
-        conn.getResponseCode();
-        conn.disconnect();
+        String tgUrl = "https://" + "api.telegram.org" + "/bot" + botToken + "/sendPhoto";
+        ProcessBuilder pb = new ProcessBuilder(
+                "curl", "-s", "-X", "POST", tgUrl,
+                "-F", "chat_id=" + chatId,
+                "-F", "caption=" + caption,
+                "-F", "photo=@" + photoFile.getAbsolutePath()
+        );
+        Process p = pb.start();
+        p.waitFor();
     }
 }

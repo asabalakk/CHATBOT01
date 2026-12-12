@@ -13,7 +13,7 @@ java $MAIN_CLASS &
 BOT_PID=$!
 echo "Bot dang chay voi PID: $BOT_PID"
 
-inotifywait -e modify,create,delete,move --exclude '(\.flag|\.txt|\.log|\.class)' . | while read path action file; do
+inotifywait -e modify,create,delete,move --exclude '(\.flag|\.txt|\.log|\.class|\.jpg|\.png)' . | while read path action file; do
     echo "PHAT HIEN THAY DOI TRAI PHEP: $file ($action)"
     echo "Phat hien thay doi file: $file ($action) luc $(date)" > $LOCK_FILE
     kill -15 $BOT_PID
