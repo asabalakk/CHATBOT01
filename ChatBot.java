@@ -414,7 +414,7 @@ async function enterVipCode() {
                 + "]}";
             java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
             java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
-                .uri(java.net.URI.create("https://telegram.org" + botToken + "/setMyCommands"))
+                .uri(java.net.URI.create("https://api.telegram.org/bot" + botToken + "/setMyCommands"))
                 .header("Content-Type", "application/json")
                 .POST(java.net.http.HttpRequest.BodyPublishers.ofString(json))
                 .build();
