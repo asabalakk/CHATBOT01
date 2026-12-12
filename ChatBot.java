@@ -14,7 +14,7 @@ public class ChatBot {
     private static final String MODEL = "gemini-3.5-flash-lite";
     private static final String ADMIN_ID = "8824477170";
     private static final String WEBHOOK_SECRET = "THINH_VIP_2026";
-    private static final String SYSTEM_PROMPT = "Ban la Chuyen gia Tu van & Xu ly Thong tin cao cap. Khi khach hang hoi nhung van de hoc bua, phuc tap hoac dua du lieu lon xon, hay binh tinh phan tich cot loi, tra loi ngan gon, sac ben, thuyet phuc va kheo leo huong dan khach dung lenh /datbai (30k) hoac /datseo (80k) de trai nghiem. Luon tuan thu nghiem ngat du lieu trong Kien thuc bo sung.";
+    private static final String SYSTEM_PROMPT = "Ban la tro ly AI cua ANGEL AI. Hay noi chuyen tu nhien, ngan gon, than thien va thuc te. Khi duoc giao viet bai, lam SEO hoac xu ly du lieu, hay tuan thu tuyet doi rang buoc ve so chu, tu cam va xuat noi dung sach se khong kem loi chao thua. Chi nhac den dich vu viet bai/SEO khi khach chu dong hoi thue hoac hoi bang gia. Luon tuan thu du lieu trong Kien thuc bo sung.";
     private static final Map<String, String> PENDING_ORDERS = new ConcurrentHashMap<>();
     private static final List<String> CHAT_HISTORY = Collections.synchronizedList(new ArrayList<>());
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(30)).build();
@@ -445,6 +445,41 @@ sb.append("• ").append(codeKey).append(" (").append(p[0]).append("đ) -> /duye
 sendTelegramMessage(token, ADMIN_ID, sb.toString());
 }
 continue;
+}
+if (rawText.startsWith("/start muavip") || rawText.equalsIgnoreCase("/muavip")) {
+    String msg = "👑 BẢNG GIÁ NÂNG CẤP VIP (CHAT & TẠO ẢNH KHÔNG GIỚI HẠN)\n\n"
+               + "🔹 Gói VIP 24 Giờ: 15.000đ (Gõ /datvip 1)\n"
+               + "🔹 Gói VIP 7 Ngày: 50.000đ (Gõ /datvip 7)\n"
+               + "🔹 Gói VIP 30 Ngày: 150.000đ (Gõ /datvip 30)\n\n"
+               + "👉 Chọn gói muốn mua bằng cách gõ lệnh tương ứng (VD: /datvip 1) để nhận mã QR thanh toán và lấy mã kích hoạt tự động!";
+    sendTelegramMessage(token, chatId, msg);
+    continue;
+}
+if (rawText.startsWith("/datvip")) {
+    String goi = rawText.replace("/datvip", "").trim();
+    String tien = "15000";
+    String tenGoi = "VIP 24 Giờ";
+    if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; }
+    else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; }
+    
+    String msg = "✅ ĐÃ TẠO ĐƠN MUA " + tenGoi.toUpperCase() + "\n"
+               + "💰 Số tiền: " + tien + "đ\n"
+               + "📌 Bấm ngay lệnh /qr " + tien + " để lấy mã QR chuyển khoản.\n"
+               + "🔑 Sau khi chuyển khoản thành công, bạn sẽ nhận được Mã VIP để nhập vào Web mở khóa ngay lập tức!";
+    sendTelegramMessage(token, chatId, msg);
+    continue;
+}
+if (rawText.startsWith("/start gioithieu") || rawText.equalsIgnoreCase("/gioithieu")) {
+    String refLink = "https://t.me_" + chatId;
+    sendTelegramMessage(token, chatId, "🎁 MỜI BẠN BÈ NHẬN NGAY +2 GIỜ VIP\n\nChia sẻ đường link bên dưới cho bạn bè. Mỗi lượt bạn bè bấm Bắt đầu (Start) qua link này, bạn được cộng ngay +2h VIP:\n👉 " + refLink);
+    continue;
+}
+if (rawText.startsWith("/start ref_")) {
+    String referrerId = rawText.replace("/start ref_", "").trim();
+    if (!referrerId.isEmpty() && !referrerId.equals(chatId)) {
+        QuotaManager.addBonusHours(referrerId, 2);
+        sendTelegramMessage(token, referrerId, "🎉 Chúc mừng! Có người vừa tham gia qua link giới thiệu của bạn. Bạn đã được cộng thêm +2 giờ VIP!");
+    }
 }
 if (rawText.startsWith("/datbai ")) {
 handleOrder(token, chatId, rawText.substring(8).trim(), 30000, "Gói Tiêu Chuẩn 30k");
