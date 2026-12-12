@@ -88,6 +88,19 @@ public class ChatBot {
             exchange.close();
         });
 
+        server.createContext("/ref", exchange -> {
+            String query = exchange.getRequestURI().getQuery();
+            if (query != null && query.startsWith("id=")) {
+                String refId = query.substring(3).split("&")[0];
+                if (!refId.isEmpty()) {
+                    QuotaManager.addBonusHours(refId, 2);
+                }
+            }
+            exchange.getResponseHeaders().set("Location", "/");
+            exchange.sendResponseHeaders(302, -1);
+            exchange.close();
+        });
+
         server.createContext("/vip", exchange -> {
             if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
                 String body = new String(exchange.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
@@ -112,31 +125,34 @@ public class ChatBot {
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ANGEL AI - Trợ Lý Thông Minh</title>
 <style>
-  body { margin:0; font-family: system-ui, sans-serif; background:#121417; color:#e4e6eb; display:flex; flex-direction:column; height:100vh; }
-  header { background:#1c1f24; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2d3139; }
-  .title { font-weight:bold; font-size:16px; color:#fff; }
-  .btns { display:flex; gap:8px; }
-  button { border:none; border-radius:6px; padding:6px 10px; font-weight:600; cursor:pointer; font-size:12px; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; height:100dvh; overflow:hidden; font-family: system-ui, sans-serif; background:#121417; color:#e4e6eb; }
+  header { position:fixed; top:0; left:0; right:0; height:54px; background:#1c1f24; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2d3139; z-index:100; }
+  .title { font-weight:bold; font-size:14px; color:#fff; white-space:nowrap; }
+  .btns { display:flex; gap:5px; }
+  button { border:none; border-radius:6px; padding:6px 8px; font-weight:600; cursor:pointer; font-size:11px; white-space:nowrap; }
+  .btn-ref { background:#d97706; color:#fff; }
   .btn-vip { background:#2ea043; color:#fff; }
   .btn-code { background:#1f6feb; color:#fff; }
-  #chat { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
-  .msg { max-width:80%; padding:10px 14px; border-radius:12px; line-height:1.4; white-space:pre-wrap; word-break:break-word; }
+  #chat { position:fixed; top:54px; bottom:62px; left:0; right:0; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; -webkit-overflow-scrolling: touch; }
+  .msg { max-width:82%; padding:10px 14px; border-radius:12px; line-height:1.4; white-space:pre-wrap; word-break:break-word; font-size:14px; }
   .bot { background:#242930; align-self:flex-start; }
   .user { background:#1f6feb; color:#fff; align-self:flex-end; }
-  footer { background:#1c1f24; padding:10px; display:flex; gap:8px; align-items:center; border-top:1px solid #2d3139; }
-  input[type="text"] { flex:1; background:#242930; border:1px solid #383e47; color:#fff; padding:10px 14px; border-radius:20px; outline:none; }
-  .send-btn { background:#1f6feb; color:#fff; padding:10px 18px; border-radius:20px; font-size:14px; }
+  footer { position:fixed; bottom:0; left:0; right:0; height:62px; background:#1c1f24; padding:8px 10px; display:flex; gap:8px; align-items:center; border-top:1px solid #2d3139; z-index:100; }
+  input[type="text"] { flex:1; background:#242930; border:1px solid #383e47; color:#fff; padding:10px 14px; border-radius:20px; outline:none; font-size:15px; min-width:0; }
+  .send-btn { background:#1f6feb; color:#fff; padding:10px 16px; border-radius:20px; font-size:14px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="title">🚀 Trợ Lý AI Thông Minh</div>
+  <div class="title">🚀 ANGEL AI</div>
   <div class="btns">
-    <button class="btn-vip" onclick="checkVipInfo()">👑 Tài khoản VIP</button>
-    <button class="btn-code" onclick="enterVipCode()">🔑 Nhập mã VIP</button>
+    <button class="btn-ref" onclick="shareRef()">🎁 Giới thiệu +2h</button>
+    <button class="btn-vip" onclick="checkVipInfo()">👑 VIP</button>
+    <button class="btn-code" onclick="enterVipCode()">🔑 Nhập mã</button>
   </div>
 </header>
 <div id="chat">
@@ -144,8 +160,8 @@ public class ChatBot {
 </div>
 <footer>
   <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleImg(this)">
-  <button style="background:#2d3139;color:#fff;font-size:16px;" onclick="document.getElementById('imgInput').click()">📷</button>
-  <input type="text" id="prompt" placeholder="Nhập câu hỏi của bạn..." onkeypress="if(event.key==='Enter') sendMsg()">
+  <button style="background:#2d3139;color:#fff;font-size:16px;padding:8px 10px;" onclick="document.getElementById('imgInput').click()">📷</button>
+  <input type="text" id="prompt" placeholder="Nhập câu hỏi..." onkeypress="if(event.key==='Enter') sendMsg()">
   <button class="send-btn" onclick="sendMsg()">Gửi</button>
 </footer>
 <script>
@@ -194,8 +210,16 @@ async function sendMsg() {
   base64Img = null;
 }
 
+function shareRef() {
+  const link = window.location.origin + '/ref?id=' + userId;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link);
+  }
+  prompt('🎁 Copy link mời bạn bè dưới đây. Mỗi lượt bấm vào link bạn sẽ được cộng thêm +2 giờ dùng VIP miễn phí:', link);
+}
+
 function checkVipInfo() {
-  alert('ID của bạn: ' + userId + '\n- Gói miễn phí: 3 lượt/ngày.\n- Gói VIP: Không giới hạn 24h.\nBấm "Nhập mã VIP" và nhập mã kích hoạt để mở khóa!');
+  alert('ID của bạn: ' + userId + '\n- Gói miễn phí: 3 lượt/ngày.\n- Mời bạn bè: +2h VIP/lượt.\n- Gói VIP 24h: Bấm "Nhập mã" và gõ mã kích hoạt!');
 }
 
 async function enterVipCode() {

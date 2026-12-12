@@ -67,4 +67,21 @@ public class QuotaManager {
             }
         } catch (IOException ignored) {}
     }
+
+    public static synchronized void addBonusHours(String userId, int hours) {
+        Map<String, String> data = loadData();
+        String today = java.time.LocalDate.now().toString();
+        String record = data.getOrDefault(userId, "0|" + today + "|0");
+        String[] parts = record.split("\\|");
+        int count = Integer.parseInt(parts[0]);
+        String savedDate = parts[1];
+        long vipExpire = Long.parseLong(parts[2]);
+
+        long now = System.currentTimeMillis();
+        if (vipExpire < now) vipExpire = now;
+        vipExpire += hours * 3600L * 1000L;
+
+        data.put(userId, count + "|" + savedDate + "|" + vipExpire);
+        saveData(data);
+    }
 }
