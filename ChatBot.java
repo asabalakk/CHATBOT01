@@ -739,7 +739,7 @@ sendTelegramMessage(token, chatId, "📄 BẢN XEM TRƯỚC ĐƠN HÀNG #" + ord
 String acc = System.getenv("BANK_ACC");
 String bankName = System.getenv("BANK_NAME");
 String qrUrl = "https://img." + "vietqr.io/image/VBA-" + acc + "-compact2.png?amount=" + price + "&addInfo=" + orderCode;
-sendTelegramPhoto(token, chatId, qrUrl, "💳 Thanh toán " + price + "đ qua mã QR để mở khóa 100% bài viết!\n• Mã đơn: " + orderCode + (bankName != null ? "\n• Chủ TK: " + bankName : ""));
+sendTelegramPhoto(token, chatId, qrUrl, "💳 Thanh toán " + price + "đ qua mã QR để mở khóa 100% bài viết!\n• Mã đơn: " + orderCode + (bankName != null ? "\n• Chủ TK: " + bankName : "") + "\n\n📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và trả bài trong 3 giây!");
 if (!chatId.equals(ADMIN_ID)) {
 sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN MỚI [" + orderCode + "] (" + price + "đ) từ khách [" + chatId + "]! Duyệt tay: /duyet " + orderCode);
 }
@@ -817,7 +817,7 @@ if (rawText.startsWith("/datvip")) {
                + "📌 BƯỚC THANH TOÁN:\n"
                + "1. Bấm lệnh /qr " + tien + " để lấy mã QR ngân hàng.\n"
                + "2. Khi chuyển khoản, ghi ĐÚNG nội dung: DH" + maDon + "\n\n"
-               + "⚡ Sau khi chuyển khoản xong, bạn chụp bill gửi tại đây — Admin sẽ gửi ngay Mã kích hoạt VIP cho bạn trong 1 phút!";
+               + "📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và cấp mã VIP trong 3 giây!";
     sendTelegramMessage(token, chatId, msg);
     continue;
 }
