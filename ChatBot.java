@@ -64,6 +64,170 @@ public class ChatBot {
                 exchange.close();
             }
         });
+        
+        server.createContext("/chat", exchange -> {
+            if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                String body = new String(exchange.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                String userId = extractJsonVal(body, "userId");
+                if (userId == null || userId.isEmpty()) userId = "web_guest";
+                String msg = extractJsonVal(body, "message");
+                String img = extractJsonVal(body, "image");
+                if (img != null && img.isEmpty()) img = null;
+
+                String reply;
+                if (!QuotaManager.canSendMessage(userId)) {
+                    reply = "⚠️ Bạn đã dùng hết 3 lượt miễn phí hôm nay! Vui lòng bấm nút [Nhập mã VIP] ở góc trên (Mã test: VIP24H) để mở khóa không giới hạn 24h.";
+                } else {
+                    reply = askGemini(msg != null ? msg : "Phân tích hình ảnh này", img);
+                }
+                byte[] res = reply.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+                exchange.sendResponseHeaders(200, res.length);
+                exchange.getResponseBody().write(res);
+            }
+            exchange.close();
+        });
+
+        server.createContext("/vip", exchange -> {
+            if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                String body = new String(exchange.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                String userId = extractJsonVal(body, "userId");
+                if (userId == null || userId.isEmpty()) userId = "web_guest";
+                String vipCode = extractJsonVal(body, "code");
+
+                boolean ok = QuotaManager.activateVip(userId, vipCode != null ? vipCode : "");
+                String reply = ok ? "✅ Kích hoạt VIP 24H thành công! Bạn có thể chat không giới hạn." : "❌ Mã VIP không hợp lệ! Vui lòng kiểm tra lại.";
+                byte[] res = reply.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+                exchange.sendResponseHeaders(200, res.length);
+                exchange.getResponseBody().write(res);
+            }
+            exchange.close();
+        });
+
+        server.createContext("/", exchange -> {
+            if ("/".equals(exchange.getRequestURI().getPath())) {
+                String html = """
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANGEL AI - Trợ Lý Thông Minh</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#121417; color:#e4e6eb; display:flex; flex-direction:column; height:100vh; }
+  header { background:#1c1f24; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2d3139; }
+  .title { font-weight:bold; font-size:16px; color:#fff; }
+  .btns { display:flex; gap:8px; }
+  button { border:none; border-radius:6px; padding:6px 10px; font-weight:600; cursor:pointer; font-size:12px; }
+  .btn-vip { background:#2ea043; color:#fff; }
+  .btn-code { background:#1f6feb; color:#fff; }
+  #chat { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .msg { max-width:80%; padding:10px 14px; border-radius:12px; line-height:1.4; white-space:pre-wrap; word-break:break-word; }
+  .bot { background:#242930; align-self:flex-start; }
+  .user { background:#1f6feb; color:#fff; align-self:flex-end; }
+  footer { background:#1c1f24; padding:10px; display:flex; gap:8px; align-items:center; border-top:1px solid #2d3139; }
+  input[type="text"] { flex:1; background:#242930; border:1px solid #383e47; color:#fff; padding:10px 14px; border-radius:20px; outline:none; }
+  .send-btn { background:#1f6feb; color:#fff; padding:10px 18px; border-radius:20px; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">🚀 Trợ Lý AI Thông Minh</div>
+  <div class="btns">
+    <button class="btn-vip" onclick="checkVipInfo()">👑 Tài khoản VIP</button>
+    <button class="btn-code" onclick="enterVipCode()">🔑 Nhập mã VIP</button>
+  </div>
+</header>
+<div id="chat">
+  <div class="msg bot">Xin chào! Tôi là Trợ Lý AI của ANGEL AI. Hãy gửi ảnh (bấm 📷) hoặc hỏi tôi bất cứ điều gì!</div>
+</div>
+<footer>
+  <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleImg(this)">
+  <button style="background:#2d3139;color:#fff;font-size:16px;" onclick="document.getElementById('imgInput').click()">📷</button>
+  <input type="text" id="prompt" placeholder="Nhập câu hỏi của bạn..." onkeypress="if(event.key==='Enter') sendMsg()">
+  <button class="send-btn" onclick="sendMsg()">Gửi</button>
+</footer>
+<script>
+let userId = localStorage.getItem('angel_uid');
+if (!userId) { userId = 'web_' + Math.random().toString(36).substring(2, 10); localStorage.setItem('angel_uid', userId); }
+let base64Img = null;
+
+function handleImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    base64Img = reader.result.split(',')[1];
+    addMsg('📷 Đã đính kèm ảnh: ' + file.name, 'user');
+  };
+  reader.readAsDataURL(file);
+}
+
+function addMsg(text, cls) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + cls;
+  div.textContent = text;
+  const chat = document.getElementById('chat');
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('prompt');
+  const text = inp.value.trim();
+  if (!text && !base64Img) return;
+  if (text) addMsg(text, 'user');
+  inp.value = '';
+  const loading = addMsg('⏳ Đang suy nghĩ...', 'bot');
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: userId, message: text, image: base64Img })
+    });
+    loading.textContent = await res.text();
+  } catch (e) {
+    loading.textContent = '❌ Lỗi kết nối máy chủ!';
+  }
+  base64Img = null;
+}
+
+function checkVipInfo() {
+  alert('ID của bạn: ' + userId + '\n- Gói miễn phí: 3 lượt/ngày.\n- Gói VIP: Không giới hạn 24h.\nBấm "Nhập mã VIP" và nhập mã kích hoạt để mở khóa!');
+}
+
+async function enterVipCode() {
+  const code = prompt('Nhập mã kích hoạt VIP của bạn:');
+  if (!code) return;
+  try {
+    const res = await fetch('/vip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: userId, code: code })
+    });
+    alert(await res.text());
+  } catch (e) {
+    alert('❌ Lỗi kết nối khi kiểm tra mã VIP!');
+  }
+}
+</script>
+</body>
+</html>
+""";
+                byte[] res = html.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+                exchange.sendResponseHeaders(200, res.length);
+                exchange.getResponseBody().write(res);
+            } else {
+                String notFound = "404 Not Found";
+                exchange.sendResponseHeaders(404, notFound.length());
+                exchange.getResponseBody().write(notFound.getBytes());
+            }
+            exchange.close();
+        });
+
         server.start();
         System.out.println("Web Server Pro dang chay tai cong: 8080");
         startTelegramBot();
@@ -102,6 +266,24 @@ public class ChatBot {
             if (Files.exists(p)) return "\nKien thuc bo sung: " + Files.readString(p);
         } catch (Exception ignored) {}
         return "";
+    }
+
+    
+    private static String extractJsonVal(String json, String key) {
+        String search = "\"" + key + "\":";
+        int idx = json.indexOf(search);
+        if (idx == -1) return null;
+        int start = idx + search.length();
+        while (start < json.length() && (json.charAt(start) == ' ' || json.charAt(start) == '\"')) {
+            if (json.charAt(start) == '\"') { start++; break; }
+            start++;
+        }
+        int end = start;
+        while (end < json.length()) {
+            if (json.charAt(end) == '\"' && json.charAt(end - 1) != '\\') break;
+            end++;
+        }
+        return json.substring(start, end).replace("\\n", "\n").replace("\\\"", "\"");
     }
 
     private static String askGemini(String prompt, String base64Img) {

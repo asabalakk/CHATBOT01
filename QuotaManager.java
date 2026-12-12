@@ -1,0 +1,70 @@
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class QuotaManager {
+    private static final String FILE_PATH = "quota.txt";
+    private static final int FREE_LIMIT = 3; 
+    private static final String SECRET_VIP_CODE = "VIP24H"; 
+    private static final long ONE_DAY_MS = 24L * 60 * 60 * 1000;
+
+    public static synchronized boolean canSendMessage(String userId) {
+        Map<String, String> data = loadData();
+        long now = System.currentTimeMillis();
+        String today = java.time.LocalDate.now().toString();
+
+        String record = data.getOrDefault(userId, "0|" + today + "|0");
+        String[] parts = record.split("\\|");
+        int count = Integer.parseInt(parts[0]);
+        String savedDate = parts[1];
+        long vipExpire = Long.parseLong(parts[2]);
+
+        if (now < vipExpire) return true;
+
+        if (!today.equals(savedDate)) {
+            count = 0;
+            savedDate = today;
+        }
+
+        if (count < FREE_LIMIT) {
+            count++;
+            data.put(userId, count + "|" + savedDate + "|" + vipExpire);
+            saveData(data);
+            return true;
+        }
+        return false;
+    }
+
+    public static synchronized boolean activateVip(String userId, String inputCode) {
+        if (SECRET_VIP_CODE.equalsIgnoreCase(inputCode.trim())) {
+            Map<String, String> data = loadData();
+            String today = java.time.LocalDate.now().toString();
+            long expireTime = System.currentTimeMillis() + ONE_DAY_MS;
+            data.put(userId, "0|" + today + "|" + expireTime);
+            saveData(data);
+            return true;
+        }
+        return false;
+    }
+
+    private static Map<String, String> loadData() {
+        Map<String, String> map = new HashMap<>();
+        try {
+            File file = new File(FILE_PATH);
+            if (!file.exists()) return map;
+            for (String line : Files.readAllLines(file.toPath())) {
+                String[] kv = line.split("=", 2);
+                if (kv.length == 2) map.put(kv[0], kv[1]);
+            }
+        } catch (IOException ignored) {}
+        return map;
+    }
+
+    private static void saveData(Map<String, String> map) {
+        try (PrintWriter out = new PrintWriter(new FileWriter(FILE_PATH))) {
+            for (Map.Entry<String, String> entry : map.entrySet()) {
+                out.println(entry.getKey() + "=" + entry.getValue());
+            }
+        } catch (IOException ignored) {}
+    }
+}
