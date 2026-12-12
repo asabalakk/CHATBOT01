@@ -105,7 +105,7 @@ public class ChatBot {
     }
 
     private static String askGemini(String prompt, String base64Img) {
-        String rawKeys = System.getenv("GEMINI_API_KEY");
+        String rawKeys = String.join(",", java.util.Arrays.asList(System.getenv("GEMINI_API_KEY"), System.getenv("GEMINI_API_KEY1"), System.getenv("GEMINI_API_KEY2"), System.getenv("GEMINI_API_KEY3")).stream().filter(s -> s != null && !s.isEmpty()).toList());
         if (rawKeys == null || rawKeys.isEmpty()) return "Chua cau hinh GEMINI_API_KEY!";
         String[] keys = rawKeys.split(",");
         try {
