@@ -309,8 +309,8 @@ async function enterVipCode() {
     private static void scanFreelanceJobs(String botToken, boolean autoMode) {
         if (botToken == null || botToken.isEmpty()) return;
         String[] feeds = {
-            "https://reddit.com",
-            "https://reddit.com"
+            "https://reddit.com/r/forhire/new/.rss",
+            "https://reddit.com/r/HireaWriter/new/.rss"
         };
         int foundCount = 0;
         for (String feedUrl : feeds) {
