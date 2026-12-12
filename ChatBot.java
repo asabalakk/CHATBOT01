@@ -9,6 +9,69 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+
+    private static void handleFacebookEvent(String jsonBody) {
+        try {
+            int senderIdx = jsonBody.indexOf("\"sender\":{\"id\":\"");
+            int msgIdx = jsonBody.indexOf("\"message\":{\"mid\":");
+            if (senderIdx == -1 || msgIdx == -1) return;
+
+            int sStart = senderIdx + 17;
+            int sEnd = jsonBody.indexOf("\"", sStart);
+            String psid = jsonBody.substring(sStart, sEnd);
+
+            if (jsonBody.contains("\"is_echo\":true")) return;
+
+            String text = extractJsonVal(jsonBody.substring(msgIdx), "text");
+            if (text == null || text.trim().isEmpty()) return;
+            text = text.trim();
+
+            String userKey = "fb_" + psid;
+            String reply;
+
+            if (text.toLowerCase().startsWith("/vip ")) {
+                String vipCode = text.substring(5).trim();
+                if (QuotaManager.activateVip(userKey, vipCode)) {
+                    reply = "✅ Kích hoạt VIP 24H thành công trên Messenger! Bạn có thể sử dụng AI viết bài & hỏi đáp không giới hạn.";
+                } else {
+                    reply = "❌ Mã VIP không hợp lệ! Nhắn 'mua vip' để xem bảng giá nâng cấp.";
+                }
+            } else if (text.equalsIgnoreCase("mua vip") || text.equalsIgnoreCase("/muavip") || text.equalsIgnoreCase("bang gia")) {
+                reply = "👑 BẢNG GIÁ DỊCH VỤ & VIP ANGEL AI:\n"
+                      + "• Dùng thử miễn phí: 3 lượt/ngày ngay tại đây\n"
+                      + "• Gói VIP 24h không giới hạn: 15.000đ\n"
+                      + "• Gói VIP 7 ngày: 50.000đ\n"
+                      + "• Gói viết bài lẻ chuẩn SEO: 30k - 80k/bài\n\n"
+                      + "👉 Đặt đơn tự động & nhận mã QR thanh toán tại Telegram: https://t.me/ANGEL_AI_KING_BOT";
+            } else {
+                if (!QuotaManager.canSendMessage(userKey)) {
+                    reply = "⚠️ Bạn đã dùng hết 3 lượt miễn phí hôm nay trên Messenger!\n"
+                          + "👉 Nhắn 'mua vip' để nâng cấp gói VIP 24h (chỉ 15k) hoặc gõ '/vip <mã>' nếu bạn đã có mã kích hoạt.";
+                } else {
+                    reply = askGemini(text, null);
+                }
+            }
+            sendFacebookMessage(psid, reply);
+        } catch (Exception e) {}
+    }
+
+    private static void sendFacebookMessage(String recipientPsid, String text) {
+        String pageToken = System.getenv("FB_PAGE_TOKEN");
+        if (pageToken == null || pageToken.isEmpty()) return;
+        try {
+            String safeText = text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
+            String payload = "{\"recipient\":{\"id\":\"" + recipientPsid + "\"},\"message\":{\"text\":\"" + safeText + "\"}}";
+            String url = "https://facebook.com/v21.0/me/messages?access_token=" + pageToken;
+            java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(url))
+                .header("Content-Type", "application/json")
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+            client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {}
+    }
+
     private static final java.util.Set<String> SEEN_JOBS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     private static int keyIndex = 0;
     private static final String qt = String.valueOf((char)34);
@@ -249,6 +312,39 @@ async function enterVipCode() {
                 String notFound = "404 Not Found";
                 exchange.sendResponseHeaders(404, notFound.length());
                 exchange.getResponseBody().write(notFound.getBytes());
+            }
+            exchange.close();
+        });
+
+        
+        server.createContext("/fb-webhook", exchange -> {
+            String method = exchange.getRequestMethod();
+            if ("GET".equalsIgnoreCase(method)) {
+                String query = exchange.getRequestURI().getQuery();
+                String challenge = "";
+                if (query != null) {
+                    for (String param : query.split("&")) {
+                        String[] kv = param.split("=", 2);
+                        if (kv.length == 2 && "hub.challenge".equals(kv[0])) {
+                            challenge = kv[1];
+                        }
+                    }
+                }
+                byte[] res = challenge.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, res.length);
+                exchange.getResponseBody().write(res);
+                exchange.close();
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method)) {
+                String body = new String(exchange.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                byte[] ok = "EVENT_RECEIVED".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, ok.length);
+                exchange.getResponseBody().write(ok);
+                exchange.close();
+
+                new Thread(() -> handleFacebookEvent(body)).start();
+                return;
             }
             exchange.close();
         });
