@@ -352,6 +352,19 @@ async function enterVipCode() {
         server.start();
 
         new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(10 * 60 * 1000L);
+                    java.net.http.HttpClient.newHttpClient().send(
+                        java.net.http.HttpRequest.newBuilder().uri(java.net.URI.create("https://chatbot01-ynrh.onrender.com")).GET().build(),
+                        java.net.http.HttpResponse.BodyHandlers.ofString()
+                    );
+                } catch (Exception e) {}
+            }
+        }).start();
+
+
+        new Thread(() -> {
             try { Thread.sleep(15000); } catch (Exception e) {}
             while (true) {
                 try {
@@ -820,7 +833,7 @@ reply = askGemini((chatId.equals(ADMIN_ID) ? "[Lưu ý: Người đang chat là 
 sendTelegramMessage(token, chatId, reply);
 }
 } catch (Exception e) {
-try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
+try { Thread.sleep(300); } catch (InterruptedException ignored) {}
 }
 }
 }
