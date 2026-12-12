@@ -769,6 +769,14 @@ String rawText = decodeUnicode(mText.group(1))
 .replace("\\n", "\n")
 .replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34))
 .replace("\\\\", "\\");
+String lowerCmd = rawText.toLowerCase();
+if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerCmd.startsWith("/đặtseo") || lowerCmd.startsWith("/đặt seo")) {
+    rawText = "/datseo " + rawText.substring(rawText.indexOf(" ") + 1);
+} else if (lowerCmd.startsWith("/đặtbài") || lowerCmd.startsWith("/dặtbài") || lowerCmd.startsWith("/đặt bài") || lowerCmd.startsWith("/datbài")) {
+    rawText = "/datbai " + rawText.substring(rawText.indexOf(" ") + 1);
+} else if (lowerCmd.startsWith("/đặtvip") || lowerCmd.startsWith("/đặt vip")) {
+    rawText = "/datvip " + (rawText.contains(" ") ? rawText.substring(rawText.lastIndexOf(" ") + 1) : "1");
+}
 if (rawText.trim().equals("/start")) {
 if (chatId.equals(ADMIN_ID)) {
 sendTelegramMessage(token, chatId, getFullAdminMenu());
@@ -966,7 +974,15 @@ String reply;
 if (clean.equals("hi") || clean.equals("hello") || clean.equals("chào") || clean.equals("sếp đây")) {
 reply = chatId.equals(ADMIN_ID) ? "Dạ em nghe đây Sếp! Sếp gõ /start để xem bảng điều khiển nhé!" : "Chào bạn! Bạn gõ /start để xem bảng giá và cách đặt bài viết tự động nhé!";
 } else {
-reply = askGemini((chatId.equals(ADMIN_ID) ? "[Lưu ý: Người đang chat là Chủ tịch tạo ra bạn, hãy gọi họ là Chủ tịch và xưng Em thật lễ phép, hài hước] " : "") + rawText, "");
+if (chatId.equals(ADMIN_ID)) {
+    reply = askGemini("[Lưu ý: Người đang chat là Sếp tạo ra bạn, hãy gọi là Sếp và xưng Em thật lễ phép, hài hước] " + rawText, "");
+} else {
+    reply = "👋 Chào bạn! Để đặt viết Content Facebook, mô tả sản phẩm hoặc bài chuẩn SEO (trả bài sau 10 giây, xem trước miễn phí 30%), bạn vui lòng chọn 1 trong 2 gói sau:\n\n"
+          + "✍️ Gói Tiêu Chuẩn (30.000đ): Gõ /datbai + yêu cầu của bạn\n"
+          + "🚀 Gói Chuyên Sâu SEO (80.000đ): Gõ /datseo + yêu cầu của bạn\n"
+          + "👑 Nâng cấp VIP không giới hạn: Gõ /muavip\n"
+          + "📜 Xem điều khoản giao dịch: Gõ /hopdong";
+}
 }
 sendTelegramMessage(token, chatId, reply);
 }
