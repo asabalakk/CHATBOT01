@@ -338,7 +338,7 @@ async function enterVipCode() {
                     foundCount++;
 
                     String aiDraft = askGemini(
-                        "Tóm tắt ngắn gọn kèo việc làm sau bằng tiếng Việt (1-2 câu) và viết 1 đoạn tin nhắn chào hàng (Proposal) ngắn gọn, chuyên nghiệp bằng tiếng Anh (hoặc tiếng Việt nếu bài đăng tiếng Việt) để ứng tuyển, có mời khách test thử tại web https://onrender.com. Tiêu đề kèo: " + title,
+                        "Tóm tắt ngắn gọn kèo việc làm sau bằng tiếng Việt (1-2 câu) và viết 1 đoạn tin nhắn chào hàng (Proposal) ngắn gọn, chuyên nghiệp bằng tiếng Anh (hoặc tiếng Việt nếu bài đăng tiếng Việt) để ứng tuyển, có mời khách test thử tại web https://chatbot01-ynrh.onrender.com. Tiêu đề kèo: " + title,
                         null
                     );
 
