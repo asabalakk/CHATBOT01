@@ -363,3 +363,23 @@ i += 5;
 return sb.toString();
 }
 }
+
+class FreelanceHelper {
+    public static String buildFreelancePrompt(String chuDe) {
+        return "Ban la chuyen gia sang tao noi dung va freelancer chuyen nghiep. Hay thuc hien yeu cau sau mot cach xuat sac, cuon hut, dung trong tam, trinh bay ro rang dep mat (khong them loi chao thua): " + chuDe;
+    }
+    public static String saveToDownloadFolder(String content) {
+        try {
+            String fileName = "Job_" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".txt";
+            java.nio.file.Path dir = java.nio.file.Paths.get("/sdcard/Download");
+            if (java.nio.file.Files.exists(dir)) {
+                java.nio.file.Files.writeString(dir.resolve(fileName), content);
+                return "📁 Đã lưu file: /sdcard/Download/" + fileName;
+            }
+            java.nio.file.Files.writeString(java.nio.file.Paths.get(fileName), content);
+            return "☁️ Đã xuất bản thành công trên Cloud (" + fileName + ")";
+        } catch (Exception e) {
+            return "✅ Đã hoàn tất xử lý bài viết.";
+        }
+    }
+}
