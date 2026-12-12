@@ -219,7 +219,7 @@ function shareRef() {
 }
 
 function checkVipInfo() {
-  alert('ID của bạn: ' + userId + '\n- Gói miễn phí: 3 lượt/ngày.\n- Mời bạn bè: +2h VIP/lượt.\n- Gói VIP 24h: Bấm "Nhập mã" và gõ mã kích hoạt!');
+  alert(['ID của bạn: ' + userId, '- Gói miễn phí: 3 lượt/ngày.', '- Mời bạn bè: +2h VIP/lượt.', '- Gói VIP 24h: Bấm Nhập mã và gõ mã kích hoạt!'].join(String.fromCharCode(10)));
 }
 
 async function enterVipCode() {
