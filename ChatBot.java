@@ -166,16 +166,20 @@ public class ChatBot {
 </footer>
 <script>
 let userId = localStorage.getItem('angel_uid');
-if (!userId) { userId = 'web_' + Math.random().toString(36).substring(2, 10); localStorage.setItem('angel_uid', userId); }
+if (!userId) {
+  userId = 'web_' + Math.random().toString(36).substring(2, 10);
+  localStorage.setItem('angel_uid', userId);
+}
 let base64Img = null;
+const BOT_URL = ['https://t.me', 'ANGEL_AI_KING_BOT'].join('/');
 
 function handleImg(input) {
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = function() {
     base64Img = reader.result.split(',')[1];
-    addMsg('📷 Đã đính kèm ảnh: ' + file.name, 'user');
+    addMsg('Da dinh kem anh: ' + file.name, 'user');
   };
   reader.readAsDataURL(file);
 }
@@ -196,7 +200,7 @@ async function sendMsg() {
   if (!text && !base64Img) return;
   if (text) addMsg(text, 'user');
   inp.value = '';
-  const loading = addMsg('⏳ Đang suy nghĩ...', 'bot');
+  const loading = addMsg('Dang suy nghi...', 'bot');
   try {
     const res = await fetch('/chat', {
       method: 'POST',
@@ -205,24 +209,21 @@ async function sendMsg() {
     });
     loading.textContent = await res.text();
   } catch (e) {
-    loading.textContent = '❌ Lỗi kết nối máy chủ!';
+    loading.textContent = 'Loi ket noi may chu!';
   }
   base64Img = null;
 }
 
 function openTgRef() {
-  if (confirm('Mở Telegram @ANGEL_AI_KING_BOT để lấy link giới thiệu bạn bè và nhận +2 giờ VIP miễn phí?')) {
-    window.open('https://t.me, '_blank');
-  }
+  window.location.href = BOT_URL + '?start=gioithieu_' + userId;
 }
 
 function openTgBuyVip() {
-  if (confirm('Chuyển sang Telegram @ANGEL_AI_KING_BOT để đặt đơn Mua VIP và nhận mã kích hoạt tự động?')) {
-    window.open('https://t.me, '_blank');
-  }
+  window.location.href = BOT_URL + '?start=muavip_' + userId;
 }
+
 async function enterVipCode() {
-  const code = prompt('Nhập mã kích hoạt VIP của bạn:');
+  const code = prompt('Nhap ma kich hoat VIP cua ban:');
   if (!code) return;
   try {
     const res = await fetch('/vip', {
@@ -232,7 +233,7 @@ async function enterVipCode() {
     });
     alert(await res.text());
   } catch (e) {
-    alert('❌ Lỗi kết nối khi kiểm tra mã VIP!');
+    alert('Loi ket noi khi kiem tra ma VIP!');
   }
 }
 </script>
