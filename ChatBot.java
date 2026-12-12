@@ -592,6 +592,7 @@ async function enterVipCode() {
         cmds.put("/datvip", "Tạo đơn mua gói VIP (1|3|7|30)");
         cmds.put("/gioithieu", "Lấy link mời bạn nhận +2h VIP");
         cmds.put("/day", "Dạy quy tắc & kiến thức mới cho AI");
+        cmds.put("/hopdong", "Xem điều khoản dịch vụ & miễn trừ trách nhiệm");
         cmds.put("/themlenh", "Thêm lệnh mới vào menu (/themlenh /lenh | mô tả)");
 
         // Tự động đọc thêm các lệnh Sếp tự thêm bằng /themlenh
@@ -739,7 +740,7 @@ sendTelegramMessage(token, chatId, "📄 BẢN XEM TRƯỚC ĐƠN HÀNG #" + ord
 String acc = System.getenv("BANK_ACC");
 String bankName = System.getenv("BANK_NAME");
 String qrUrl = "https://img." + "vietqr.io/image/VBA-" + acc + "-compact2.png?amount=" + price + "&addInfo=" + orderCode;
-sendTelegramPhoto(token, chatId, qrUrl, "💳 Thanh toán " + price + "đ qua mã QR để mở khóa 100% bài viết!\n• Mã đơn: " + orderCode + (bankName != null ? "\n• Chủ TK: " + bankName : "") + "\n\n📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và trả bài trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm!");
+sendTelegramPhoto(token, chatId, qrUrl, "💳 Thanh toán " + price + "đ qua mã QR để mở khóa 100% bài viết!\n• Mã đơn: " + orderCode + (bankName != null ? "\n• Chủ TK: " + bankName : "") + "\n\n📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và trả bài trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm! (Gõ /hopdong để xem chi tiết điều khoản).");
 if (!chatId.equals(ADMIN_ID)) {
 sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN MỚI [" + orderCode + "] (" + price + "đ) từ khách [" + chatId + "]! Duyệt tay: /duyet " + orderCode);
 }
@@ -798,6 +799,16 @@ if (rawText.startsWith("/start muavip") || rawText.equalsIgnoreCase("/muavip")) 
     sendTelegramMessage(token, chatId, msg);
     continue;
 }
+if (rawText.trim().equalsIgnoreCase("/hopdong") || rawText.trim().equalsIgnoreCase("/dieukhoan")) {
+    String contractText = "📜 ĐIỀU KHOẢN DỊCH VỤ & CAM KẾT GIAO DỊCH (ANGEL AI)\n"
+                        + "1. Phạm vi dịch vụ: Cung cấp nội dung quảng cáo, bài viết SEO, mô tả sản phẩm và quyền truy cập AI theo gói khách hàng đã chọn.\n"
+                        + "2. Nghĩa vụ thanh toán & Xác thực: Quý khách vui lòng chuyển khoản đúng số tiền, đúng nội dung mã đơn và CHỤP HÌNH BIÊN LAI gửi trực tiếp vào khung chat này để hệ thống Kế toán AI đối soát tự động.\n"
+                        + "3. Miễn trừ trách nhiệm: Trường hợp quý khách chuyển khoản sai nội dung, sai số tài khoản hoặc không gửi hình ảnh biên lai xác nhận theo quy định, hệ thống hoàn toàn miễn trừ trách nhiệm đối với mọi sự cố hoặc chậm trễ phát sinh.\n"
+                        + "4. Chính sách hoàn trả: Sản phẩm số & bài viết đã xuất bản giao đủ 100% nội dung không áp dụng hoàn tiền; hỗ trợ chỉnh sửa tối đa 02 lần theo yêu cầu ban đầu trong vòng 24h.\n\n"
+                        + "✅ Việc tiến hành đặt đơn và thanh toán đồng nghĩa với việc Quý khách đã đọc, hiểu và đồng ý toàn bộ điều khoản trên.";
+    sendTelegramMessage(token, chatId, contractText);
+    continue;
+}
 if (rawText.startsWith("/datvip")) {
     String goi = rawText.replace("/datvip", "").trim();
     String tien = "15000";
@@ -817,7 +828,7 @@ if (rawText.startsWith("/datvip")) {
                + "📌 BƯỚC THANH TOÁN:\n"
                + "1. Bấm lệnh /qr " + tien + " để lấy mã QR ngân hàng.\n"
                + "2. Khi chuyển khoản, ghi ĐÚNG nội dung: DH" + maDon + "\n\n"
-               + "📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và cấp mã VIP trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm!";
+               + "📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và cấp mã VIP trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm! (Gõ /hopdong để xem chi tiết điều khoản).";
     sendTelegramMessage(token, chatId, msg);
     continue;
 }
