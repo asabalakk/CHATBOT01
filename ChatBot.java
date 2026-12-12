@@ -1,3 +1,8 @@
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import com.sun.net.httpserver.HttpServer;
 import java.io.*;
 import java.net.*;
@@ -9,6 +14,9 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    public static final AtomicBoolean IS_SHUTTING_DOWN = new AtomicBoolean(false);
+    public static final AtomicInteger ACTIVE_CUSTOMERS = new AtomicInteger(0);
+
 
     private static final java.util.Map<String, java.util.List<Long>> USER_MSG_TIMES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Integer> USER_SPAM_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
@@ -754,6 +762,22 @@ sendTelegramMessage(token, ADMIN_ID, "⏳ ĐƠN MỚI (CHƯA THANH TOÁN) [" + o
 }
 private static void startTelegramBot() {
 String token = System.getenv("TELEGRAM_TOKEN");
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            IS_SHUTTING_DOWN.set(true);
+            int waitTime = 0;
+            while (ACTIVE_CUSTOMERS.get() > 0 && waitTime < 60) {
+                try { Thread.sleep(1000); waitTime++; } catch (InterruptedException ignored) {}
+            }
+            String reason = "Phat hien tac dong bat thuong vao ma nguon!";
+            try {
+                if (Files.exists(Paths.get("system_locked.flag"))) {
+                    reason = new String(Files.readAllBytes(Paths.get("system_locked.flag")));
+                }
+            } catch (Exception ignored) {}
+            try {
+                sendTelegramMessage(token, ADMIN_ID, "🚨 CẢNH BÁO BẢO MẬT KHẨN CẤP!\n" + reason + "\n✅ Đã xử lý xong đơn cho khách và tự động TẮT hệ thống.");
+            } catch (Exception ignored) {}
+        }));
 if (token == null || token.isEmpty()) {
 System.out.println("Chua cau hinh TELEGRAM_TOKEN!");
 return;
@@ -807,6 +831,36 @@ if (!chatId.equals(ADMIN_ID)) {
 }
 
 String lowerCmd = rawText.toLowerCase();
+            if (IS_SHUTTING_DOWN.get() || new File("system_locked.flag").exists()) {
+                if (!chatId.equals(ADMIN_ID)) {
+                    sendTelegramMessage(token, chatId, "⚠️ Hệ thống đang bảo trì khẩn cấp, vui lòng quay lại sau.");
+                    continue;
+                }
+            }
+            if (lowerCmd.startsWith("/postcard")) {
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String content = rawText.substring(9).trim();
+                    if (!content.contains("|")) {
+                        sendTelegramMessage(token, chatId, "🎨 Cú pháp tạo Postcard:\n/postcard Chủ đề hình nền | Lời chúc của bạn\n\nVí dụ: /postcard Hoàng hôn Đà Lạt | Chúc bạn một ngày bình yên!");
+                        continue;
+                    }
+                    String[] parts = content.split("\\|", 2);
+                    String bgTheme = parts[0].trim();
+                    String wish = parts[1].trim();
+                    sendTelegramMessage(token, chatId, "⏳ Đang vẽ ảnh nền nghệ thuật và thiết kế Postcard cho bạn, vui lòng đợi 5-10 giây...");
+                    String fileName = "postcard_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File card = PostcardMaker.createPostcard(bgTheme, wish, fileName);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, card, "✨ Postcard thiết kế riêng của bạn đây!");
+                    card.delete();
+                } catch (Exception e) {
+                    sendTelegramMessage(token, chatId, "❌ Lỗi khi tạo Postcard: " + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+
 if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerCmd.startsWith("/đặtseo") || lowerCmd.startsWith("/đặt seo")) {
     rawText = "/datseo " + rawText.substring(rawText.indexOf(" ") + 1);
 } else if (lowerCmd.startsWith("/đặtbài") || lowerCmd.startsWith("/dặtbài") || lowerCmd.startsWith("/đặt bài") || lowerCmd.startsWith("/datbài")) {
