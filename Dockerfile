@@ -1,5 +1,5 @@
 FROM eclipse-temurin:21-jdk-alpine
 WORKDIR /app
-COPY ChatBot.java .
-RUN javac ChatBot.java
+COPY *.java .
+RUN javac *.java
 CMD ["java", "ChatBot"]

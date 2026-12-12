@@ -7,9 +7,9 @@ import java.util.Date;
 
 public class FreelanceHelper {
     public static String buildFreelancePrompt(String chuDe) {
-        return "Hãy đóng vai một chuyên gia Freelancer dày dặn kinh nghiệm. " +
-               "Viết một bản đề xuất công việc (Proposal) hoặc nội dung hoàn chỉnh, chuyên nghiệp, " +
-               "thuyết phục khách hàng cho chủ đề/yêu cầu sau: " + chuDe;
+        return "Thực hiện trực tiếp yêu cầu công việc sau với chất lượng chuyên nghiệp cao nhất. " +
+               "Tuyệt đối không viết lời chào, không viết thư đề xuất (Proposal), không giải thích mở bài hay kết bài thừa thãi. " +
+               "Chỉ xuất ra đúng nội dung sản phẩm hoàn chỉnh để giao ngay cho khách hàng: " + chuDe;
     }
 
     public static String saveToDownloadFolder(String noiDung) {
