@@ -9,6 +9,7 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    private static final java.util.Map<String, String> UNVERIFIED_BILLS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static void handleFacebookEvent(String jsonBody) {
         try {
@@ -361,6 +362,21 @@ async function enterVipCode() {
         });
 
         server.start();
+
+        new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(5 * 60 * 1000L);
+                    String tk = System.getenv("TELEGRAM_BOT_TOKEN");
+                    if (tk != null && !UNVERIFIED_BILLS.isEmpty()) {
+                        for (java.util.Map.Entry<String, String> entry : UNVERIFIED_BILLS.entrySet()) {
+                            sendTelegramMessage(tk, ADMIN_ID, "⏰ NHẮC SẾP DUYỆT ĐƠN: Khách [" + entry.getKey() + "] đã gửi ảnh chuyển khoản (" + entry.getValue() + ") nhưng chưa được duyệt!\n👉 Gõ /xacnhan " + entry.getKey() + " để tắt nhắc nhở sau khi xử lý xong.");
+                        }
+                    }
+                } catch (Exception e) {}
+            }
+        }).start();
+
 
         new Thread(() -> {
             while (true) {
@@ -781,6 +797,21 @@ if (rawText.startsWith("/taoma")) {
     }
     sb.append("\n👉 Gửi mã này cho khách để nhập vào nút [Nhập mã] trên Web (hiệu lực 24h kể từ lúc kích hoạt).");
     sendTelegramMessage(token, chatId, sb.toString());
+    continue;
+}
+if (rawText.startsWith("/xacnhan ")) {
+    if (chatId.equals(ADMIN_ID)) {
+        String targetUser = rawText.substring(9).trim();
+        UNVERIFIED_BILLS.remove(targetUser);
+        sendTelegramMessage(token, chatId, "✅ Đã tắt nhắc nhở cho khách [" + targetUser + "].");
+    }
+    continue;
+}
+if (!chatId.equals(ADMIN_ID) && (rawText.toLowerCase().contains("chuyen khoan") || rawText.toLowerCase().contains("chuyển khoản") || rawText.toLowerCase().contains("da thanh toan") || rawText.toLowerCase().contains("đã thanh toán") || rawText.equals("[IMAGE_BILL]"))) {
+    QuotaManager.addBonusHours(chatId, 2);
+    UNVERIFIED_BILLS.put(chatId, "Khách báo đã chuyển khoản");
+    sendTelegramMessage(token, chatId, "✅ Hệ thống đã ghi nhận thông tin thanh toán của bạn!\n🎁 Trong lúc chờ Admin đối soát ngân hàng (khoảng 1-3 phút), Bot đã TỰ ĐỘNG MỞ TẠM 2 GIỜ VIP để bạn sử dụng ngay lập tức không bị gián đoạn!");
+    sendTelegramMessage(token, ADMIN_ID, "🚨 KHÁCH BÁO ĐÃ CHUYỂN KHOẢN!\n👤 ID khách: " + chatId + "\n⚡ Bot đã mở tạm 2h VIP giữ chân khách.\n👉 Sếp kiểm tra Agribank rồi gõ /duyet [mã đơn] hoặc /taoma gửi khách, sau đó gõ /xacnhan " + chatId + " để tắt nhắc!");
     continue;
 }
 if (rawText.startsWith("/datbai ")) {
