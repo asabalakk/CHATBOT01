@@ -323,13 +323,13 @@ async function enterVipCode() {
                 java.net.http.HttpResponse<String> resp = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
                 String xml = resp.body();
 
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("<entry>(.*?)</entry>", java.util.regex.Pattern.DOTALL).matcher(xml);
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("<(?:entry|item)>(.*?)</(?:entry|item)>", java.util.regex.Pattern.DOTALL).matcher(xml);
                 while (m.find() && foundCount < 3) {
                     String entry = m.group(1);
                     String title = extractTag(entry, "title");
                     String link = "";
-                    java.util.regex.Matcher lm = java.util.regex.Pattern.compile("<link[^>]+href=\"([^\"]+)\"").matcher(entry);
-                    if (lm.find()) link = lm.group(1);
+                    java.util.regex.Matcher lm = java.util.regex.Pattern.compile("<link[^>]*>([^<]+)</link>|<link[^>]+href=\"([^\"]+)\"").matcher(entry);
+                    if (lm.find()) link = (lm.group(1) != null ? lm.group(1) : lm.group(2)).trim();
 
                     if (title.toLowerCase().contains("[for hire]") || link.isEmpty()) continue;
                     if (SEEN_JOBS.contains(link)) continue;
