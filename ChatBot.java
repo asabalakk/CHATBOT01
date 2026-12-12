@@ -9,6 +9,7 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    private static final java.util.Set<String> SEEN_JOBS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     private static int keyIndex = 0;
     private static final String qt = String.valueOf((char)34);
     private static final String MODEL = "gemini-3.5-flash-lite";
@@ -253,6 +254,17 @@ async function enterVipCode() {
         });
 
         server.start();
+
+        new Thread(() -> {
+            try { Thread.sleep(15000); } catch (Exception e) {}
+            while (true) {
+                try {
+                    scanFreelanceJobs(System.getenv("TELEGRAM_BOT_TOKEN"), true);
+                } catch (Exception e) {}
+                try { Thread.sleep(30 * 60 * 1000L); } catch (Exception e) {}
+            }
+        }).start();
+
         System.out.println("Web Server Pro dang chay tai cong: 8080");
         startTelegramBot();
     }
@@ -293,6 +305,63 @@ async function enterVipCode() {
     }
 
     
+    
+    private static void scanFreelanceJobs(String botToken, boolean autoMode) {
+        if (botToken == null || botToken.isEmpty()) return;
+        String[] feeds = {
+            "https://reddit.com",
+            "https://reddit.com"
+        };
+        int foundCount = 0;
+        for (String feedUrl : feeds) {
+            try {
+                java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+                java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                        .uri(java.net.URI.create(feedUrl))
+                        .header("User-Agent", "Mozilla/5.0 ANGEL_AI_JobRadar/1.0")
+                        .build();
+                java.net.http.HttpResponse<String> resp = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+                String xml = resp.body();
+
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("<entry>(.*?)</entry>", java.util.regex.Pattern.DOTALL).matcher(xml);
+                while (m.find() && foundCount < 3) {
+                    String entry = m.group(1);
+                    String title = extractTag(entry, "title");
+                    String link = "";
+                    java.util.regex.Matcher lm = java.util.regex.Pattern.compile("<link[^>]+href=\"([^\"]+)\"").matcher(entry);
+                    if (lm.find()) link = lm.group(1);
+
+                    if (title.toLowerCase().contains("[for hire]") || link.isEmpty()) continue;
+                    if (SEEN_JOBS.contains(link)) continue;
+                    SEEN_JOBS.add(link);
+                    foundCount++;
+
+                    String aiDraft = askGemini(
+                        "Tóm tắt ngắn gọn kèo việc làm sau bằng tiếng Việt (1-2 câu) và viết 1 đoạn tin nhắn chào hàng (Proposal) ngắn gọn, chuyên nghiệp bằng tiếng Anh (hoặc tiếng Việt nếu bài đăng tiếng Việt) để ứng tuyển, có mời khách test thử tại web https://onrender.com. Tiêu đề kèo: " + title,
+                        null
+                    );
+
+                    String alertMsg = "🎯 PHÁT HIỆN KÈO FREELANCE MỚI!\n\n"
+                                    + "📌 Tiêu đề: " + title + "\n"
+                                    + "🔗 Link ứng tuyển: " + link + "\n\n"
+                                    + "✍️ GỢI Ý TÓM TẮT & MẪU CHÀO HÀNG:\n" + aiDraft;
+                    sendTelegramMessage(botToken, ADMIN_ID, alertMsg);
+                }
+            } catch (Exception e) {}
+        }
+        if (!autoMode && foundCount == 0) {
+            sendTelegramMessage(botToken, ADMIN_ID, "✅ Đã quét xong! Hiện chưa có kèo mới nào khác ngoài các kèo đã báo trước đó.");
+        }
+    }
+
+    private static String extractTag(String xml, String tag) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<" + tag + "[^>]*>(.*?)</" + tag + ">", java.util.regex.Pattern.DOTALL).matcher(xml);
+        if (m.find()) {
+            return m.group(1).replaceAll("<[^>]+>", "").replace("&amp;", "&").replace("&quot;", "\"").trim();
+        }
+        return "";
+    }
+
     private static String extractJsonVal(String json, String key) {
         String search = "\"" + key + "\":";
         int idx = json.indexOf(search);
@@ -427,7 +496,7 @@ String rawText = decodeUnicode(mText.group(1))
 .replace("\\\\", "\\");
 if (rawText.trim().equals("/start")) {
 if (chatId.equals(ADMIN_ID)) {
-sendTelegramMessage(token, chatId, "👑 CHÀO CHỦ TỊCH! Hệ thống đã sẵn sàng:\n• /job [yêu cầu] : Xuất bài nhanh\n• /congty [yêu cầu] : Xuất bài 3 phòng ban\n• /qr [tiền] [nội dung] : Tạo QR thu tiền\n• /donhang : Xem danh sách đơn đang chờ thanh toán\n• /datbai [yêu cầu] : Tạo đơn gói 30k\n• /datseo [yêu cầu] : Tạo đơn gói 80k\n• /duyet [mã đơn] : Mở khóa giao bài cho khách\n• /taoma [số lượng] : Phát hành mã VIP 24h dùng 1 lần\n• /muavip : Xem bảng giá các gói VIP\n• /datvip [1|3|7|30] : Tạo đơn mua VIP\n• /gioithieu : Lấy link mời bạn nhận +2h VIP\n• /day [mật khẩu] [quy tắc] : Dạy luật mới cho AI");
+sendTelegramMessage(token, chatId, "👑 CHÀO CHỦ TỊCH! Hệ thống đã sẵn sàng:\n• /job [yêu cầu] : Xuất bài nhanh\n• /congty [yêu cầu] : Xuất bài 3 phòng ban\n• /qr [tiền] [nội dung] : Tạo QR thu tiền\n• /donhang : Xem danh sách đơn đang chờ thanh toán\n• /datbai [yêu cầu] : Tạo đơn gói 30k\n• /datseo [yêu cầu] : Tạo đơn gói 80k\n• /duyet [mã đơn] : Mở khóa giao bài cho khách\n• /sankeo : Quét tìm việc làm freelance mới ngay lập tức\n• /taoma [số lượng] : Phát hành mã VIP 24h dùng 1 lần\n• /muavip : Xem bảng giá các gói VIP\n• /datvip [1|3|7|30] : Tạo đơn mua VIP\n• /gioithieu : Lấy link mời bạn nhận +2h VIP\n• /day [mật khẩu] [quy tắc] : Dạy luật mới cho AI");
 } else {
 sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
 }
@@ -481,6 +550,15 @@ if (rawText.startsWith("/start ref_")) {
         QuotaManager.addBonusHours(referrerId, 2);
         sendTelegramMessage(token, referrerId, "🎉 Chúc mừng! Có người vừa tham gia qua link giới thiệu của bạn. Bạn đã được cộng thêm +2 giờ VIP!");
     }
+}
+if (rawText.startsWith("/sankeo")) {
+    if (!chatId.equals(ADMIN_ID)) {
+        sendTelegramMessage(token, chatId, "⛔ Lệnh này chỉ dành cho Sếp!");
+        continue;
+    }
+    sendTelegramMessage(token, chatId, "📡 Đang quét các nguồn tuyển dụng freelance mới nhất, Sếp chờ vài giây...");
+    new Thread(() -> scanFreelanceJobs(token, false)).start();
+    continue;
 }
 if (rawText.startsWith("/taoma")) {
     if (!chatId.equals(ADMIN_ID)) {
