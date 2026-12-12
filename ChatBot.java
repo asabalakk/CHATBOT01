@@ -459,7 +459,8 @@ if (rawText.startsWith("/datvip")) {
     String goi = rawText.replace("/datvip", "").trim();
     String tien = "15000";
     String tenGoi = "VIP 24 Giờ";
-    if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; }
+    if ("3".equals(goi)) { tien = "35000"; tenGoi = "VIP 3 Ngày"; }
+    else if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; }
     else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; }
     
     String msg = "✅ ĐÃ TẠO ĐƠN MUA " + tenGoi.toUpperCase() + "\n"
