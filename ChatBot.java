@@ -736,7 +736,7 @@ PENDING_ORDERS.put(orderCode, price + "|||" + chatId + "|||" + banChot);
 saveOrders();
 int cutLen = Math.min(banChot.length(), Math.max(80, banChot.length() / 3));
 String preview = banChot.substring(0, cutLen) + "...\n\n🔒 [NỘI DUNG ĐÃ BỊ KHÓA 70% CÒN LẠI]";
-sendTelegramMessage(token, chatId, "📄 BẢN XEM TRƯỚC ĐƠN HÀNG #" + orderCode + " (" + goiName + "):\n\n" + preview);
+sendTelegramMessage(token, chatId, "📄 BẢN XEM TRƯỚC ĐƠN HÀNG #" + orderCode + " (" + goiName + "):\n\n" + preview + "\n\n📜 ĐIỀU KHOẢN GIAO DỊCH BẮT BUỘC:\n1. Quý khách chuyển khoản đúng số tiền, đúng nội dung mã đơn và CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI duyệt tự động trong 3 giây.\n2. Miễn trừ trách nhiệm: Nếu quý khách chuyển sai thông tin hoặc không gửi hình ảnh biên lai xác nhận vào đây, bên chúng tôi hoàn toàn miễn trừ trách nhiệm đối với mọi sự cố/chậm trễ.\n3. Sản phẩm số & bài viết đã giao đủ 100% không hoàn tiền (hỗ trợ sửa tối đa 02 lần theo yêu cầu ban đầu trong 24h).\n👉 Việc thanh toán đồng nghĩa Quý khách đã đọc và đồng ý toàn bộ điều khoản trên!");
 String acc = System.getenv("BANK_ACC");
 String bankName = System.getenv("BANK_NAME");
 String qrUrl = "https://img." + "vietqr.io/image/VBA-" + acc + "-compact2.png?amount=" + price + "&addInfo=" + orderCode;
@@ -828,7 +828,7 @@ if (rawText.startsWith("/datvip")) {
                + "📌 BƯỚC THANH TOÁN:\n"
                + "1. Bấm lệnh /qr " + tien + " để lấy mã QR ngân hàng.\n"
                + "2. Khi chuyển khoản, ghi ĐÚNG nội dung: DH" + maDon + "\n\n"
-               + "📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và cấp mã VIP trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm! (Gõ /hopdong để xem chi tiết điều khoản).";
+               + "📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và cấp mã VIP trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm! Sản phẩm số đã kích hoạt không hoàn tiền. Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
     sendTelegramMessage(token, chatId, msg);
     continue;
 }
