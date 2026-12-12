@@ -427,7 +427,7 @@ String rawText = decodeUnicode(mText.group(1))
 .replace("\\\\", "\\");
 if (rawText.trim().equals("/start")) {
 if (chatId.equals(ADMIN_ID)) {
-sendTelegramMessage(token, chatId, "👑 CHÀO CHỦ TỊCH! Hệ thống đã sẵn sàng:\n• /job [yêu cầu] : Xuất bài nhanh\n• /congty [yêu cầu] : Xuất bài 3 phòng ban\n• /qr [tiền] [nội dung] : Tạo QR thu tiền\n• /donhang : Xem danh sách đơn đang chờ thanh toán\n• /datbai [yêu cầu] : Tạo đơn gói 30k\n• /datseo [yêu cầu] : Tạo đơn gói 80k\n• /duyet [mã đơn] : Mở khóa giao bài cho khách");
+sendTelegramMessage(token, chatId, "👑 CHÀO CHỦ TỊCH! Hệ thống đã sẵn sàng:\n• /job [yêu cầu] : Xuất bài nhanh\n• /congty [yêu cầu] : Xuất bài 3 phòng ban\n• /qr [tiền] [nội dung] : Tạo QR thu tiền\n• /donhang : Xem danh sách đơn đang chờ thanh toán\n• /datbai [yêu cầu] : Tạo đơn gói 30k\n• /datseo [yêu cầu] : Tạo đơn gói 80k\n• /duyet [mã đơn] : Mở khóa giao bài cho khách\n• /taoma [số lượng] : Phát hành mã VIP 24h dùng 1 lần\n• /muavip : Xem bảng giá các gói VIP\n• /datvip [1|3|7|30] : Tạo đơn mua VIP\n• /gioithieu : Lấy link mời bạn nhận +2h VIP\n• /day [mật khẩu] [quy tắc] : Dạy luật mới cho AI");
 } else {
 sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
 }
