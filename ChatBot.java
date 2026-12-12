@@ -470,7 +470,7 @@ if (rawText.startsWith("/datvip")) {
     continue;
 }
 if (rawText.startsWith("/start gioithieu") || rawText.equalsIgnoreCase("/gioithieu")) {
-    String refLink = "https://t.me_" + chatId;
+    String refLink = "https://t.me/ANGEL_AI_KING_BOT?start=ref_" + chatId;
     sendTelegramMessage(token, chatId, "🎁 MỜI BẠN BÈ NHẬN NGAY +2 GIỜ VIP\n\nChia sẻ đường link bên dưới cho bạn bè. Mỗi lượt bạn bè bấm Bắt đầu (Start) qua link này, bạn được cộng ngay +2h VIP:\n👉 " + refLink);
     continue;
 }
