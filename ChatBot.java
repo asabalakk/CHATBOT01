@@ -362,6 +362,66 @@ async function enterVipCode() {
         return "";
     }
 
+    
+    private static String getFullAdminMenu() {
+        java.util.LinkedHashMap<String, String> cmds = new java.util.LinkedHashMap<>();
+        cmds.put("/job", "Xuất bài nhanh theo yêu cầu");
+        cmds.put("/congty", "Xuất bài chuẩn 3 phòng ban");
+        cmds.put("/qr", "Tạo mã QR thanh toán SePay");
+        cmds.put("/donhang", "Xem danh sách đơn đang chờ");
+        cmds.put("/datbai", "Tạo đơn viết bài gói 30k");
+        cmds.put("/datseo", "Tạo đơn viết SEO gói 80k");
+        cmds.put("/duyet", "Mở khóa giao bài cho khách");
+        cmds.put("/sankeo", "Quét tìm việc làm freelance mới");
+        cmds.put("/taoma", "Phát hành mã VIP 24h dùng 1 lần");
+        cmds.put("/muavip", "Xem bảng giá các gói VIP");
+        cmds.put("/datvip", "Tạo đơn mua gói VIP (1|3|7|30)");
+        cmds.put("/gioithieu", "Lấy link mời bạn nhận +2h VIP");
+        cmds.put("/day", "Dạy quy tắc & kiến thức mới cho AI");
+        cmds.put("/themlenh", "Thêm lệnh mới vào menu (/themlenh /lenh | mô tả)");
+
+        // Tự động đọc thêm các lệnh Sếp tự thêm bằng /themlenh
+        java.io.File cf = new java.io.File("custom_commands.txt");
+        if (cf.exists()) {
+            try {
+                for (String line : java.nio.file.Files.readAllLines(cf.toPath())) {
+                    if (line.contains("|")) {
+                        String[] p = line.split("\\|", 2);
+                        cmds.put(p[0].trim(), p[1].trim());
+                    }
+                }
+            } catch (Exception e) {}
+        }
+
+        StringBuilder sb = new StringBuilder("👑 CHÀO SẾP! Bảng điều khiển tự động đồng bộ:\n");
+        for (java.util.Map.Entry<String, String> entry : cmds.entrySet()) {
+            sb.append("• ").append(entry.getKey()).append(" : ").append(entry.getValue()).append("\n");
+        }
+        return sb.toString();
+    }
+
+    private static void syncTelegramMenuButton(String botToken) {
+        if (botToken == null || botToken.isEmpty()) return;
+        try {
+            String json = "{\"commands\":["
+                + "{\"command\":\"start\",\"description\":\"Mở bảng điều khiển tổng\"},"
+                + "{\"command\":\"sankeo\",\"description\":\"Quét kèo việc làm freelance mới\"},"
+                + "{\"command\":\"taoma\",\"description\":\"Phát hành mã VIP 24h dùng 1 lần\"},"
+                + "{\"command\":\"donhang\",\"description\":\"Xem đơn hàng đang chờ duyệt\"},"
+                + "{\"command\":\"job\",\"description\":\"Xuất bài nhanh theo yêu cầu\"},"
+                + "{\"command\":\"muavip\",\"description\":\"Xem bảng giá các gói VIP\"},"
+                + "{\"command\":\"gioithieu\",\"description\":\"Lấy link mời bạn nhận +2h VIP\"}"
+                + "]}";
+            java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create("https://telegram.org" + botToken + "/setMyCommands"))
+                .header("Content-Type", "application/json")
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString(json))
+                .build();
+            client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {}
+    }
+
     private static String extractJsonVal(String json, String key) {
         String search = "\"" + key + "\":";
         int idx = json.indexOf(search);
@@ -496,7 +556,7 @@ String rawText = decodeUnicode(mText.group(1))
 .replace("\\\\", "\\");
 if (rawText.trim().equals("/start")) {
 if (chatId.equals(ADMIN_ID)) {
-sendTelegramMessage(token, chatId, "👑 CHÀO CHỦ TỊCH! Hệ thống đã sẵn sàng:\n• /job [yêu cầu] : Xuất bài nhanh\n• /congty [yêu cầu] : Xuất bài 3 phòng ban\n• /qr [tiền] [nội dung] : Tạo QR thu tiền\n• /donhang : Xem danh sách đơn đang chờ thanh toán\n• /datbai [yêu cầu] : Tạo đơn gói 30k\n• /datseo [yêu cầu] : Tạo đơn gói 80k\n• /duyet [mã đơn] : Mở khóa giao bài cho khách\n• /sankeo : Quét tìm việc làm freelance mới ngay lập tức\n• /taoma [số lượng] : Phát hành mã VIP 24h dùng 1 lần\n• /muavip : Xem bảng giá các gói VIP\n• /datvip [1|3|7|30] : Tạo đơn mua VIP\n• /gioithieu : Lấy link mời bạn nhận +2h VIP\n• /day [mật khẩu] [quy tắc] : Dạy luật mới cho AI");
+sendTelegramMessage(token, chatId, getFullAdminMenu());
 } else {
 sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
 }
@@ -550,6 +610,22 @@ if (rawText.startsWith("/start ref_")) {
         QuotaManager.addBonusHours(referrerId, 2);
         sendTelegramMessage(token, referrerId, "🎉 Chúc mừng! Có người vừa tham gia qua link giới thiệu của bạn. Bạn đã được cộng thêm +2 giờ VIP!");
     }
+}
+if (rawText.startsWith("/themlenh ")) {
+    if (!chatId.equals(ADMIN_ID)) {
+        sendTelegramMessage(token, chatId, "⛔ Chỉ Sếp mới có quyền thêm lệnh!");
+        continue;
+    }
+    String payload = rawText.substring(10).trim();
+    if (!payload.contains("|")) {
+        sendTelegramMessage(token, chatId, "⚠️ Sai cú pháp! Sếp gõ: /themlenh /tenlenh | Mô tả lệnh");
+        continue;
+    }
+    try (java.io.FileWriter fw = new java.io.FileWriter("custom_commands.txt", true)) {
+        fw.write(payload + "\n");
+        sendTelegramMessage(token, chatId, "✅ Đã tự động thêm lệnh mới vào menu /start của Sếp! Gõ /start để kiểm tra.");
+    } catch (Exception e) {}
+    continue;
 }
 if (rawText.startsWith("/sankeo")) {
     if (!chatId.equals(ADMIN_ID)) {
