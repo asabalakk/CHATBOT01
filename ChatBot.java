@@ -10,6 +10,13 @@ import java.util.regex.*;
 
 public class ChatBot {
 
+    private static final java.util.Map<String, java.util.List<Long>> USER_MSG_TIMES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Integer> USER_SPAM_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Long> USER_MUTED_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Long> LAST_ORDER_TIME = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.List<String> SPAM_LOGS = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+
     private static void verifyBillWithGemini(String botToken, String chatId, String fileId) {
         try {
             // Tìm đơn hàng đang chờ của khách này trong PENDING_ORDERS
@@ -769,6 +776,36 @@ String rawText = decodeUnicode(mText.group(1))
 .replace("\\n", "\n")
 .replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34))
 .replace("\\\\", "\\");
+
+if (!chatId.equals(ADMIN_ID)) {
+    long now = System.currentTimeMillis();
+    Long mutedUntil = USER_MUTED_UNTIL.get(chatId);
+    if (mutedUntil != null && now < mutedUntil) {
+        // Khách đang bị tạm khóa im lặng do cố tình spam -> bỏ qua hoàn toàn để tiết kiệm tài nguyên 0đ
+        continue;
+    }
+
+    java.util.List<Long> times = USER_MSG_TIMES.computeIfAbsent(chatId, k -> java.util.Collections.synchronizedList(new java.util.ArrayList<>()));
+    times.removeIf(t -> now - t > 10000L); // Cửa sổ 10 giây
+    times.add(now);
+
+    if (times.size() > 4) { // Nhắn quá 4 tin trong 10 giây
+        int strikes = USER_SPAM_STRIKES.getOrDefault(chatId, 0) + 1;
+        USER_SPAM_STRIKES.put(chatId, strikes);
+        String logEntry = "[" + new java.text.SimpleDateFormat("HH:mm:ss dd/MM").format(new java.util.Date()) + "] ID: " + chatId + " - Vi phạm spam lần " + strikes;
+        SPAM_LOGS.add(logEntry);
+
+        if (strikes == 1) {
+            sendTelegramMessage(token, chatId, "⚠️ Quý khách xin nhắn từ từ, hệ thống phản hồi không kịp! Vui lòng đợi 10 giây trước khi nhắn tiếp để đảm bảo ổn định.");
+        } else {
+            // Cố tình spam lần 2 -> Tạm ngắt phản hồi 2 phút để bảo vệ tài nguyên 0đ
+            USER_MUTED_UNTIL.put(chatId, now + 120000L);
+            USER_SPAM_STRIKES.put(chatId, 0);
+        }
+        continue;
+    }
+}
+
 String lowerCmd = rawText.toLowerCase();
 if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerCmd.startsWith("/đặtseo") || lowerCmd.startsWith("/đặt seo")) {
     rawText = "/datseo " + rawText.substring(rawText.indexOf(" ") + 1);
@@ -776,6 +813,19 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
     rawText = "/datbai " + rawText.substring(rawText.indexOf(" ") + 1);
 } else if (lowerCmd.startsWith("/đặtvip") || lowerCmd.startsWith("/đặt vip")) {
     rawText = "/datvip " + (rawText.contains(" ") ? rawText.substring(rawText.lastIndexOf(" ") + 1) : "1");
+}
+if (rawText.trim().equalsIgnoreCase("/spamlog") && chatId.equals(ADMIN_ID)) {
+    if (SPAM_LOGS.isEmpty()) {
+        sendTelegramMessage(token, chatId, "✅ Hệ thống sạch sẽ, chưa ghi nhận khách nào spam!");
+    } else {
+        int start = Math.max(0, SPAM_LOGS.size() - 15);
+        StringBuilder sb = new StringBuilder("🛡️ NHẬT KÝ KHÁCH SPAM GẦN NHẤT:\n");
+        for (int i = start; i < SPAM_LOGS.size(); i++) {
+            sb.append("• ").append(SPAM_LOGS.get(i)).append("\n");
+        }
+        sendTelegramMessage(token, chatId, sb.toString());
+    }
+    continue;
 }
 if (rawText.trim().equals("/start")) {
 if (chatId.equals(ADMIN_ID)) {
@@ -816,6 +866,15 @@ if (rawText.trim().equalsIgnoreCase("/hopdong") || rawText.trim().equalsIgnoreCa
                         + "✅ Việc tiến hành đặt đơn và thanh toán đồng nghĩa với việc Quý khách đã đọc, hiểu và đồng ý toàn bộ điều khoản trên.";
     sendTelegramMessage(token, chatId, contractText);
     continue;
+}
+if (!chatId.equals(ADMIN_ID) && (rawText.startsWith("/datbai") || rawText.startsWith("/datseo") || rawText.startsWith("/datvip"))) {
+    long nowOrder = System.currentTimeMillis();
+    Long lastOrder = LAST_ORDER_TIME.get(chatId);
+    if (lastOrder != null && (nowOrder - lastOrder) < 60000L) {
+        sendTelegramMessage(token, chatId, "⏳ Quý khách xin nhắn từ từ, hệ thống phản hồi không kịp! Bạn vừa tạo một đơn hàng cách đây vài giây, vui lòng hoàn tất thanh toán đơn hiện tại hoặc đợi 1 phút trước khi đặt thêm đơn mới.");
+        continue;
+    }
+    LAST_ORDER_TIME.put(chatId, nowOrder);
 }
 if (rawText.startsWith("/datvip")) {
     String goi = rawText.replace("/datvip", "").trim();
