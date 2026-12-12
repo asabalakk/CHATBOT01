@@ -75,7 +75,7 @@ public class ChatBot {
                 } else {
                     sendTelegramMessage(botToken, chatId, "✅ KẾ TOÁN AI XÁC NHẬN THANH TOÁN THÀNH CÔNG ĐƠN #" + expectedOrderCode + "!\nĐây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + matchedParts[2]);
                 }
-                sendTelegramMessage(botToken, ADMIN_ID, "💰 KẾ TOÁN AI ĐÃ SOI BILL & TỰ ĐỘNG DUYỆT ĐƠN #" + expectedOrderCode + " (" + expectedAmount + "đ) cho khách [" + chatId + "]!");
+                sendTelegramMessage(botToken, ADMIN_ID, "✅ ĐÃ THANH TOÁN ĐƠN #" + expectedOrderCode + " (" + expectedAmount + "đ) — Kế toán AI đã soi bill & tự động giao hàng cho khách [" + chatId + "]!");
             } else {
                 UNVERIFIED_BILLS.put(chatId, "Bill cần Sếp kiểm tra lại (" + aiVerdict + ")");
                 sendTelegramMessage(botToken, chatId, "❌ Biên lai chưa được duyệt tự động (" + aiVerdict + ").\n👉 Nếu bạn đã chuyển đúng, vui lòng đợi 1 phút để Admin kiểm tra thủ công nhé!");
@@ -742,7 +742,7 @@ String bankName = System.getenv("BANK_NAME");
 String qrUrl = "https://img." + "vietqr.io/image/VBA-" + acc + "-compact2.png?amount=" + price + "&addInfo=" + orderCode;
 sendTelegramPhoto(token, chatId, qrUrl, "💳 Thanh toán " + price + "đ qua mã QR để mở khóa 100% bài viết!\n• Mã đơn: " + orderCode + (bankName != null ? "\n• Chủ TK: " + bankName : "") + "\n\n📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và trả bài trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm! (Gõ /hopdong để xem chi tiết điều khoản).");
 if (!chatId.equals(ADMIN_ID)) {
-sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN MỚI [" + orderCode + "] (" + price + "đ) từ khách [" + chatId + "]! Duyệt tay: /duyet " + orderCode);
+sendTelegramMessage(token, ADMIN_ID, "⏳ ĐƠN MỚI (CHƯA THANH TOÁN) [" + orderCode + "] (" + price + "đ) từ khách [" + chatId + "]!\n⚠️ Lưu ý: Đơn này CHƯA thanh toán, chỉ duyệt khi tiền đã vào tài khoản.\n👉 Nếu đã nhận tiền, Sếp duyệt tay: /duyet " + orderCode);
 }
 }
 private static void startTelegramBot() {
