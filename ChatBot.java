@@ -9,6 +9,83 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+
+    private static void verifyBillWithGemini(String botToken, String chatId, String fileId) {
+        try {
+            // Tìm đơn hàng đang chờ của khách này trong PENDING_ORDERS
+            String matchedOrder = null;
+            String[] matchedParts = null;
+            for (java.util.Map.Entry<String, String> entry : PENDING_ORDERS.entrySet()) {
+                String[] p = entry.getValue().split(java.util.regex.Pattern.quote("|||"), 3);
+                if (p.length == 3 && p[1].equals(chatId)) {
+                    matchedOrder = entry.getKey();
+                    matchedParts = p;
+                    break;
+                }
+            }
+            if (matchedOrder == null) {
+                sendTelegramMessage(botToken, chatId, "⚠️ Hệ thống không tìm thấy đơn hàng nào đang chờ thanh toán của bạn! Bạn hãy tạo đơn bằng lệnh /datvip 1 hoặc /datbai trước nhé.");
+                return;
+            }
+
+            // Lấy đường dẫn file ảnh từ Telegram
+            String getFileUrl = "https://" + "api.telegram.org" + "/bot" + botToken + "/getFile?file_id=" + fileId;
+            java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+            String fileJson = client.send(java.net.http.HttpRequest.newBuilder().uri(java.net.URI.create(getFileUrl)).GET().build(), java.net.http.HttpResponse.BodyHandlers.ofString()).body();
+            String filePath = extractJsonVal(fileJson, "file_path");
+            if (filePath == null || filePath.isEmpty()) {
+                sendTelegramMessage(botToken, chatId, "⚠️ Không tải được ảnh biên lai, bạn vui lòng gửi lại ảnh rõ nét hơn nhé!");
+                return;
+            }
+
+            // Tải bytes ảnh về và mã hóa Base64
+            String downloadUrl = "https://" + "api.telegram.org" + "/file/bot" + botToken + "/" + filePath;
+            byte[] imgBytes = client.send(java.net.http.HttpRequest.newBuilder().uri(java.net.URI.create(downloadUrl)).GET().build(), java.net.http.HttpResponse.BodyHandlers.ofByteArray()).body();
+            String base64Img = java.util.Base64.getEncoder().encodeToString(imgBytes);
+
+            String expectedAcc = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "6609205303322";
+            String expectedAmount = matchedParts[0];
+            String expectedOrderCode = "DH" + matchedOrder;
+
+            String auditPrompt = "Bạn là Kế toán AI kiểm tra biên lai chuyển khoản ngân hàng. Hãy nhìn kỹ bức ảnh này và kiểm tra 4 điều kiện sau:\n"
+                + "1. Ảnh có phải là biên lai giao dịch chuyển khoản ngân hàng THÀNH CÔNG không?\n"
+                + "2. Số tài khoản nhận có phải là " + expectedAcc + " (Agribank) hoặc tên người nhận có khớp chủ tài khoản này không?\n"
+                + "3. Số tiền chuyển có đạt ít nhất " + expectedAmount + " VNĐ không?\n"
+                + "4. Nội dung chuyển khoản có chứa mã " + expectedOrderCode + " (hoặc " + matchedOrder + ") không?\n\n"
+                + "Nếu TẤT CẢ 4 điều kiện đều đúng và không có dấu hiệu cắt ghép giả mạo, hãy trả lời duy nhất từ khóa: HOP_LE\n"
+                + "Nếu sai bất kỳ điều kiện nào, hãy trả lời bắt đầu bằng: TU_CHOI: [lý do ngắn gọn bằng tiếng Việt].";
+
+            String aiVerdict = askGemini(auditPrompt, base64Img).trim();
+
+            if (aiVerdict.contains("HOP_LE")) {
+                PENDING_ORDERS.remove(matchedOrder);
+                saveOrders();
+                UNVERIFIED_BILLS.remove(chatId);
+
+                if (matchedParts[2].startsWith("VIP_HOURS:")) {
+                    int hours = Integer.parseInt(matchedParts[2].substring(10).trim());
+                    String vipCode = QuotaManager.generateOneTimeVipCode();
+                    QuotaManager.addBonusHours(chatId, hours);
+                    String webUrl = "https://" + "chatbot01-ynrh" + ".onrender.com";
+                    String vipMsg = "🎉 KẾ TOÁN AI XÁC NHẬN THANH TOÁN THÀNH CÔNG ĐƠN #" + expectedOrderCode + "!\n\n"
+                                  + "✅ Tài khoản Telegram của bạn đã được mở khóa VIP (" + hours + " giờ).\n"
+                                  + "🔑 MÃ KÍCH HOẠT VIP TRÊN WEB CỦA BẠN: " + vipCode + "\n\n"
+                                  + "👉 Mở " + webUrl + " -> Bấm nút [🔑 Nhập mã] -> Dán mã " + vipCode + " để dùng không giới hạn ngay lập tức!";
+                    sendTelegramMessage(botToken, chatId, vipMsg);
+                } else {
+                    sendTelegramMessage(botToken, chatId, "✅ KẾ TOÁN AI XÁC NHẬN THANH TOÁN THÀNH CÔNG ĐƠN #" + expectedOrderCode + "!\nĐây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + matchedParts[2]);
+                }
+                sendTelegramMessage(botToken, ADMIN_ID, "💰 KẾ TOÁN AI ĐÃ SOI BILL & TỰ ĐỘNG DUYỆT ĐƠN #" + expectedOrderCode + " (" + expectedAmount + "đ) cho khách [" + chatId + "]!");
+            } else {
+                UNVERIFIED_BILLS.put(chatId, "Bill cần Sếp kiểm tra lại (" + aiVerdict + ")");
+                sendTelegramMessage(botToken, chatId, "❌ Biên lai chưa được duyệt tự động (" + aiVerdict + ").\n👉 Nếu bạn đã chuyển đúng, vui lòng đợi 1 phút để Admin kiểm tra thủ công nhé!");
+                sendTelegramMessage(botToken, ADMIN_ID, "⚠️ Có ảnh bill từ khách [" + chatId + "] đơn #" + expectedOrderCode + " bị AI từ chối: " + aiVerdict + "\n👉 Sếp kiểm tra Agribank, nếu tiền vào rồi thì gõ: /duyet " + matchedOrder);
+            }
+        } catch (Exception e) {
+            sendTelegramMessage(botToken, chatId, "⚠️ Hệ thống đang xử lý ảnh chậm, Admin sẽ kiểm tra và duyệt đơn cho bạn trong ít phút!");
+        }
+    }
+
     private static final java.util.Map<String, String> UNVERIFIED_BILLS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static void handleFacebookEvent(String jsonBody) {
