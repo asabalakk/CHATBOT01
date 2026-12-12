@@ -113,7 +113,18 @@ public class ChatBot {
                             saveOrders();
                             String tgToken = System.getenv("TELEGRAM_TOKEN");
                             if (tgToken != null) {
-                                sendTelegramMessage(tgToken, parts[1], "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + orderCode + " (" + amount + "đ)!\nCảm ơn bạn đã tin tưởng dịch vụ. Đây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]);
+                                if (parts[2].startsWith("VIP_HOURS:")) {
+                                    int hours = Integer.parseInt(parts[2].substring(10).trim());
+                                    String vipCode = QuotaManager.generateOneTimeVipCode();
+                                    QuotaManager.addBonusHours(parts[1], hours);
+                                    String vipMsg = "🎉 THANH TOÁN THÀNH CÔNG ĐƠN VIP #" + orderCode + " (" + amount + "đ)!\n\n"
+                                                  + "✅ Tài khoản Telegram của bạn đã được mở khóa VIP (" + hours + " giờ).\n"
+                                                  + "🔑 MÃ KÍCH HOẠT VIP TRÊN WEB CỦA BẠN LÀ: " + vipCode + "\n\n"
+                                                  + "👉 Cách dùng trên Web: Mở https://onrender.com -> Bấm nút [🔑 Nhập mã] ở góc trên -> Dán mã " + vipCode + " là dùng không giới hạn ngay lập tức!";
+                                    sendTelegramMessage(tgToken, parts[1], vipMsg);
+                                } else {
+                                    sendTelegramMessage(tgToken, parts[1], "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + orderCode + " (" + amount + "đ)!\nCảm ơn bạn đã tin tưởng dịch vụ. Đây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]);
+                                }
                                 sendTelegramMessage(tgToken, ADMIN_ID, "💰 TING TING! Đơn #" + orderCode + " vừa thanh toán đủ " + amount + "đ. Bot đã tự động giao bài!");
                             }
                         }
@@ -698,14 +709,22 @@ if (rawText.startsWith("/datvip")) {
     String goi = rawText.replace("/datvip", "").trim();
     String tien = "15000";
     String tenGoi = "VIP 24 Giờ";
-    if ("3".equals(goi)) { tien = "35000"; tenGoi = "VIP 3 Ngày"; }
-    else if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; }
-    else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; }
-    
+    int soGio = 24;
+    if ("3".equals(goi)) { tien = "35000"; tenGoi = "VIP 3 Ngày"; soGio = 72; }
+    else if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; soGio = 168; }
+    else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; soGio = 720; }
+
+    String maDon = String.valueOf(10000 + new java.util.Random().nextInt(90000));
+    PENDING_ORDERS.put(maDon, tien + "|||" + chatId + "|||VIP_HOURS:" + soGio);
+    saveOrders();
+
     String msg = "✅ ĐÃ TẠO ĐƠN MUA " + tenGoi.toUpperCase() + "\n"
-               + "💰 Số tiền: " + tien + "đ\n"
-               + "📌 Bấm ngay lệnh /qr " + tien + " để lấy mã QR chuyển khoản.\n"
-               + "🔑 Sau khi chuyển khoản thành công, bạn sẽ nhận được Mã VIP để nhập vào Web mở khóa ngay lập tức!";
+               + "🧾 Mã đơn hàng: DH" + maDon + "\n"
+               + "💰 Số tiền: " + tien + "đ\n\n"
+               + "📌 BƯỚC THANH TOÁN:\n"
+               + "1. Bấm lệnh /qr " + tien + " để lấy mã QR ngân hàng.\n"
+               + "2. Khi chuyển khoản, ghi ĐÚNG nội dung: DH" + maDon + "\n\n"
+               + "⚡ Ngay sau khi chuyển khoản 5 giây, Bot sẽ TỰ ĐỘNG gửi Mã kích hoạt VIP vào tin nhắn này cho bạn!";
     sendTelegramMessage(token, chatId, msg);
     continue;
 }
