@@ -150,8 +150,8 @@ public class ChatBot {
 <header>
   <div class="title">🚀 ANGEL AI</div>
   <div class="btns">
-    <button class="btn-ref" onclick="shareRef()">🎁 Giới thiệu +2h</button>
-    <button class="btn-vip" onclick="checkVipInfo()">👑 VIP</button>
+    <button class="btn-ref" onclick="openTgRef()">🎁 Giới thiệu +2h</button>
+    <button class="btn-vip" onclick="openTgBuyVip()">👑 Mua VIP</button>
     <button class="btn-code" onclick="enterVipCode()">🔑 Nhập mã</button>
   </div>
 </header>
@@ -210,18 +210,17 @@ async function sendMsg() {
   base64Img = null;
 }
 
-function shareRef() {
-  const link = window.location.origin + '/ref?id=' + userId;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(link);
+function openTgRef() {
+  if (confirm('Mở Telegram @ANGEL_AI_KING_BOT để lấy link giới thiệu bạn bè và nhận +2 giờ VIP miễn phí?')) {
+    window.open('https://t.me_' + userId, '_blank');
   }
-  prompt('🎁 Copy link mời bạn bè dưới đây. Mỗi lượt bấm vào link bạn sẽ được cộng thêm +2 giờ dùng VIP miễn phí:', link);
 }
 
-function checkVipInfo() {
-  alert(['ID của bạn: ' + userId, '- Gói miễn phí: 3 lượt/ngày.', '- Mời bạn bè: +2h VIP/lượt.', '- Gói VIP 24h: Bấm Nhập mã và gõ mã kích hoạt!'].join(String.fromCharCode(10)));
+function openTgBuyVip() {
+  if (confirm('Chuyển sang Telegram @ANGEL_AI_KING_BOT để đặt đơn Mua VIP và nhận mã kích hoạt tự động?')) {
+    window.open('https://t.me_' + userId, '_blank');
+  }
 }
-
 async function enterVipCode() {
   const code = prompt('Nhập mã kích hoạt VIP của bạn:');
   if (!code) return;
