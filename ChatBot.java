@@ -120,7 +120,7 @@ public class ChatBot {
                                     String vipMsg = "🎉 THANH TOÁN THÀNH CÔNG ĐƠN VIP #" + orderCode + " (" + amount + "đ)!\n\n"
                                                   + "✅ Tài khoản Telegram của bạn đã được mở khóa VIP (" + hours + " giờ).\n"
                                                   + "🔑 MÃ KÍCH HOẠT VIP TRÊN WEB CỦA BẠN LÀ: " + vipCode + "\n\n"
-                                                  + "👉 Cách dùng trên Web: Mở https://onrender.com -> Bấm nút [🔑 Nhập mã] ở góc trên -> Dán mã " + vipCode + " là dùng không giới hạn ngay lập tức!";
+                                                  + "👉 Cách dùng trên Web: Mở https://chatbot01-ynrh.onrender.com -> Bấm nút [🔑 Nhập mã] ở góc trên -> Dán mã " + vipCode + " là dùng không giới hạn ngay lập tức!";
                                     sendTelegramMessage(tgToken, parts[1], vipMsg);
                                 } else {
                                     sendTelegramMessage(tgToken, parts[1], "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + orderCode + " (" + amount + "đ)!\nCảm ơn bạn đã tin tưởng dịch vụ. Đây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]);
