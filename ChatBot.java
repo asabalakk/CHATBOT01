@@ -212,13 +212,13 @@ async function sendMsg() {
 
 function openTgRef() {
   if (confirm('Mở Telegram @ANGEL_AI_KING_BOT để lấy link giới thiệu bạn bè và nhận +2 giờ VIP miễn phí?')) {
-    window.open('https://t.me_' + userId, '_blank');
+    window.open('https://t.me, '_blank');
   }
 }
 
 function openTgBuyVip() {
   if (confirm('Chuyển sang Telegram @ANGEL_AI_KING_BOT để đặt đơn Mua VIP và nhận mã kích hoạt tự động?')) {
-    window.open('https://t.me_' + userId, '_blank');
+    window.open('https://t.me, '_blank');
   }
 }
 async function enterVipCode() {
