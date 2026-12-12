@@ -61,7 +61,7 @@ public class ChatBot {
         try {
             String safeText = text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
             String payload = "{\"recipient\":{\"id\":\"" + recipientPsid + "\"},\"message\":{\"text\":\"" + safeText + "\"}}";
-            String url = "https://facebook.com/v21.0/me/messages?access_token=" + pageToken;
+            String url = "https://graph.https://facebook.com/v21.0/me/messages?access_token=" + pageToken;
             java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
             java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
                 .uri(java.net.URI.create(url))
