@@ -332,7 +332,7 @@ private static void sendTelegramPhoto(String token, String chatId, String photoU
                 for (int i = 0; i < 8; i++) crc = ((crc & 0x8000) != 0) ? ((crc << 1) ^ 0x1021) : (crc << 1);
             }
             String fullQr = payload + String.format("%04X", crc & 0xFFFF);
-            String qrImgUrl = "https://api." + "https://qrserver.com" + URLEncoder.encode(fullQr, "UTF-8");
+            String qrImgUrl = "https://api."+"https://qrserver.com" + URLEncoder.encode(fullQr, "UTF-8");
             String tgUrl = "https://api." + "telegram.org/bot" + token + "/sendPhoto";
             String json = "{" + qt + "chat_id" + qt + ": " + qt + chatId + qt + ", " + qt + "photo" + qt + ": " + qt + qrImgUrl + qt + ", " + qt + "caption" + qt + ": " + qt + escapeJson(caption) + qt + "}";
             HttpRequest req = HttpRequest.newBuilder().uri(URI.create(tgUrl)).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json)).build();
