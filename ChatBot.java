@@ -482,6 +482,24 @@ if (rawText.startsWith("/start ref_")) {
         sendTelegramMessage(token, referrerId, "🎉 Chúc mừng! Có người vừa tham gia qua link giới thiệu của bạn. Bạn đã được cộng thêm +2 giờ VIP!");
     }
 }
+if (rawText.startsWith("/taoma")) {
+    if (!chatId.equals(ADMIN_ID)) {
+        sendTelegramMessage(token, chatId, "⛔ Chỉ Admin mới có quyền phát hành mã VIP!");
+        continue;
+    }
+    int soLuong = 1;
+    try {
+        String numStr = rawText.replace("/taoma", "").trim();
+        if (!numStr.isEmpty()) soLuong = Math.min(20, Math.max(1, Integer.parseInt(numStr)));
+    } catch (Exception e) {}
+    StringBuilder sb = new StringBuilder("🎟️ ĐÃ PHÁT HÀNH " + soLuong + " MÃ VIP 24H (DÙNG 1 LẦN):\n\n");
+    for (int i = 0; i < soLuong; i++) {
+        sb.append("🔑 `").append(QuotaManager.generateOneTimeVipCode()).append("`\n");
+    }
+    sb.append("\n👉 Gửi mã này cho khách để nhập vào nút [Nhập mã] trên Web (hiệu lực 24h kể từ lúc kích hoạt).");
+    sendTelegramMessage(token, chatId, sb.toString());
+    continue;
+}
 if (rawText.startsWith("/datbai ")) {
 handleOrder(token, chatId, rawText.substring(8).trim(), 30000, "Gói Tiêu Chuẩn 30k");
 continue;

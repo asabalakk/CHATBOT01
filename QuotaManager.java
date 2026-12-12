@@ -36,7 +36,7 @@ public class QuotaManager {
     }
 
     public static synchronized boolean activateVip(String userId, String inputCode) {
-        if (SECRET_VIP_CODE.equalsIgnoreCase(inputCode.trim())) {
+        if (SECRET_VIP_CODE.equalsIgnoreCase(inputCode.trim()) || consumeOneTimeVipCode(inputCode)) {
             Map<String, String> data = loadData();
             String today = java.time.LocalDate.now().toString();
             long expireTime = System.currentTimeMillis() + ONE_DAY_MS;
@@ -84,4 +84,43 @@ public class QuotaManager {
         data.put(userId, count + "|" + savedDate + "|" + vipExpire);
         saveData(data);
     }
+
+    private static final String CODES_FILE = "vip_codes.txt";
+
+    public static synchronized String generateOneTimeVipCode() {
+        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        java.util.Random rnd = new java.util.Random();
+        StringBuilder sb = new StringBuilder("VIP-");
+        for (int i = 0; i < 6; i++) sb.append(chars.charAt(rnd.nextInt(chars.length())));
+        String newCode = sb.toString();
+        try (java.io.FileWriter fw = new java.io.FileWriter(CODES_FILE, true)) {
+            fw.write(newCode + "\n");
+        } catch (Exception e) {}
+        return newCode;
+    }
+
+    public static synchronized boolean consumeOneTimeVipCode(String inputCode) {
+        if (inputCode == null || inputCode.trim().isEmpty()) return false;
+        String target = inputCode.trim().toUpperCase();
+        java.io.File f = new java.io.File(CODES_FILE);
+        if (!f.exists()) return false;
+        try {
+            java.util.List<String> lines = java.nio.file.Files.readAllLines(f.toPath());
+            boolean found = false;
+            java.util.List<String> remaining = new java.util.ArrayList<>();
+            for (String line : lines) {
+                if (!found && line.trim().equalsIgnoreCase(target)) {
+                    found = true; // Đã dùng -> xóa khỏi danh sách để chống dùng lại
+                } else if (!line.trim().isEmpty()) {
+                    remaining.add(line.trim());
+                }
+            }
+            if (found) {
+                java.nio.file.Files.write(f.toPath(), remaining);
+                return true;
+            }
+        } catch (Exception e) {}
+        return false;
+    }
+
 }
