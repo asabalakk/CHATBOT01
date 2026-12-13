@@ -993,6 +993,20 @@ String lowerCmd = rawText.toLowerCase();
                 sendTelegramMessage(token, chatId, moiMsg);
                 continue;
             }
+            if (lowerCmd.equals("/hopdongvip") || lowerCmd.startsWith("/hopdongvip ")) {
+                String vipContract = "👑 CAM KẾT ĐẶC QUYỀN VIP THÁNG (30 NGÀY) - ANGEL_AI_KING_BOT\n\n"
+                    + "1. ĐẶC QUYỀN KHÔNG GIỚI HẠN:\n"
+                    + "• Toàn quyền sử dụng không giới hạn AI viết bài chuyên sâu, vẽ ảnh AI (/taoanh), thiết kế biển quảng cáo (/banner Pro) và thiệp (/postcard) trong suốt 720 giờ (30 ngày).\n\n"
+                    + "2. CHÍNH SÁCH BẢO HÀNH & BÙ GIỜ:\n"
+                    + "• Hệ thống vận hành 24/24 trên máy chủ đám mây. Nếu có gián đoạn bảo trì hệ thống quá 2 giờ, Admin sẽ tự động cộng bù gấp đôi thời gian cho hội viên VIP Tháng.\n\n"
+                    + "3. HỖ TRỢ ƯU TIÊN 1-1:\n"
+                    + "• Hội viên VIP Tháng được ưu tiên xử lý khiếu nại và hỗ trợ kỹ thuật trực tiếp qua Admin (/hotro) trong vòng 5 phút.\n\n"
+                    + "4. ĐIỀU KHOẢN CHUNG:\n"
+                    + "• Tài khoản VIP chỉ sử dụng cho cá nhân đăng ký, không chia sẻ cho nhiều người cùng dùng để tránh bị hệ thống chống spam tự động khóa. Gói đã kích hoạt không hoàn tiền.\n\n"
+                    + "👉 Đăng ký ngay gói VIP Tháng (150.000đ/30 ngày) bằng lệnh: /datvip 30";
+                sendTelegramMessage(token, chatId, vipContract);
+                continue;
+            }
             if (lowerCmd.startsWith("/huongdan")) {
                 String guideMsg = "📖 *CẨM NANG HƯỚNG DẪN SỬ DỤNG BOT AI*\n\n"
                     + "🎨 *1. Vẽ ảnh AI nghệ thuật (/taoanh - 10.000đ/ảnh | Free VIP)*\n"
@@ -1183,13 +1197,19 @@ if (rawText.startsWith("/start muavip") || rawText.equalsIgnoreCase("/muavip")) 
     continue;
 }
 if (rawText.trim().equalsIgnoreCase("/hopdong") || rawText.trim().equalsIgnoreCase("/dieukhoan")) {
-    String contractText = "📜 ĐIỀU KHOẢN DỊCH VỤ & CAM KẾT GIAO DỊCH (ANGEL AI)\n"
-                        + "1. Phạm vi dịch vụ: Cung cấp nội dung quảng cáo, bài viết SEO, mô tả sản phẩm và quyền truy cập AI theo gói khách hàng đã chọn.\n"
-                        + "2. Nghĩa vụ thanh toán & Xác thực: Quý khách vui lòng chuyển khoản đúng số tiền, đúng nội dung mã đơn và CHỤP HÌNH BIÊN LAI gửi trực tiếp vào khung chat này để hệ thống Kế toán AI đối soát tự động.\n"
-                        + "3. Miễn trừ trách nhiệm: Trường hợp quý khách chuyển khoản sai nội dung, sai số tài khoản hoặc không gửi hình ảnh biên lai xác nhận theo quy định, hệ thống hoàn toàn miễn trừ trách nhiệm đối với mọi sự cố hoặc chậm trễ phát sinh.\n"
-                        + "4. Chính sách hoàn trả: Sản phẩm số & bài viết đã xuất bản giao đủ 100% nội dung không áp dụng hoàn tiền; hỗ trợ chỉnh sửa tối đa 02 lần theo yêu cầu ban đầu trong vòng 24h.\n\n"
-                        + "✅ Việc tiến hành đặt đơn và thanh toán đồng nghĩa với việc Quý khách đã đọc, hiểu và đồng ý toàn bộ điều khoản trên.\n\n🎁 QUÀ TẶNG ĐẶC BIỆT: Mời 1 bạn mua VIP, bạn được FREE 1 lần tạo ảnh/banner Pro (24h) — Gõ /moi để lấy link giới thiệu ngay!";
-    sendTelegramMessage(token, chatId, contractText);
+    String contractText = "📜 ĐIỀU KHOẢN DỊCH VỤ - ANGEL_AI_KING_BOT\n\n"
+                + "1. NGUYÊN TẮC:\n"
+                + "Hệ thống tự động duyệt đơn trong 10 giây. Quý khách vui lòng kiểm tra kỹ: Đúng số tiền + Đúng STK + Đúng nội dung DHxxxx trước khi chuyển. Chuyển khoản sai nội dung, sai STK, sai số tiền, hệ thống không thể duyệt.\n\n"
+                + "2. KHÔNG HOÀN TIỀN:\n"
+                + "Sản phẩm là sản phẩm số, kích hoạt ngay lập tức sau khi thanh toán, vì vậy chúng tôi không hoàn tiền dưới mọi hình thức sau khi đã kích hoạt.\n\n"
+                + "3. CHÍNH SÁCH DUYỆT & HỖ TRỢ:\n"
+                + "• Bot tự động kiểm tra bill theo 4 tiêu chí: Thành công + Đúng tiền + Đúng mã + Đúng STK trong 24h.\n"
+                + "• Hỗ trợ sửa 02 lần trong 24h sau khi nhận ảnh/bài. Quá 24h, hỗ trợ tính phí.\n"
+                + "• Bill giả, bill xài lại, bill quá 24h sẽ bị từ chối tự động và khóa duyệt 15 phút.\n\n"
+                + "4. ƯU ĐÃI:\n"
+                + "Mời 1 bạn mua thành công, bạn được tặng FREE 1 lần tạo ảnh/banner Pro (24h). Gõ /moi để lấy link mời riêng của bạn.\n\n"
+                + "👑 Khách đăng ký gói VIP Tháng (30 ngày) gõ /hopdongvip để xem cam kết đặc quyền riêng!";
+            sendTelegramMessage(token, chatId, contractText);
     continue;
 }
 if (!chatId.equals(ADMIN_ID) && (rawText.startsWith("/datbai") || rawText.startsWith("/datseo") || rawText.startsWith("/datvip"))) {
