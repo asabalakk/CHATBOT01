@@ -14,6 +14,8 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    private static final java.util.Map<String, Integer> FRAUD_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Set<String> USED_BILLS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     static {
         try {
@@ -23,6 +25,7 @@ public class ChatBot {
     }
     private static void markBillUsed(String key) {
         if (key == null || key.isEmpty() || key.equals("NONE") || key.equals("TXN_NONE")) return;
+        if (USED_BILLS.size() > 2000) { USED_BILLS.clear(); }
         USED_BILLS.add(key);
         try { java.nio.file.Files.write(java.nio.file.Paths.get("used_bills.txt"), USED_BILLS); } catch (Exception ignored) {}
     }
@@ -907,6 +910,11 @@ String lowerCmd = rawText.toLowerCase();
                         continue;
                     }
 
+                    long activeUserOrders = PENDING_ORDERS.values().stream().filter(v -> v.contains("|||" + chatId + "|||")).count();
+                    if (activeUserOrders >= 2) {
+                        sendTelegramMessage(token, chatId, "⚠️ Bạn đang có " + activeUserOrders + " đơn hàng chưa thanh toán! Vui lòng hoàn tất thanh toán đơn cũ (hoặc đợi hệ thống tự hủy sau ít phút) trước khi đặt thêm đơn mới.");
+                        continue;
+                    }
                     String maDon = "DH" + (10000 + new java.util.Random().nextInt(90000));
                     PENDING_ORDERS.put(maDon, price + "|||" + chatId + "|||DESIGN:" + rawText);
                     saveOrders();
@@ -1329,7 +1337,12 @@ return sb.toString();
 
     
 
-        private static void auditBillWithGemini(String token, String customerId, String fileId) {
+        private static synchronized void auditBillWithGemini(String token, String customerId, String fileId) {
+        long nowMs = System.currentTimeMillis();
+        if (BILL_COOLDOWN.getOrDefault(customerId, 0L) > nowMs) {
+            sendTelegramMessage(token, customerId, "⏳ Chức năng duyệt biên lai tự động của bạn đang tạm khóa 15 phút do gửi biên lai không hợp lệ/trùng lặp nhiều lần. Vui lòng liên hệ Admin nếu cần hỗ trợ!");
+            return;
+        }
         try {
             String getFileUrl = "https://" + "api." + "telegram.org/bot" + token + "/getFile?file_id=" + fileId;
             HttpResponse<String> fResp = CLIENT.send(HttpRequest.newBuilder().uri(URI.create(getFileUrl)).GET().build(), HttpResponse.BodyHandlers.ofString());
@@ -1343,7 +1356,10 @@ return sb.toString();
             String imgHash = "IMG_" + java.util.Base64.getEncoder().encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(imgBytes));
             if (USED_BILLS.contains(imgHash)) {
                 sendTelegramMessage(token, customerId, "🚫 CẢNH BÁO: Bức ảnh biên lai này đã được sử dụng cho một giao dịch trước đó! Vui lòng không gửi lại hóa đơn cũ.");
-                sendTelegramMessage(token, ADMIN_ID, "🚨 PHÁT HIỆN GIAN LẬN: Khách [" + customerId + "] cố tình gửi lại ảnh biên lai cũ đã dùng!");
+                int fCount = FRAUD_STRIKES.getOrDefault(customerId, 0) + 1;
+                FRAUD_STRIKES.put(customerId, fCount);
+                if (fCount >= 2) { BILL_COOLDOWN.put(customerId, System.currentTimeMillis() + 900000L); }
+                sendTelegramMessage(token, ADMIN_ID, "🚨 PHÁT HIỆN GIAN LẬN (Lần " + fCount + "): Khách [" + customerId + "] cố tình gửi lại ảnh biên lai cũ đã dùng!" + (fCount >= 2 ? " -> ĐÃ KHÓA DUYỆT BILL 15 PHÚT!" : ""));
                 return;
             }
             String base64Img = java.util.Base64.getEncoder().encodeToString(imgBytes);
@@ -1363,8 +1379,10 @@ return sb.toString();
 
             String gemKey = java.util.Arrays.asList(System.getenv("GEMINI_API_KEY"), System.getenv("GEMINI_API_KEY1"), System.getenv("GEMINI_API_KEY2"), System.getenv("GEMINI_API_KEY3"))
                 .stream().filter(k -> k != null && !k.isEmpty()).findFirst().orElse("");
-            String bankAcc = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "";
-            String bankName = System.getenv("BANK_NAME") != null ? System.getenv("BANK_NAME") : "";
+            String bankAcc = java.util.Arrays.asList(System.getenv("BANK_ACC"), System.getenv("SEPAY_ACC"), System.getenv("STK"), System.getenv("ACCOUNT_NO"), "6609205303322")
+                .stream().filter(s -> s != null && !s.isEmpty()).findFirst().orElse("");
+            String bankName = java.util.Arrays.asList(System.getenv("BANK_NAME"), System.getenv("ACCOUNT_NAME"), System.getenv("CHU_TK"), System.getenv("BANK_OWNER"))
+                .stream().filter(s -> s != null && !s.isEmpty()).findFirst().orElse("");
 
             String prompt = "Bạn là AI Kế toán kiểm duyệt biên lai chuyển khoản cực kỳ nghiêm ngặt. Hãy kiểm tra bức ảnh này dựa trên danh sách đơn hàng của khách:\n"
                 + userOrders.toString()
