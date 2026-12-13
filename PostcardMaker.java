@@ -127,15 +127,33 @@ public class PostcardMaker {
         CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
     }
 
+    public static String translateViToEn(String text) {
+        try {
+            String url = "https://" + "translate." + "googleapis.com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + URLEncoder.encode(text, StandardCharsets.UTF_8);
+            HttpRequest req = HttpRequest.newBuilder().uri(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build();
+            HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 200) {
+                String b = resp.body();
+                int st = b.indexOf("[[[\"");
+                if (st != -1) {
+                    st += 4;
+                    int en = b.indexOf("\"", st);
+                    if (en > st) return b.substring(st, en);
+                }
+            }
+        } catch (Exception ignored) {}
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{InCombiningDiacriticalMarks}+", "").replace("đ", "d").replace("Đ", "D");
+    }
+
     public static BufferedImage generateAiBackground(String promptText) {
         try {
-            String clean = java.text.Normalizer.normalize(promptText, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "").replace("đ", "d").replace("Đ", "D");
+            String enPrompt = translateViToEn(promptText);
             String cfAcc = System.getenv("CF_ACCOUNT_ID");
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
                 String cfUrl = "https://" + "api." + "cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-                String jsonBody = "{\"prompt\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, detailed, 8k\", \"steps\": 4}";
+                String jsonBody = "{\"prompt\": \"" + enPrompt.replace("\"", "") + ", commercial advertising photography, clean composition, high quality, 8k\", \"steps\": 4}";
                 HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(cfUrl))
                     .header("Authorization", "Bearer " + cfToken)
@@ -145,20 +163,15 @@ public class PostcardMaker {
                     .build();
                 HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
                 if (resp.statusCode() == 200) {
-                    String body = resp.body();
-                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"image\"\\s*:\\s*\"([A-Za-z0-9+\\/=]+)\"").matcher(body);
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"image\"\\s*:\\s*\"([A-Za-z0-9+\\/=]+)\"").matcher(resp.body());
                     if (m.find()) {
                         byte[] imgBytes = java.util.Base64.getDecoder().decode(m.group(1));
                         BufferedImage img = ImageIO.read(new ByteArrayInputStream(imgBytes));
                         if (img != null) return img;
-                    } else {
-                        System.out.println("Khong tim thay anh base64 trong JSON Cloudflare");
                     }
-                } else {
-                    System.out.println("Cloudflare AI loi: " + resp.statusCode() + " - " + resp.body());
                 }
             }
-            String fallbackUrl = "https://picsum.photos/seed/" + System.currentTimeMillis() + "/1024/768";
+            String fallbackUrl = "https://picsum.photos/seed/" + System.currentTimeMillis() + "/1200/628";
             HttpRequest reqFb = HttpRequest.newBuilder().uri(URI.create(fallbackUrl)).GET().build();
             HttpResponse<byte[]> respFb = CLIENT.send(reqFb, HttpResponse.BodyHandlers.ofByteArray());
             if (respFb.statusCode() == 200 && respFb.body().length > 1000) {
@@ -184,6 +197,23 @@ public class PostcardMaker {
         return out;
     }
 
+    public static java.util.List<String> wrapBannerText(String text, FontMetrics fm, int maxWidth) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        String[] words = text.split("\\s+");
+        StringBuilder cur = new StringBuilder();
+        for (String w : words) {
+            if (fm.stringWidth(cur + (cur.length() > 0 ? " " : "") + w) <= maxWidth) {
+                if (cur.length() > 0) cur.append(" ");
+                cur.append(w);
+            } else {
+                if (cur.length() > 0) lines.add(cur.toString());
+                cur = new StringBuilder(w);
+            }
+        }
+        if (cur.length() > 0) lines.add(cur.toString());
+        return lines;
+    }
+
     public static java.io.File createBanner(String theme, String title, String promo, String contact, String outputFileName) throws Exception {
         int width = 1200, height = 628;
         BufferedImage bg = generateAiBackground(theme);
@@ -191,46 +221,82 @@ public class PostcardMaker {
         Graphics2D g = banner.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
+        // Vẽ nền chuẩn tỷ lệ (Center Crop - không bị kéo dẹt ảnh)
         if (bg != null) {
-            g.drawImage(bg, 0, 0, width, height, null);
+            double targetRatio = (double) width / height;
+            double imgRatio = (double) bg.getWidth() / bg.getHeight();
+            int sx = 0, sy = 0, sw = bg.getWidth(), sh = bg.getHeight();
+            if (imgRatio > targetRatio) {
+                sw = (int) (bg.getHeight() * targetRatio);
+                sx = (bg.getWidth() - sw) / 2;
+            } else {
+                sh = (int) (bg.getWidth() / targetRatio);
+                sy = (bg.getHeight() - sh) / 2;
+            }
+            g.drawImage(bg, 0, 0, width, height, sx, sy, sx + sw, sy + sh, null);
         } else {
-            g.setPaint(new GradientPaint(0, 0, new Color(153, 27, 27), width, height, new Color(17, 24, 39)));
+            g.setPaint(new GradientPaint(0, 0, new Color(15, 23, 42), width, height, new Color(30, 58, 138)));
             g.fillRect(0, 0, width, height);
         }
 
-        // Phủ lớp tối gradient sang trọng để làm nổi bật chữ quảng cáo
-        g.setPaint(new GradientPaint(0, 0, new Color(0, 0, 0, 195), width, 0, new Color(0, 0, 0, 95)));
+        // Phủ lớp gradient đậm bên trái để chữ nổi bật rõ ràng, giữ phần ảnh đẹp bên phải
+        g.setPaint(new GradientPaint(0, 0, new Color(10, 15, 28, 235), (int)(width * 0.85), 0, new Color(10, 15, 28, 70)));
         g.fillRect(0, 0, width, height);
 
-        // Viền vàng kim khung quảng cáo
-        g.setColor(new Color(250, 204, 21));
-        g.setStroke(new BasicStroke(6));
-        g.drawRect(24, 24, width - 48, height - 48);
+        // Khung viền kép sang trọng
+        g.setColor(new Color(250, 204, 21, 200));
+        g.setStroke(new BasicStroke(4));
+        g.drawRect(22, 22, width - 44, height - 44);
 
-        // Tiêu đề chính (In hoa, vàng rực)
-        g.setColor(new Color(250, 204, 21));
-        g.setFont(new Font("SansSerif", Font.BOLD, 56));
-        g.drawString(title.toUpperCase(), 65, 165);
+        // Nhãn nhỏ phía trên tiêu đề
+        g.setColor(new Color(56, 189, 248));
+        g.setFont(new Font("SansSerif", Font.BOLD, 22));
+        g.drawString("★ CHƯƠNG TRÌNH ƯU ĐÃI ĐẶC BIỆT", 65, 88);
 
-        // Dòng khuyến mãi nổi bật (Trắng sáng)
+        // Tiêu đề chính (Tự động xuống dòng tối đa 2 dòng, không tràn viền)
+        g.setColor(new Color(250, 204, 21));
+        Font titleFont = new Font("SansSerif", Font.BOLD, 56);
+        g.setFont(titleFont);
+        java.util.List<String> titleLines = wrapBannerText(title.toUpperCase(), g.getFontMetrics(), 760);
+        int curY = 152;
+        for (int i = 0; i < Math.min(titleLines.size(), 2); i++) {
+            g.drawString(titleLines.get(i), 65, curY);
+            curY += 66;
+        }
+
+        // Dòng khuyến mãi (Tự động viết hoa chữ đầu & xuống dòng)
+        String cleanPromo = promo.isEmpty() ? "" : promo.substring(0, 1).toUpperCase() + promo.substring(1);
         g.setColor(Color.WHITE);
-        g.setFont(new Font("SansSerif", Font.BOLD, 38));
-        g.drawString(promo, 65, 255);
+        Font promoFont = new Font("SansSerif", Font.BOLD, 34);
+        g.setFont(promoFont);
+        java.util.List<String> promoLines = wrapBannerText(cleanPromo, g.getFontMetrics(), 740);
+        curY += 12;
+        for (int i = 0; i < Math.min(promoLines.size(), 2); i++) {
+            g.drawString(promoLines.get(i), 65, curY);
+            curY += 44;
+        }
 
-        // Nút Kêu gọi hành động (CTA)
+        // Nút Kêu gọi hành động (CTA) hiện đại có viền sáng
+        int btnY = Math.max(curY + 18, 355);
         g.setColor(new Color(220, 38, 38));
-        g.fillRoundRect(65, 320, 310, 74, 20, 20);
+        g.fillRoundRect(65, btnY, 330, 68, 18, 18);
+        g.setColor(new Color(254, 202, 202));
+        g.setStroke(new BasicStroke(2));
+        g.drawRoundRect(65, btnY, 330, 68, 18, 18);
         g.setColor(Color.WHITE);
-        g.setFont(new Font("SansSerif", Font.BOLD, 30));
-        g.drawString("ĐẶT NGAY HÔM NAY", 88, 368);
+        g.setFont(new Font("SansSerif", Font.BOLD, 28));
+        g.drawString("ĐẶT NGAY HÔM NAY", 92, btnY + 44);
 
         // Thanh thông tin liên hệ ở chân biển quảng cáo
-        g.setColor(new Color(17, 24, 39, 220));
-        g.fillRect(27, height - 95, width - 54, 68);
+        g.setColor(new Color(15, 23, 42, 235));
+        g.fillRect(24, height - 88, width - 48, 64);
+        g.setColor(new Color(250, 204, 21));
+        g.fillRect(24, height - 88, 10, 64);
         g.setColor(new Color(253, 224, 71));
-        g.setFont(new Font("SansSerif", Font.BOLD, 26));
-        g.drawString("HOTLINE: " + contact, 65, height - 50);
+        g.setFont(new Font("SansSerif", Font.BOLD, 25));
+        g.drawString("HOTLINE: " + contact, 58, height - 47);
 
         g.dispose();
         java.io.File out = new java.io.File(outputFileName);
