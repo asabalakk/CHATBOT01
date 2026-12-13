@@ -316,6 +316,7 @@ public class ChatBot {
     private static final String WEBHOOK_SECRET = "THINH_VIP_2026";
     private static final String SYSTEM_PROMPT = "Ban la tro ly AI cua ANGEL AI. Hay noi chuyen tu nhien, ngan gon, than thien va thuc te. Khi duoc giao viet bai, lam SEO hoac xu ly du lieu, hay tuan thu tuyet doi rang buoc ve so chu, tu cam va xuat noi dung sach se khong kem loi chao thua. Chi nhac den dich vu viet bai/SEO khi khach chu dong hoi thue hoac hoi bang gia. Luon tuan thu du lieu trong Kien thuc bo sung.";
     private static final Map<String, String> PENDING_ORDERS = new ConcurrentHashMap<>();
+    private static final Map<String, String> FREE_EDITS = new ConcurrentHashMap<>();
     private static final List<String> CHAT_HISTORY = Collections.synchronizedList(new ArrayList<>());
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(30)).build();
 
@@ -359,7 +360,7 @@ public class ChatBot {
                                                   + "👉 Cách dùng trên Web: Mở https://chatbot01-ynrh.onrender.com -> Bấm nút [🔑 Nhập mã] ở góc trên -> Dán mã " + vipCode + " là dùng không giới hạn ngay lập tức!";
                                     sendTelegramMessage(tgToken, parts[1], vipMsg);
                                 } else {
-                                    sendTelegramMessage(tgToken, parts[1], "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + orderCode + " (" + amount + "đ)!\nCảm ơn bạn đã tin tưởng dịch vụ. Đây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]); onCustomerPaidSuccess(tgToken, parts[1], orderCode);
+                                    sendTelegramMessage(tgToken, parts[1], "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + orderCode + " (" + amount + "đ)!\nCảm ơn bạn đã tin tưởng dịch vụ. Đây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]); FREE_EDITS.put(parts[1], "TEXT|3|" + parts[2]); sendTelegramMessage(tgToken, parts[1], "✨ Bạn có 3 lần chỉnh sửa miễn phí! Gõ /sua <yêu cầu sửa> (VD: /sua viết ngắn gọn hơn) để AI sửa lại ngay."); onCustomerPaidSuccess(tgToken, parts[1], orderCode);
                                 }
                                 sendTelegramMessage(tgToken, ADMIN_ID, "💰 TING TING! Đơn #" + orderCode + " vừa thanh toán đủ " + amount + "đ. Bot đã tự động giao bài!");
                             }
@@ -785,13 +786,18 @@ async function enterVipCode() {
         if (botToken == null || botToken.isEmpty()) return;
         try {
             String json = "{\"commands\":["
-                + "{\"command\":\"start\",\"description\":\"Mở bảng điều khiển tổng\"},"
-                + "{\"command\":\"sankeo\",\"description\":\"Quét kèo việc làm freelance mới\"},"
-                + "{\"command\":\"taoma\",\"description\":\"Phát hành mã VIP 24h dùng 1 lần\"},"
-                + "{\"command\":\"donhang\",\"description\":\"Xem đơn hàng đang chờ duyệt\"},"
-                + "{\"command\":\"job\",\"description\":\"Xuất bài nhanh theo yêu cầu\"},"
-                + "{\"command\":\"muavip\",\"description\":\"Xem bảng giá các gói VIP\"},"
-                + "{\"command\":\"gioithieu\",\"description\":\"Lấy link mời bạn nhận +2h VIP\"}"
+                + "{\"command\":\"start\",\"description\":\"Khởi động & Xem bảng giá dịch vụ\"},"
+                + "{\"command\":\"taoanh\",\"description\":\"Vẽ ảnh AI theo mô tả (10.000đ)\"},"
+                + "{\"command\":\"datbai\",\"description\":\"Viết bài quảng cáo / Fanpage (30.000đ)\"},"
+                + "{\"command\":\"datseo\",\"description\":\"Viết bài chuẩn SEO / Kịch bản (80.000đ)\"},"
+                + "{\"command\":\"banner\",\"description\":\"Thiết kế Banner quảng cáo (20.000đ)\"},"
+                + "{\"command\":\"postcard\",\"description\":\"Tạo thiệp chúc mừng Postcard (15.000đ)\"},"
+                + "{\"command\":\"sua\",\"description\":\"Chỉnh sửa miễn phí sản phẩm vừa tạo (3 lần)\"},"
+                + "{\"command\":\"muavip\",\"description\":\"Xem bảng giá & nâng cấp gói VIP\"},"
+                + "{\"command\":\"gioithieu\",\"description\":\"Lấy link mời bạn bè nhận +2h VIP\"},"
+                + "{\"command\":\"huongdan\",\"description\":\"Xem hướng dẫn & ví dụ đặt lệnh\"},"
+                + "{\"command\":\"hopdong\",\"description\":\"Điều khoản & cam kết dịch vụ\"},"
+                + "{\"command\":\"donhang\",\"description\":\"Kiểm tra đơn hàng đang chờ\"}"
                 + "]}";
             java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
             java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
@@ -1106,13 +1112,58 @@ String lowerCmd = rawText.toLowerCase();
                         + "• Nội dung CK bắt buộc: " + maDon + "\n"
                         + (bNameD.isEmpty() ? "" : "• Chủ TK: " + bNameD + "\n")
                         + "\n📸 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động duyệt và XUẤT ẢNH GỐC NGAY LẬP TỨC sau 3 giây!\n"
-                        + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!\n⚖️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý Hợp đồng dịch vụ chi tiết tại /hopdong (Không hoàn tiền, hỗ trợ sửa 2 lần trong 24h).";
+                        + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!\n⚖️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý Hợp đồng dịch vụ chi tiết tại /hopdong (Không hoàn tiền, hỗ trợ sửa 3 lần miễn phí trong 24h).";
                     sendTelegramPhoto(token, chatId, qrUrlD, payMsg);
                     sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN THIẾT KẾ MỚI: " + maDon + " (" + price + "đ) từ khách " + chatId + "\nYêu cầu: " + rawText + "\n👉 Duyệt nhanh: /duyet " + maDon);
                     continue;
                 }
             }
-            if (lowerCmd.startsWith("/taoanh")) {
+            if (lowerCmd.startsWith("/sua")) {
+                    String editReq = rawText.length() > 4 ? rawText.substring(4).trim() : "";
+                    if (editReq.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "✏️ Cú pháp chỉnh sửa miễn phí (tối đa 3 lần/đơn):\n/sua [yêu cầu chỉnh sửa]\nVí dụ: /sua viết ngắn gọn hơn hoặc /sua đổi nền sang ban đêm");
+                        continue;
+                    }
+                    String editState = FREE_EDITS.get(chatId);
+                    if (editState == null) {
+                        sendTelegramMessage(token, chatId, "⚠️ Bạn chưa có sản phẩm nào gần đây để chỉnh sửa, hoặc đã hết 3 lượt sửa miễn phí. Hãy tạo đơn mới nhé!");
+                        continue;
+                    }
+                    String[] eParts = editState.split("\\|", 3);
+                    String eType = eParts[0];
+                    int rem = Integer.parseInt(eParts[1]);
+                    String origContent = eParts[2];
+                    if (rem <= 0) {
+                        FREE_EDITS.remove(chatId);
+                        sendTelegramMessage(token, chatId, "⚠️ Bạn đã dùng hết 3/3 lần chỉnh sửa miễn phí cho sản phẩm này rồi! Hãy đặt đơn mới để tiếp tục nhé.");
+                        continue;
+                    }
+                    int nextRem = rem - 1;
+                    ACTIVE_CUSTOMERS.incrementAndGet();
+                    try {
+                        if ("IMG".equals(eType)) {
+                            String newPrompt = origContent + ", " + editReq;
+                            sendTelegramMessage(token, chatId, "🎨 Đang chỉnh sửa lại ảnh theo yêu cầu (Còn " + nextRem + "/3 lượt sửa miễn phí)...");
+                            String fName = "edit_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                            java.io.File imgFile = PostcardMaker.createPureAiImage(newPrompt, fName);
+                            PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh đã chỉnh sửa xong! (Còn " + nextRem + "/3 lượt sửa miễn phí)");
+                            imgFile.delete();
+                            if (nextRem > 0) FREE_EDITS.put(chatId, "IMG|" + nextRem + "|" + newPrompt); else FREE_EDITS.remove(chatId);
+                        } else {
+                            sendTelegramMessage(token, chatId, "✍️ Đang chỉnh sửa lại nội dung theo yêu cầu (Còn " + nextRem + "/3 lượt sửa miễn phí)...");
+                            String editedText = askGemini("Hãy chỉnh sửa lại bài viết sau theo yêu cầu: [" + editReq + "]. Chỉ trả về nội dung bài viết hoàn chỉnh sau khi sửa:\n\n" + origContent, null);
+                            sendTelegramMessage(token, chatId, "✅ NỘI DUNG ĐÃ CHỈNH SỬA (Còn " + nextRem + "/3 lượt sửa miễn phí):\n\n" + editedText);
+                            if (nextRem > 0) FREE_EDITS.put(chatId, "TEXT|" + nextRem + "|" + editedText); else FREE_EDITS.remove(chatId);
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        sendTelegramMessage(token, chatId, "❌ Lỗi khi chỉnh sửa: " + e.getMessage());
+                    } finally {
+                        ACTIVE_CUSTOMERS.decrementAndGet();
+                    }
+                    continue;
+                }
+                if (lowerCmd.startsWith("/taoanh")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     String prompt = rawText.substring(7).trim();
@@ -1124,7 +1175,7 @@ String lowerCmd = rawText.toLowerCase();
                     String fName = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
                     PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt);
-                    imgFile.delete();
+                    imgFile.delete(); FREE_EDITS.put(chatId, "IMG|3|" + prompt); sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho ảnh này! Gõ /sua <chi tiết cần sửa> (VD: /sua thêm ánh sáng vàng rực rỡ) để AI vẽ lại ngay.");
                 } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
                 } finally {
