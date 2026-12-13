@@ -16,6 +16,46 @@ import java.util.regex.*;
 public class ChatBot {
     private static final java.util.Map<String, Integer> FRAUD_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, String> SIGNED_CONTRACTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, String> PENDING_CONTRACT_CMD = new java.util.concurrent.ConcurrentHashMap<>();
+    static {
+        try {
+            java.io.File sf = new java.io.File("signed_contracts.txt");
+            if (sf.exists()) {
+                for (String line : java.nio.file.Files.readAllLines(sf.toPath())) {
+                    String[] p = line.split("\\|");
+                    if (p.length == 2) SIGNED_CONTRACTS.put(p[0], p[1]);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+    private static synchronized void recordContractSign(String userId) {
+        String ts = java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+        SIGNED_CONTRACTS.put(userId, ts);
+        try {
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            for (var e : SIGNED_CONTRACTS.entrySet()) lines.add(e.getKey() + "|" + e.getValue());
+            java.nio.file.Files.write(java.nio.file.Paths.get("signed_contracts.txt"), lines);
+        } catch (Exception ignored) {}
+    }
+    private static boolean ensureContractSigned(String token, String userId, String pendingCmd) {
+        if (userId.equals(ADMIN_ID) || SIGNED_CONTRACTS.containsKey(userId)) return true;
+        if (pendingCmd != null && !pendingCmd.isEmpty()) PENDING_CONTRACT_CMD.put(userId, pendingCmd);
+        try {
+            String msg = "📜 XÁC NHẬN HỢP ĐỒNG DỊCH VỤ TRƯỚC KHI THANH TOÁN\n"
+                + "━━━━━━━━━━━━━━━━━━━━━━\n"
+                + "• Sản phẩm số kích hoạt ngay sau khi thanh toán, KHÔNG hoàn tiền dưới mọi hình thức.\n"
+                + "• Hỗ trợ chỉnh sửa miễn phí tối đa 02 lần trong 24h (đối với thiết kế & viết bài).\n"
+                + "• Kế toán AI duyệt tự động khi đủ 4 tiêu chí (Thành công + Đúng tiền + Đúng STK + Đúng mã DHxxxx trong 24h).\n"
+                + "• Xem toàn văn 6 điều khoản chi tiết tại /hopdong và /hopdongvip.\n\n"
+                + "👇 Quý khách vui lòng bấm nút xác nhận bên dưới để mở khóa mã QR thanh toán:";
+            String escMsg = msg.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
+            String json = "{\"chat_id\":" + userId + ",\"text\":\"" + escMsg + "\",\"reply_markup\":{\"inline_keyboard\":[[{\"text\":\"✅ Tôi đã đọc và đồng ý hợp đồng\",\"callback_data\":\"SIGN_CONTRACT\"}]]}}";
+            String url = "https://" + "api." + "telegram.org/bot" + token + "/sendMessage";
+            CLIENT.send(HttpRequest.newBuilder().uri(URI.create(url)).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json)).build(), HttpResponse.BodyHandlers.ofString());
+        } catch (Exception ignored) {}
+        return false;
+    }
     private static String getAdminContactText() {
         String adminUser = System.getenv("ADMIN_USER");
         if (adminUser != null && !adminUser.trim().isEmpty()) {
@@ -1058,6 +1098,7 @@ String lowerCmd = rawText.toLowerCase();
                         continue;
                     }
 
+                    if (!ensureContractSigned(token, chatId, rawText)) { continue; }
                     long activeUserOrders = PENDING_ORDERS.values().stream().filter(v -> v.contains("|||" + chatId + "|||")).count();
                     if (activeUserOrders >= 2) {
                         sendTelegramMessage(token, chatId, "⚠️ Bạn đang có " + activeUserOrders + " đơn hàng chưa thanh toán! Vui lòng hoàn tất thanh toán đơn cũ (hoặc đợi hệ thống tự hủy sau ít phút) trước khi đặt thêm đơn mới.");
@@ -1251,7 +1292,8 @@ if (rawText.trim().equalsIgnoreCase("/datvip")) {
     else if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; soGio = 168; }
     else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; soGio = 720; }
 
-    String maDon = "DH" + (10000 + new java.util.Random().nextInt(90000));
+    if (!ensureContractSigned(token, chatId, rawText)) { continue; }
+                String maDon = "DH" + (10000 + new java.util.Random().nextInt(90000));
     PENDING_ORDERS.put(maDon, tien + "|||" + chatId + "|||VIP_HOURS:" + soGio);
     saveOrders();
 
@@ -1342,10 +1384,12 @@ if (!chatId.equals(ADMIN_ID) && rawText.equals("[IMAGE_BILL]") && photoFileId !=
                 continue;
             }
             if (rawText.startsWith("/datbai ")) {
+                if (!ensureContractSigned(token, chatId, rawText)) { continue; }
 handleOrder(token, chatId, rawText.substring(8).trim(), 30000, "Gói Tiêu Chuẩn 30k");
 continue;
 }
 if (rawText.startsWith("/datseo ")) {
+                if (!ensureContractSigned(token, chatId, rawText)) { continue; }
 handleOrder(token, chatId, rawText.substring(8).trim(), 80000, "Gói Chuyên Sâu 80k");
 continue;
 }
