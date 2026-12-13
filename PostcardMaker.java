@@ -131,28 +131,24 @@ public class PostcardMaker {
         try {
             String clean = java.text.Normalizer.normalize(promptText, java.text.Normalizer.Form.NFD)
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "").replace("đ", "d").replace("Đ", "D");
-            String hfToken = System.getenv("HF_TOKEN");
-            if (hfToken != null && !hfToken.isEmpty()) {
-                String[] models = {
-                    "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0",
-                    "https://router.huggingface.co/fal-ai/fal-ai/flux/schnell"
-                };
-                String jsonBody = "{\"inputs\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, scenic, no text, 8k\"}";
-                for (String mUrl : models) {
-                    try {
-                        HttpRequest req = HttpRequest.newBuilder()
-                            .uri(URI.create(mUrl))
-                            .header("Authorization", "Bearer " + hfToken)
-                            .header("Content-Type", "application/json")
-                            .timeout(Duration.ofSeconds(40))
-                            .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                            .build();
-                        HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
-                        if (resp.statusCode() == 200 && resp.body().length > 2000) {
-                            BufferedImage img = ImageIO.read(new ByteArrayInputStream(resp.body()));
-                            if (img != null) return img;
-                        }
-                    } catch (Exception ignored) {}
+            String cfAcc = System.getenv("CF_ACCOUNT_ID");
+            String cfToken = System.getenv("CF_API_TOKEN");
+            if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
+                String cfUrl = "https://https://cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0";
+                String jsonBody = "{\"prompt\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, scenic, no text, 8k\"}";
+                HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(cfUrl))
+                    .header("Authorization", "Bearer " + cfToken)
+                    .header("Content-Type", "application/json")
+                    .timeout(Duration.ofSeconds(40))
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+                HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
+                if (resp.statusCode() == 200 && resp.body().length > 2000) {
+                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(resp.body()));
+                    if (img != null) return img;
+                } else {
+                    System.out.println("Cloudflare AI loi: " + resp.statusCode());
                 }
             }
             String fallbackUrl = "https://picsum.photos/seed/" + System.currentTimeMillis() + "/1024/768";
@@ -227,7 +223,7 @@ public class PostcardMaker {
         g.fillRect(27, height - 95, width - 54, 68);
         g.setColor(new Color(253, 224, 71));
         g.setFont(new Font("SansSerif", Font.BOLD, 26));
-        g.drawString("📞 " + contact, 65, height - 50);
+        g.drawString("HOTLINE: " + contact, 65, height - 50);
 
         g.dispose();
         java.io.File out = new java.io.File(outputFileName);
