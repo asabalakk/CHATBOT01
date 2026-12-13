@@ -128,6 +128,8 @@ public class PostcardMaker {
     }
 
     public static String translateViToEn(String text) {
+        String low = text.trim().toLowerCase();
+        if (low.equals("thiên sứ") || low.equals("thien su")) return "a celestial angel with glowing white feathered wings and golden halo floating in heavenly clouds";
         try {
             String gemKey = System.getenv("GEMINI_API_KEY");
             if (gemKey != null && !gemKey.isEmpty()) {
@@ -165,7 +167,7 @@ public class PostcardMaker {
 
     public static BufferedImage generateAiBackground(String promptText) {
         try {
-            String enPrompt = translateViToEn(promptText);
+            String enPrompt = translateViToEn(promptText); System.out.println("EN_PROMPT: " + enPrompt);
             String cfAcc = System.getenv("CF_ACCOUNT_ID");
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
