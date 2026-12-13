@@ -16,6 +16,14 @@ import java.util.regex.*;
 public class ChatBot {
     private static final java.util.Map<String, Integer> FRAUD_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static String getAdminContactText() {
+        String adminUser = System.getenv("ADMIN_USER");
+        if (adminUser != null && !adminUser.trim().isEmpty()) {
+            String u = adminUser.trim().startsWith("@") ? adminUser.trim() : "@" + adminUser.trim();
+            return "👨‍💼 Liên hệ trực tiếp Admin/CSKH: " + u + " (https://t.me" + u.substring(1) + ")";
+        }
+        return "👨‍💼 Liên hệ trực tiếp Admin/CSKH: tg://user?id=" + ADMIN_ID + " (Bấm vào đây để nhắn tin trực tiếp với Sếp)";
+    }
     private static final java.util.Map<String, String> REFERRED_BY = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Set<String> REWARDED_REFERRERS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     private static final java.util.Map<String, Integer> FREE_DESIGN_CREDITS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -946,6 +954,31 @@ String lowerCmd = rawText.toLowerCase();
                     continue;
                 }
             }
+            if (lowerCmd.startsWith("/chat ") && chatId.equals(ADMIN_ID)) {
+                String[] cParts = rawText.substring(6).trim().split("\\s+", 2);
+                if (cParts.length == 2) {
+                    sendTelegramMessage(token, cParts[0], "👨‍💼 PHẢN HỒI TỪ ADMIN:\n" + cParts[1]);
+                    sendTelegramMessage(token, ADMIN_ID, "✅ Đã gửi tin nhắn tới khách [" + cParts[0] + "]");
+                } else {
+                    sendTelegramMessage(token, ADMIN_ID, "Cú pháp: /chat [ID_khách] [Nội dung trả lời]");
+                }
+                continue;
+            }
+            if (!chatId.equals(ADMIN_ID) && (lowerCmd.startsWith("/hotro") || lowerCmd.startsWith("/khieunai")
+                || lowerCmd.contains("khiếu nại") || lowerCmd.contains("khieu nai")
+                || lowerCmd.contains("gặp admin") || lowerCmd.contains("gap admin")
+                || lowerCmd.contains("gặp sếp") || lowerCmd.contains("gap sep")
+                || lowerCmd.contains("báo lỗi") || lowerCmd.contains("bao loi")
+                || lowerCmd.contains("hoàn tiền") || lowerCmd.contains("hoan tien")
+                || lowerCmd.contains("chưa nhận được") || lowerCmd.contains("chua nhan duoc"))) {
+                String csMsg = "🆘 TRUNG TÂM HỖ TRỢ & GIẢI QUYẾT KHIẾU NẠI\n\n"
+                    + "Rất xin lỗi quý khách vì trải nghiệm chưa trọn vẹn! Yêu cầu của bạn đã được chuyển khẩn cấp tới quản lý cấp cao.\n"
+                    + getAdminContactText() + "\n\n"
+                    + "👉 Bạn có thể bấm thẳng vào liên kết trên để nhắn tin trực tiếp với Sếp, hoặc mô tả chi tiết vấn đề ngay tại đây để Sếp xử lý ngay nhé!";
+                sendTelegramMessage(token, chatId, csMsg);
+                sendTelegramMessage(token, ADMIN_ID, "🚨 KHÁCH CẦN HỖ TRỢ / KHIẾU NẠI!\n👤 ID khách: " + chatId + "\n💬 Nội dung: " + rawText + "\n👉 Trả lời nhanh qua bot: /chat " + chatId + " [Nội dung]");
+                continue;
+            }
             if (lowerCmd.startsWith("/huongdan")) {
                 String guideMsg = "📖 *CẨM NANG HƯỚNG DẪN SỬ DỤNG BOT AI*\n\n"
                     + "🎨 *1. Vẽ ảnh AI nghệ thuật (/taoanh - 10.000đ/ảnh | Free VIP)*\n"
@@ -1109,7 +1142,7 @@ if (rawText.trim().startsWith("/start")) {
 if (chatId.equals(ADMIN_ID)) {
 sendTelegramMessage(token, chatId, getFullAdminMenu());
 } else {
-sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (15.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 15.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (15.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 15.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
 }
 continue;
 }
@@ -1419,7 +1452,7 @@ return sb.toString();
                     f.delete();
                 }
             } catch (Exception e) {
-                sendTelegramMessage(token, customerId, "⚠️ Có lỗi kỹ thuật khi xuất ảnh đơn #" + orderCode + ". Sếp sẽ hỗ trợ gửi lại ngay cho bạn!");
+                sendTelegramMessage(token, customerId, "⚠️ Có lỗi kỹ thuật khi xuất ảnh đơn #" + orderCode + ". Vui lòng nhắn trực tiếp để Sếp gửi file gốc ngay cho bạn:\n" + getAdminContactText());
                 sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi xuất ảnh đơn #" + orderCode + ": " + e.getMessage());
             }
         }).start();
