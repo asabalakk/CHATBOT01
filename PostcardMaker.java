@@ -132,7 +132,7 @@ public class PostcardMaker {
         String[][] dict = {
             {"thiên sứ", "celestial angel with glowing wings"}, {"ác ma", "dark terrifying demon with horns and glowing eyes"},
             {"ác quỷ", "fearsome demon lord with dark wings and fire"}, {"ma vương", "dark demon king on throne"},
-            {"tiên nữ", "ethereal fairy goddess in magical forest"}, {"tiên", "ethereal fairy goddess"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"bao lì xì", "luxury Lunar New Year money envelope packaging mockup"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
+            {"tiên nữ", "ethereal fairy goddess in magical forest"}, {"tiên", "ethereal fairy goddess"}, {"thiên thần", "celestial angel with glowing feathered wings"}, {"thiên sứ", "celestial seraph angel with glowing wings"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"bao lì xì", "luxury Lunar New Year money envelope packaging mockup"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
             {"phượng hoàng", "glowing phoenix bird made of fire"}, {"chiến binh", "armored warrior"},
             {"công chúa", "beautiful royal princess"}, {"hoàng tử", "handsome royal prince"}
         };
@@ -142,7 +142,7 @@ public class PostcardMaker {
             text = text.replace(cap, kv[1]);
         }
         try {
-            String gemKey = System.getenv("GEMINI_API_KEY");
+            String gemKey = System.getenv("GEMINI_API_KEY"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY1"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY2"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY3");
             if (gemKey != null && !gemKey.isEmpty()) {
                 String gUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + gemKey;
                 String gPrompt = "Translate this Vietnamese image description into a vivid, detailed English prompt for an AI image generator. Output ONLY the English prompt, nothing else: " + text;
