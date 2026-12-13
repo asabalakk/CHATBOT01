@@ -1008,51 +1008,10 @@ String lowerCmd = rawText.toLowerCase();
                 }
                 continue;
             }
-            if (!chatId.equals(ADMIN_ID) && (lowerCmd.startsWith("/hotro") || lowerCmd.startsWith("/khieunai")
-                || lowerCmd.contains("khiếu nại") || lowerCmd.contains("khieu nai")
-                || lowerCmd.contains("gặp admin") || lowerCmd.contains("gap admin")
-                || lowerCmd.contains("gặp sếp") || lowerCmd.contains("gap sep")
-                || lowerCmd.contains("báo lỗi") || lowerCmd.contains("bao loi")
-                || lowerCmd.contains("hoàn tiền") || lowerCmd.contains("hoan tien")
-                || lowerCmd.contains("chưa nhận được") || lowerCmd.contains("chua nhan duoc"))) {
-                String csMsg = "🆘 TRUNG TÂM HỖ TRỢ & GIẢI QUYẾT KHIẾU NẠI\n\n"
-                    + "Rất xin lỗi quý khách vì trải nghiệm chưa trọn vẹn! Yêu cầu của bạn đã được chuyển khẩn cấp tới quản lý cấp cao.\n"
-                    + getAdminContactText() + "\n\n"
-                    + "👉 Bạn có thể bấm thẳng vào liên kết trên để nhắn tin trực tiếp với Sếp, hoặc mô tả chi tiết vấn đề ngay tại đây để Sếp xử lý ngay nhé!";
+            if (!chatId.equals(ADMIN_ID) && !lowerCmd.startsWith("/taoanh") && !lowerCmd.startsWith("/banner") && !lowerCmd.startsWith("/postcard") && !lowerCmd.startsWith("/dat") && (lowerCmd.equals("/hotro") || lowerCmd.equals("/khieunai") || lowerCmd.contains("khiếu nại") || lowerCmd.contains("khieu nai") || lowerCmd.contains("gặp admin") || lowerCmd.contains("gap admin") || lowerCmd.contains("gặp sếp") || lowerCmd.contains("gap sep") || lowerCmd.contains("hoàn tiền") || lowerCmd.contains("hoan tien"))) {
+                String csMsg = "🆘 TRUNG TÂM HỖ TRỢ & GIẢI QUYẾT KHIẾU NẠI\n\nRất xin lỗi quý khách vì trải nghiệm chưa trọn vẹn! Yêu cầu của bạn đã được chuyển khẩn cấp tới quản lý cấp cao.\n" + getAdminContactText() + "\n\n👉 Bạn có thể bấm thẳng vào liên kết trên để nhắn tin trực tiếp với Sếp, hoặc mô tả chi tiết vấn đề ngay tại đây để Sếp xử lý ngay nhé!";
                 sendTelegramMessage(token, chatId, csMsg);
                 sendTelegramMessage(token, ADMIN_ID, "🚨 KHÁCH CẦN HỖ TRỢ / KHIẾU NẠI!\n👤 ID khách: " + chatId + "\n💬 Nội dung: " + rawText + "\n👉 Trả lời nhanh qua bot: /chat " + chatId + " [Nội dung]");
-                continue;
-            }
-            if (lowerCmd.equals("/moi") || lowerCmd.startsWith("/moi ")) {
-                String refLink = "https://t.me/ANGEL_AI_KING_BOT?start=ref_" + chatId;
-                int curCred = FREE_DESIGN_CREDITS.getOrDefault(chatId, 0);
-                long curExp = FREE_DESIGN_EXPIRY.getOrDefault(chatId, 0L);
-                String statusCred = (curCred > 0 && System.currentTimeMillis() < curExp)
-                    ? ("✅ Bạn đang có " + curCred + " lượt thiết kế FREE khả dụng!")
-                    : "ℹ️ Bạn hiện có 0 lượt thiết kế FREE.";
-                String moiMsg = "🔗 LINK GIỚI THIỆU ĐỘC QUYỀN CỦA BẠN:\n" + refLink + "\n\n"
-                    + "🎁 Cơ chế thưởng tự động:\n"
-                    + "• Gửi link trên cho bạn bè, khi bạn của bạn bấm vào và đặt mua thành công đơn đầu tiên, bạn nhận ngay +1 LƯỢT VẼ ẢNH / BANNER PRO MIỄN PHÍ (hiệu lực 24h).\n"
-                    + "• " + statusCred;
-                sendTelegramMessage(token, chatId, moiMsg);
-                continue;
-            }
-            if (lowerCmd.equals("/hopdongvip") || lowerCmd.startsWith("/hopdongvip ")) {
-                String vipContract = "👑 HỢP ĐỒNG ĐẶC QUYỀN HỘI VIÊN VIP - ANGEL_AI_KING_BOT\n"
-                    + "━━━━━━━━━━━━━━━━━━━━━━\n"
-                    + "ĐIỀU 1. QUYỀN LỢI SỬ DỤNG KHÔNG GIỚI HẠN:\n"
-                    + "• Hội viên VIP được mở khóa toàn quyền sử dụng không giới hạn: AI viết bài, Vẽ ảnh AI (/taoanh), Thiết kế Banner Pro (/banner) và Thiệp Postcard (/postcard) trong suốt thời hạn gói (24h / 96h / 168h / 720h).\n\n"
-                    + "ĐIỀU 2. QUY ĐỊNH BẢO MẬT TÀI KHOẢN:\n"
-                    + "• Quyền VIP gắn liền với 01 ID Telegram duy nhất của người đăng ký. Nghiêm cấm chia sẻ tài khoản hoặc dùng tool spam tự động; hệ thống chống spam sẽ tự động khóa vĩnh viễn nếu phát hiện bất thường.\n\n"
-                    + "ĐIỀU 3. BẢO HÀNH & BÙ GIỜ HỆ THỐNG:\n"
-                    + "• Hệ thống vận hành 24/24. Nếu phát sinh bảo trì hoặc gián đoạn kỹ thuật từ phía máy chủ quá 02 giờ, Admin sẽ cộng bù gấp đôi thời gian gián đoạn cho hội viên VIP.\n\n"
-                    + "ĐIỀU 4. CHÍNH SÁCH THANH TOÁN & KHÔNG HOÀN TIỀN:\n"
-                    + "• Gói VIP kích hoạt tự động ngay sau khi AI duyệt biên lai thành công và không áp dụng hoàn tiền hay chuyển nhượng sang tài khoản khác.\n\n"
-                    + "ĐIỀU 5. HỖ TRỢ ƯU TIÊN 1-1:\n"
-                    + "• Hội viên VIP được ưu tiên xử lý yêu cầu và hỗ trợ kỹ thuật trực tiếp qua Admin (/hotro) trong vòng 5 phút.\n\n"
-                    + "⚠️ LƯU Ý KIỂM TRA LẦN CUỐI: Kiểm tra đúng số tiền gói VIP và mã đơn DHxxxx trước khi quét QR thanh toán.\n"
-                    + "👉 Đăng ký ngay: /datvip 1 (15k) | /datvip 3 (45k - Tặng 1 ngày) | /datvip 7 (50k) | /datvip 30 (150k)";
-                sendTelegramMessage(token, chatId, vipContract);
                 continue;
             }
             if (lowerCmd.startsWith("/huongdan")) {
