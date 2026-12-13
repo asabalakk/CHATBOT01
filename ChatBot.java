@@ -239,7 +239,7 @@ public class ChatBot {
                 sendTelegramMessage(botToken, chatId, "❌ Biên lai chưa được duyệt tự động (" + aiVerdict + ").\n👉 Nếu bạn đã chuyển đúng, vui lòng đợi 1 phút để Admin kiểm tra thủ công nhé!");
                 sendTelegramMessage(botToken, ADMIN_ID, "⚠️ Có ảnh bill từ khách [" + chatId + "] đơn #" + expectedOrderCode + " bị AI từ chối: " + aiVerdict + "\n👉 Sếp kiểm tra Agribank, nếu tiền vào rồi thì gõ: /duyet " + matchedOrder);
             }
-        } catch (Exception e) {
+        } catch (Exception e) { e.printStackTrace();
             sendTelegramMessage(botToken, chatId, "⚠️ Hệ thống đang xử lý ảnh chậm, Admin sẽ kiểm tra và duyệt đơn cho bạn trong ít phút!");
         }
     }
@@ -288,7 +288,7 @@ public class ChatBot {
                 }
             }
             sendFacebookMessage(psid, reply);
-        } catch (Exception e) {}
+        } catch (Exception e) { e.printStackTrace();}
     }
 
     private static void sendFacebookMessage(String recipientPsid, String text) {
@@ -305,7 +305,7 @@ public class ChatBot {
                 .POST(java.net.http.HttpRequest.BodyPublishers.ofString(payload))
                 .build();
             client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
-        } catch (Exception e) {}
+        } catch (Exception e) { e.printStackTrace();}
     }
 
     private static final java.util.Set<String> SEEN_JOBS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -369,7 +369,7 @@ public class ChatBot {
                 String resp = "{" + qt + "success" + qt + ": true}";
                 exchange.sendResponseHeaders(200, resp.length());
                 exchange.getResponseBody().write(resp.getBytes());
-            } catch (Exception e) {
+            } catch (Exception e) { e.printStackTrace();
                 e.printStackTrace();
             } finally {
                 exchange.close();
@@ -608,7 +608,7 @@ async function enterVipCode() {
                             sendTelegramMessage(tk, ADMIN_ID, "⏰ NHẮC SẾP DUYỆT ĐƠN: Khách [" + entry.getKey() + "] đã gửi ảnh chuyển khoản (" + entry.getValue() + ") nhưng chưa được duyệt!\n👉 Gõ /xacnhan " + entry.getKey() + " để tắt nhắc nhở sau khi xử lý xong.");
                         }
                     }
-                } catch (Exception e) {}
+                } catch (Exception e) { e.printStackTrace();}
             }
         }).start();
 
@@ -621,18 +621,18 @@ async function enterVipCode() {
                         java.net.http.HttpRequest.newBuilder().uri(java.net.URI.create("https://chatbot01-ynrh.onrender.com")).GET().build(),
                         java.net.http.HttpResponse.BodyHandlers.ofString()
                     );
-                } catch (Exception e) {}
+                } catch (Exception e) { e.printStackTrace();}
             }
         }).start();
 
 
         new Thread(() -> {
-            try { Thread.sleep(15000); } catch (Exception e) {}
+            try { Thread.sleep(15000); } catch (Exception e) { e.printStackTrace();}
             while (true) {
                 try {
                     scanFreelanceJobs(System.getenv("TELEGRAM_BOT_TOKEN"), true);
-                } catch (Exception e) {}
-                try { Thread.sleep(30 * 60 * 1000L); } catch (Exception e) {}
+                } catch (Exception e) { e.printStackTrace();}
+                try { Thread.sleep(30 * 60 * 1000L); } catch (Exception e) { e.printStackTrace();}
             }
         }).start();
 
@@ -719,7 +719,7 @@ async function enterVipCode() {
                                     + "✍️ GỢI Ý TÓM TẮT & MẪU CHÀO HÀNG:\n" + aiDraft;
                     sendTelegramMessage(botToken, ADMIN_ID, alertMsg);
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) { e.printStackTrace();}
         }
         if (!autoMode && foundCount == 0) {
             sendTelegramMessage(botToken, ADMIN_ID, "✅ Đã quét xong! Hiện chưa có kèo mới nào khác ngoài các kèo đã báo trước đó.");
@@ -771,7 +771,7 @@ async function enterVipCode() {
                         cmds.put(p[0].trim(), p[1].trim());
                     }
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) { e.printStackTrace();}
         }
 
         StringBuilder sb = new StringBuilder("👑 CHÀO SẾP! Bảng điều khiển tự động đồng bộ:\n");
@@ -800,7 +800,7 @@ async function enterVipCode() {
                 .POST(java.net.http.HttpRequest.BodyPublishers.ofString(json))
                 .build();
             client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
-        } catch (Exception e) {}
+        } catch (Exception e) { e.printStackTrace();}
     }
 
     private static String extractJsonVal(String json, String key) {
@@ -847,7 +847,7 @@ async function enterVipCode() {
                 }
             }
             return "He thong dang qua tai luot truy cap, vui long thu lai sau 10 giay.";
-        } catch (Exception e) {
+        } catch (Exception e) { e.printStackTrace();
             return "Loi ket noi mang, vui long thu lai.";
         }
     }
@@ -940,7 +940,7 @@ try {
 String url = "https://api." + "telegram.org/bot" + token + "/getUpdates?offset=" + (lastUpdateId + 1) + "&timeout=20";
 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(url)).GET().build();
 HttpResponse<String> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
-String body = res.body();
+String body = res.body(); 
 Matcher mId = Pattern.compile("\"update_id\":(\\d+)").matcher(body);
 Matcher mChat = Pattern.compile("\"chat\":\\{\"id\":(-?\\d+)").matcher(body);
 String[] updates = body.split("\\{\"update_id\":");
@@ -981,7 +981,7 @@ String[] updates = body.split("\\{\"update_id\":");
                                 } else { continue; }
                             } else { continue; }
                         } else {
-                            Matcher mTextU = Pattern.compile("\"text\":\"((?:\\.|[^\"\\])+)\"").matcher(uChunk);
+                            Matcher mTextU = Pattern.compile("\"text\":\"((?:\\.|[^\"\\\\])+)\"").matcher(uChunk);
                             if (mTextU.find()) {
                                 rawText = decodeUnicode(mTextU.group(1)).replace("\\n", "\n").replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34)).replace("\\\\", "\\");
                             } else if (uChunk.contains("\"photo\":")) {
@@ -1125,7 +1125,7 @@ String lowerCmd = rawText.toLowerCase();
                     java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
                     PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt);
                     imgFile.delete();
-                } catch (Exception e) {
+                } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
                 } finally {
                     ACTIVE_CUSTOMERS.decrementAndGet();
@@ -1146,7 +1146,7 @@ String lowerCmd = rawText.toLowerCase();
                     java.io.File bFile = PostcardMaker.createBanner(p[0].trim(), p[1].trim(), p[2].trim(), p[3].trim(), fName);
                     PostcardMaker.sendTelegramPhoto(token, chatId, bFile, "🔥 Biển quảng cáo thiết kế xong!");
                     bFile.delete();
-                } catch (Exception e) {
+                } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi làm biển quảng cáo: " + e.getMessage());
                 } finally {
                     ACTIVE_CUSTOMERS.decrementAndGet();
@@ -1169,7 +1169,7 @@ String lowerCmd = rawText.toLowerCase();
                     java.io.File card = PostcardMaker.createPostcard(bgTheme, wish, fileName);
                     PostcardMaker.sendTelegramPhoto(token, chatId, card, "✨ Postcard thiết kế riêng của bạn đây!");
                     card.delete();
-                } catch (Exception e) {
+                } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi tạo Postcard: " + e.getMessage());
                 } finally {
                     ACTIVE_CUSTOMERS.decrementAndGet();
@@ -1323,7 +1323,7 @@ if (rawText.startsWith("/themlenh ")) {
     try (java.io.FileWriter fw = new java.io.FileWriter("custom_commands.txt", true)) {
         fw.write(payload + "\n");
         sendTelegramMessage(token, chatId, "✅ Đã tự động thêm lệnh mới vào menu /start của Sếp! Gõ /start để kiểm tra.");
-    } catch (Exception e) {}
+    } catch (Exception e) { e.printStackTrace();}
     continue;
 }
 if (rawText.startsWith("/sankeo")) {
@@ -1344,7 +1344,7 @@ if (rawText.startsWith("/taoma")) {
     try {
         String numStr = rawText.replace("/taoma", "").trim();
         if (!numStr.isEmpty()) soLuong = Math.min(20, Math.max(1, Integer.parseInt(numStr)));
-    } catch (Exception e) {}
+    } catch (Exception e) { e.printStackTrace();}
     StringBuilder sb = new StringBuilder("🎟️ ĐÃ PHÁT HÀNH " + soLuong + " MÃ VIP 24H (DÙNG 1 LẦN):\n\n");
     for (int i = 0; i < soLuong; i++) {
         sb.append("🔑 ").append(QuotaManager.generateOneTimeVipCode()).append("\n");
@@ -1413,7 +1413,7 @@ String acc = System.getenv("BANK_ACC");
 String bankName = System.getenv("BANK_NAME");
 String qrUrl = "https://img." + "vietqr.io/image/VBA-" + acc + "-compact2.png?amount=" + soTien + "&addInfo=" + noiDung;
 sendTelegramPhoto(token, chatId, qrUrl, "💳 MÃ QR THANH TOÁN\n• Số tiền: " + soTien + " VNĐ\n• Nội dung: " + noiDung + (bankName != null ? "\n• Chủ TK: " + bankName : ""));
-} catch (Exception e) {
+} catch (Exception e) { e.printStackTrace();
 sendTelegramMessage(token, chatId, "Cú pháp đúng: /qr [Số tiền] [Nội dung]");
 }
 continue;
@@ -1455,7 +1455,7 @@ if (chatId.equals(ADMIN_ID)) {
 }
 sendTelegramMessage(token, chatId, reply);
 }
-} catch (Exception e) {
+} catch (Exception e) { e.printStackTrace();
 try { Thread.sleep(300); } catch (InterruptedException ignored) {}
 }
 }
@@ -1484,7 +1484,7 @@ private static void sendTelegramPhoto(String token, String chatId, String photoU
             String json = "{" + qt + "chat_id" + qt + ": " + qt + chatId + qt + ", " + qt + "photo" + qt + ": " + qt + qrImgUrl + qt + ", " + qt + "caption" + qt + ": " + qt + escapeJson(caption) + qt + "}";
             HttpRequest req = HttpRequest.newBuilder().uri(URI.create(tgUrl)).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json)).build();
             CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
-        } catch (Exception e) {
+        } catch (Exception e) { e.printStackTrace();
             System.out.println("Loi gui QR: " + e.getMessage());
         }
     }
@@ -1504,7 +1504,7 @@ if (s.charAt(i) == (char)92 && i + 5 < s.length() && s.charAt(i + 1) == 'u') {
 try {
 sb.append((char) Integer.parseInt(s.substring(i + 2, i + 6), 16));
 i += 5;
-} catch (Exception e) { sb.append(s.charAt(i)); }
+} catch (Exception e) { e.printStackTrace(); sb.append(s.charAt(i)); }
 } else { sb.append(s.charAt(i)); }
 }
 return sb.toString();
@@ -1539,7 +1539,7 @@ return sb.toString();
                     PostcardMaker.sendTelegramPhoto(token, customerId, f, "💌 Thiệp Postcard hoàn chỉnh của đơn #" + orderCode);
                     f.delete();
                 }
-            } catch (Exception e) {
+            } catch (Exception e) { e.printStackTrace();
                 sendTelegramMessage(token, customerId, "⚠️ Có lỗi kỹ thuật khi xuất ảnh đơn #" + orderCode + ". Vui lòng nhắn trực tiếp để Sếp gửi file gốc ngay cho bạn:\n" + getAdminContactText());
                 sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi xuất ảnh đơn #" + orderCode + ": " + e.getMessage());
             }
@@ -1665,7 +1665,7 @@ return sb.toString();
                 + "👉 Nếu Sếp kiểm tra thấy hợp lệ, gõ: /duyet [Mã_Đơn]";
             PostcardMaker.sendTelegramPhoto(token, ADMIN_ID, tmpBill, adminCaption);
             tmpBill.delete();
-        } catch (Exception e) {
+        } catch (Exception e) { e.printStackTrace();
             sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi AI kiểm tra biên lai khách [" + customerId + "]: " + e.getMessage());
         }
     }
@@ -1692,7 +1692,7 @@ class FreelanceHelper {
             }
             java.nio.file.Files.writeString(java.nio.file.Paths.get(fileName), content);
             return "☁️ Đã xuất bản thành công trên Cloud (" + fileName + ")";
-        } catch (Exception e) {
+        } catch (Exception e) { e.printStackTrace();
             return "✅ Đã hoàn tất xử lý bài viết.";
         }
     }
