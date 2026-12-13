@@ -16,6 +16,85 @@ import java.util.regex.*;
 public class ChatBot {
     private static final java.util.Map<String, Integer> FRAUD_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, String> REFERRED_BY = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<String> REWARDED_REFERRERS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static final java.util.Map<String, Integer> FREE_DESIGN_CREDITS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Long> FREE_DESIGN_EXPIRY = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static {
+        try {
+            java.io.File rf = new java.io.File("ref_data.txt");
+            if (rf.exists()) {
+                for (String line : java.nio.file.Files.readAllLines(rf.toPath())) {
+                    String[] p = line.split("\\|");
+                    if (p[0].equals("REF") && p.length == 3) REFERRED_BY.put(p[1], p[2]);
+                    else if (p[0].equals("DONE") && p.length == 2) REWARDED_REFERRERS.add(p[1]);
+                    else if (p[0].equals("CRED") && p.length == 4) {
+                        FREE_DESIGN_CREDITS.put(p[1], Integer.parseInt(p[2]));
+                        FREE_DESIGN_EXPIRY.put(p[1], Long.parseLong(p[3]));
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static synchronized void saveRefData() {
+        try {
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            for (var e : REFERRED_BY.entrySet()) lines.add("REF|" + e.getKey() + "|" + e.getValue());
+            for (String d : REWARDED_REFERRERS) lines.add("DONE|" + d);
+            for (var e : FREE_DESIGN_CREDITS.entrySet()) {
+                lines.add("CRED|" + e.getKey() + "|" + e.getValue() + "|" + FREE_DESIGN_EXPIRY.getOrDefault(e.getKey(), 0L));
+            }
+            java.nio.file.Files.write(java.nio.file.Paths.get("ref_data.txt"), lines);
+        } catch (Exception ignored) {}
+    }
+
+    private static boolean consumeFreeDesignCredit(String userId) {
+        int cred = FREE_DESIGN_CREDITS.getOrDefault(userId, 0);
+        long exp = FREE_DESIGN_EXPIRY.getOrDefault(userId, 0L);
+        if (cred > 0 && System.currentTimeMillis() < exp) {
+            if (cred - 1 <= 0) {
+                FREE_DESIGN_CREDITS.remove(userId);
+                FREE_DESIGN_EXPIRY.remove(userId);
+            } else {
+                FREE_DESIGN_CREDITS.put(userId, cred - 1);
+            }
+            saveRefData();
+            return true;
+        }
+        if (cred > 0) {
+            FREE_DESIGN_CREDITS.remove(userId);
+            FREE_DESIGN_EXPIRY.remove(userId);
+            saveRefData();
+        }
+        return false;
+    }
+
+    private static void onCustomerPaidSuccess(String token, String buyerId, String orderCode) {
+        // 1. Thả mồi ngay sau khi khách vừa thanh toán xong
+        String refLink = "https://t.me_" + buyerId;
+        String baitMsg = "🎁 QUÀ TẶNG TRI ÂN SAU ĐƠN #" + orderCode + ":\n"
+            + "Bạn vừa mở khóa đặc quyền giới thiệu! Chỉ cần gửi link dưới đây cho 1 người bạn, khi bạn của bạn bấm vào và đặt mua đơn đầu tiên thành công, hệ thống sẽ TẶNG NGAY cho bạn 1 LƯỢT THIẾT KẾ / VẼ ẢNH AI PRO MIỄN PHÍ (hiệu lực 24h):\n"
+            + "👉 Link mời của bạn: " + refLink;
+        sendTelegramMessage(token, buyerId, baitMsg);
+
+        // 2. Kiểm tra xem khách mua này có được ai mời không -> Cộng thưởng +1 lượt free 24h cho người mời
+        String inviterId = REFERRED_BY.get(buyerId);
+        if (inviterId != null && !inviterId.equals(buyerId) && !REWARDED_REFERRERS.contains(buyerId)) {
+            REWARDED_REFERRERS.add(buyerId);
+            int curCred = FREE_DESIGN_CREDITS.getOrDefault(inviterId, 0);
+            long curExp = FREE_DESIGN_EXPIRY.getOrDefault(inviterId, 0L);
+            if (System.currentTimeMillis() > curExp) curCred = 0;
+            FREE_DESIGN_CREDITS.put(inviterId, curCred + 1);
+            FREE_DESIGN_EXPIRY.put(inviterId, System.currentTimeMillis() + 86400000L);
+            saveRefData();
+            sendTelegramMessage(token, inviterId, "🎉 CHÚC MỪNG! Người bạn do bạn giới thiệu vừa thanh toán thành công đơn hàng đầu tiên!\n"
+                + "🎁 Bạn đã được cộng +1 LƯỢT THIẾT KẾ / VẼ ẢNH AI MIỄN PHÍ (áp dụng cho cả /banner Pro, /taoanh hoặc /postcard).\n"
+                + "⏳ Lưu ý: Lượt miễn phí có hiệu lực trong vòng 24 GIỜ kể từ lúc này — hãy gõ lệnh để trải nghiệm ngay kẻo hết hạn nhé!");
+            sendTelegramMessage(token, ADMIN_ID, "🔗 VIRAL REFERRAL: Khách [" + inviterId + "] mời thành công [" + buyerId + "] mua đơn #" + orderCode + " -> Đã tự thưởng +1 lượt thiết kế 24h!");
+        }
+    }
     private static final java.util.Set<String> USED_BILLS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     static {
         try {
@@ -232,7 +311,7 @@ public class ChatBot {
                                                   + "👉 Cách dùng trên Web: Mở https://chatbot01-ynrh.onrender.com -> Bấm nút [🔑 Nhập mã] ở góc trên -> Dán mã " + vipCode + " là dùng không giới hạn ngay lập tức!";
                                     sendTelegramMessage(tgToken, parts[1], vipMsg);
                                 } else {
-                                    sendTelegramMessage(tgToken, parts[1], "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + orderCode + " (" + amount + "đ)!\nCảm ơn bạn đã tin tưởng dịch vụ. Đây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]);
+                                    sendTelegramMessage(tgToken, parts[1], "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + orderCode + " (" + amount + "đ)!\nCảm ơn bạn đã tin tưởng dịch vụ. Đây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]); onCustomerPaidSuccess(tgToken, parts[1], orderCode);
                                 }
                                 sendTelegramMessage(tgToken, ADMIN_ID, "💰 TING TING! Đơn #" + orderCode + " vừa thanh toán đủ " + amount + "đ. Bot đã tự động giao bài!");
                             }
@@ -1017,7 +1096,16 @@ if (rawText.trim().equalsIgnoreCase("/spamlog") && chatId.equals(ADMIN_ID)) {
     }
     continue;
 }
-if (rawText.trim().equals("/start")) {
+if (rawText.trim().startsWith("/start")) {
+                String[] sParts = rawText.trim().split("\\s+");
+                if (sParts.length > 1 && sParts[1].startsWith("ref_")) {
+                    String inviter = sParts[1].substring(4).trim();
+                    if (!inviter.isEmpty() && !inviter.equals(chatId) && !REFERRED_BY.containsKey(chatId) && !REWARDED_REFERRERS.contains(chatId)) {
+                        REFERRED_BY.put(chatId, inviter);
+                        saveRefData();
+                        sendTelegramMessage(token, chatId, "🤝 Bạn đã tham gia qua lời mời của thành viên ID " + inviter + "! Hãy trải nghiệm và đặt đơn hàng đầu tiên để nhận ưu đãi tốt nhất nhé.");
+                    }
+                }
 if (chatId.equals(ADMIN_ID)) {
 sendTelegramMessage(token, chatId, getFullAdminMenu());
 } else {
@@ -1183,9 +1271,9 @@ saveOrders();
 String[] parts = savedData.split(Pattern.quote("|||"), 3);
 if (parts[2].startsWith("DESIGN:")) {
                 sendTelegramMessage(token, parts[1], "✅ THANH TOÁN ĐƠN #" + orderCode + " THÀNH CÔNG!\n🎨 Hệ thống AI đang xuất file thiết kế gốc chất lượng cao gửi ngay cho bạn...");
-                deliverDesignOrder(token, parts[1], orderCode, parts[2].substring(7));
+                deliverDesignOrder(token, parts[1], orderCode, parts[2].substring(7)); onCustomerPaidSuccess(token, parts[1], orderCode);
             } else {
-                sendTelegramMessage(token, parts[1], "✅ THANH TOÁN ĐƠN #" + orderCode + " THÀNH CÔNG! Toàn bộ bài viết của bạn:\n\n" + parts[2]);
+                sendTelegramMessage(token, parts[1], "✅ THANH TOÁN ĐƠN #" + orderCode + " THÀNH CÔNG! Toàn bộ bài viết của bạn:\n\n" + parts[2]); onCustomerPaidSuccess(token, parts[1], orderCode);
             }
 sendTelegramMessage(token, ADMIN_ID, "🎉 Đã giao đủ bài đơn #" + orderCode + " (" + parts[0] + "đ) cho khách [" + parts[1] + "]!");
 } else {
@@ -1435,9 +1523,9 @@ return sb.toString();
                         sendTelegramMessage(token, customerId, "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + matchedOrder + " (" + paidAmt + ")!\n👑 Tài khoản của bạn đã được kích hoạt VIP (" + hours + " giờ).\n🔑 Mã VIP Web: " + vipCode);
                     } else if (parts[2].startsWith("DESIGN:")) {
                         sendTelegramMessage(token, customerId, "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + matchedOrder + " (" + paidAmt + ")!\n🎨 AI Kế toán đã duyệt tự động. Đang xuất file thiết kế gốc gửi ngay cho bạn...");
-                        deliverDesignOrder(token, customerId, matchedOrder, parts[2].substring(7));
+                        deliverDesignOrder(token, customerId, matchedOrder, parts[2].substring(7)); onCustomerPaidSuccess(token, customerId, matchedOrder);
                     } else {
-                        sendTelegramMessage(token, customerId, "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + matchedOrder + " (" + paidAmt + ")!\nĐây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]);
+                        sendTelegramMessage(token, customerId, "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + matchedOrder + " (" + paidAmt + ")!\nĐây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]); onCustomerPaidSuccess(token, customerId, matchedOrder);
                     }
                     sendTelegramMessage(token, ADMIN_ID, "🤖 AI ĐÃ TỰ ĐỘNG DUYỆT ĐƠN #" + matchedOrder + " (" + paidAmt + ") của khách [" + customerId + "] vì đạt đủ 4/4 tiêu chí biên lai!");
                     return;
