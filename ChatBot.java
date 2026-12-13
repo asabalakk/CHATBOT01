@@ -81,7 +81,7 @@ public class ChatBot {
 
     private static void onCustomerPaidSuccess(String token, String buyerId, String orderCode) {
         // 1. Thả mồi ngay sau khi khách vừa thanh toán xong
-        String refLink = "https://t.meANGEL_AI_KING_BOT?start=ref_" + buyerId;
+        String refLink = "https://t.me/ANGEL_AI_KING_BOT?start=ref_" + buyerId;
         String baitMsg = "🎁 QUÀ TẶNG TRI ÂN SAU ĐƠN #" + orderCode + ":\n"
             + "Bạn vừa mở khóa đặc quyền giới thiệu! Chỉ cần gửi link dưới đây cho 1 người bạn, khi bạn của bạn bấm vào và đặt mua đơn đầu tiên thành công, hệ thống sẽ TẶNG NGAY cho bạn 1 LƯỢT THIẾT KẾ / VẼ ẢNH AI PRO MIỄN PHÍ (hiệu lực 24h):\n"
             + "👉 Link mời của bạn: " + refLink;
@@ -980,7 +980,7 @@ String lowerCmd = rawText.toLowerCase();
                 continue;
             }
             if (lowerCmd.equals("/moi") || lowerCmd.startsWith("/moi ")) {
-                String refLink = "https://t.meANGEL_AI_KING_BOT?start=ref_" + chatId;
+                String refLink = "https://t.me/ANGEL_AI_KING_BOT?start=ref_" + chatId;
                 int curCred = FREE_DESIGN_CREDITS.getOrDefault(chatId, 0);
                 long curExp = FREE_DESIGN_EXPIRY.getOrDefault(chatId, 0L);
                 String statusCred = (curCred > 0 && System.currentTimeMillis() < curExp)
@@ -1188,7 +1188,7 @@ if (rawText.trim().equalsIgnoreCase("/hopdong") || rawText.trim().equalsIgnoreCa
                         + "2. Nghĩa vụ thanh toán & Xác thực: Quý khách vui lòng chuyển khoản đúng số tiền, đúng nội dung mã đơn và CHỤP HÌNH BIÊN LAI gửi trực tiếp vào khung chat này để hệ thống Kế toán AI đối soát tự động.\n"
                         + "3. Miễn trừ trách nhiệm: Trường hợp quý khách chuyển khoản sai nội dung, sai số tài khoản hoặc không gửi hình ảnh biên lai xác nhận theo quy định, hệ thống hoàn toàn miễn trừ trách nhiệm đối với mọi sự cố hoặc chậm trễ phát sinh.\n"
                         + "4. Chính sách hoàn trả: Sản phẩm số & bài viết đã xuất bản giao đủ 100% nội dung không áp dụng hoàn tiền; hỗ trợ chỉnh sửa tối đa 02 lần theo yêu cầu ban đầu trong vòng 24h.\n\n"
-                        + "✅ Việc tiến hành đặt đơn và thanh toán đồng nghĩa với việc Quý khách đã đọc, hiểu và đồng ý toàn bộ điều khoản trên.";
+                        + "✅ Việc tiến hành đặt đơn và thanh toán đồng nghĩa với việc Quý khách đã đọc, hiểu và đồng ý toàn bộ điều khoản trên.\n\n🎁 QUÀ TẶNG ĐẶC BIỆT: Mời 1 bạn mua VIP, bạn được FREE 1 lần tạo ảnh/banner Pro (24h) — Gõ /moi để lấy link giới thiệu ngay!";
     sendTelegramMessage(token, chatId, contractText);
     continue;
 }
