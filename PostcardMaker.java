@@ -129,7 +129,18 @@ public class PostcardMaker {
 
     public static String translateViToEn(String text) {
         String low = text.trim().toLowerCase();
-        text = text.replace("thiên sứ", "angel").replace("Thiên sứ", "angel").replace("THIÊN SỨ", "angel");
+        String[][] dict = {
+            {"thiên sứ", "celestial angel with glowing wings"}, {"ác ma", "dark terrifying demon with horns and glowing eyes"},
+            {"ác quỷ", "fearsome demon lord with dark wings and fire"}, {"ma vương", "dark demon king on throne"},
+            {"tiên nữ", "ethereal fairy goddess in magical forest"}, {"rồng", "majestic dragon"},
+            {"phượng hoàng", "glowing phoenix bird made of fire"}, {"chiến binh", "armored warrior"},
+            {"công chúa", "beautiful royal princess"}, {"hoàng tử", "handsome royal prince"}
+        };
+        for (String[] kv : dict) {
+            text = text.replace(kv[0], kv[1]).replace(kv[0].toUpperCase(), kv[1]);
+            String cap = kv[0].substring(0, 1).toUpperCase() + kv[0].substring(1);
+            text = text.replace(cap, kv[1]);
+        }
         try {
             String gemKey = System.getenv("GEMINI_API_KEY");
             if (gemKey != null && !gemKey.isEmpty()) {
