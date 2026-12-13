@@ -1065,15 +1065,17 @@ String lowerCmd = rawText.toLowerCase();
                     PENDING_ORDERS.put(maDon, price + "|||" + chatId + "|||DESIGN:" + rawText);
                     saveOrders();
 
+                    String accD = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "";
+                    String bNameD = System.getenv("BANK_NAME") != null ? System.getenv("BANK_NAME") : "";
+                    String qrUrlD = "https://" + "img." + "vietqr.io/image/VBA-" + accD + "-compact2.png?amount=" + price + "&addInfo=" + maDon;
                     String payMsg = "🎨 ĐÃ TẠO ĐƠN " + serviceName + "\n"
                         + "• Mã đơn hàng: " + maDon + "\n"
-                        + "• Phí thiết kế: " + price + "đ\n\n"
-                        + "💳 BƯỚC THANH TOÁN:\n"
-                        + "1. Bấm lệnh /qr " + price + " để lấy mã QR chuyển khoản.\n"
-                        + "2. Nội dung chuyển khoản ghi đúng: " + maDon + "\n"
-                        + "3. Chuyển xong vui lòng CHỤP HÌNH BIÊN LAI gửi vào đây, AI sẽ tự động xuất ảnh gốc gửi ngay cho bạn!\n\n"
+                        + "• Phí thiết kế: " + price + "đ\n"
+                        + "• Nội dung CK bắt buộc: " + maDon + "\n"
+                        + (bNameD.isEmpty() ? "" : "• Chủ TK: " + bNameD + "\n")
+                        + "\n📸 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động duyệt và XUẤT ẢNH GỐC NGAY LẬP TỨC sau 3 giây!\n"
                         + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!";
-                    sendTelegramMessage(token, chatId, payMsg);
+                    sendTelegramPhoto(token, chatId, qrUrlD, payMsg);
                     sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN THIẾT KẾ MỚI: " + maDon + " (" + price + "đ) từ khách " + chatId + "\nYêu cầu: " + rawText + "\n👉 Duyệt nhanh: /duyet " + maDon);
                     continue;
                 }
