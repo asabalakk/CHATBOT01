@@ -905,7 +905,7 @@ String preview = banChot.substring(0, cutLen) + "...\n\n🔒 [NỘI DUNG ĐÃ B�
 sendTelegramMessage(token, chatId, "📄 BẢN XEM TRƯỚC ĐƠN HÀNG #" + orderCode + " (" + goiName + "):\n\n" + preview + "\n\n📜 ĐIỀU KHOẢN GIAO DỊCH BẮT BUỘC:\n1. Quý khách chuyển khoản đúng số tiền, đúng nội dung mã đơn và CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI duyệt tự động trong 3 giây.\n2. Miễn trừ trách nhiệm: Nếu quý khách chuyển sai thông tin hoặc không gửi hình ảnh biên lai xác nhận vào đây, bên chúng tôi hoàn toàn miễn trừ trách nhiệm đối với mọi sự cố/chậm trễ.\n3. Sản phẩm số & bài viết đã giao đủ 100% không hoàn tiền (hỗ trợ sửa tối đa 02 lần theo yêu cầu ban đầu trong 24h).\n👉 Việc thanh toán đồng nghĩa Quý khách đã đọc và đồng ý toàn bộ điều khoản trên!");
 String acc = System.getenv("BANK_ACC");
 String bankName = System.getenv("BANK_NAME");
-String qrUrl = "https://img." + "vietqr.io/image/MB-" + acc + "-compact2.png?amount=" + price + "&addInfo=" + orderCode;
+String qrUrl = "https://img." + "vietqr.io/image/MB-" + acc + "-compact2.png?amount=" + price + "&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + orderCode;
 sendTelegramPhoto(token, chatId, qrUrl, "💳 Thanh toán " + price + "đ qua mã QR để mở khóa 100% bài viết!\n• Mã đơn: " + orderCode + (bankName != null ? "\n• Chủ TK: " + bankName : "") + "\n\n📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và trả bài trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm! (Gõ /hopdong để xem chi tiết điều khoản).");
 if (!chatId.equals(ADMIN_ID)) {
 sendTelegramMessage(token, ADMIN_ID, "⏳ ĐƠN MỚI (CHƯA THANH TOÁN) [" + orderCode + "] (" + price + "đ) từ khách [" + chatId + "]!\n⚠️ Lưu ý: Đơn này CHƯA thanh toán, chỉ duyệt khi tiền đã vào tài khoản.\n👉 Nếu đã nhận tiền, Sếp duyệt tay: /duyet " + orderCode);
@@ -1099,7 +1099,7 @@ String lowerCmd = rawText.toLowerCase();
 
                     String accD = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "";
                     String bNameD = System.getenv("BANK_NAME") != null ? System.getenv("BANK_NAME") : "";
-                    String qrUrlD = "https://" + "img." + "vietqr.io/image/MB-" + accD + "-compact2.png?amount=" + price + "&addInfo=" + maDon;
+                    String qrUrlD = "https://" + "img." + "vietqr.io/image/MB-" + accD + "-compact2.png?amount=" + price + "&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + maDon;
                     String payMsg = "🎨 ĐÃ TẠO ĐƠN " + serviceName + "\n"
                         + "• Mã đơn hàng: " + maDon + "\n"
                         + "• Phí thiết kế: " + price + "đ\n"
@@ -1288,7 +1288,7 @@ if (rawText.trim().equalsIgnoreCase("/datvip")) {
 
     String acc = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "";
                 String bName = System.getenv("BANK_NAME") != null ? System.getenv("BANK_NAME") : "";
-                String qrUrl = "https://" + "img." + "vietqr.io/image/MB-" + acc + "-compact2.png?amount=" + tien + "&addInfo=" + maDon;
+                String qrUrl = "https://" + "img." + "vietqr.io/image/MB-" + acc + "-compact2.png?amount=" + tien + "&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + maDon;
                 String msg = "✅ ĐÃ TẠO ĐƠN MUA " + tenGoi.toUpperCase() + "\n"
                     + "• Mã đơn hàng: " + maDon + "\n"
                     + "• Số tiền: " + tien + "đ\n"
@@ -1411,7 +1411,7 @@ String soTien = parts[0].replaceAll("[^0-9]", "");
 String noiDung = (parts.length > 1) ? parts[1] : "ThanhToanDichVu";
 String acc = System.getenv("BANK_ACC");
 String bankName = System.getenv("BANK_NAME");
-String qrUrl = "https://img." + "vietqr.io/image/MB-" + acc + "-compact2.png?amount=" + soTien + "&addInfo=" + noiDung;
+String qrUrl = "https://img." + "vietqr.io/image/MB-" + acc + "-compact2.png?amount=" + soTien + "&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + noiDung;
 sendTelegramPhoto(token, chatId, qrUrl, "💳 MÃ QR THANH TOÁN\n• Số tiền: " + soTien + " VNĐ\n• Nội dung: " + noiDung + (bankName != null ? "\n• Chủ TK: " + bankName : ""));
 } catch (Exception e) { e.printStackTrace();
 sendTelegramMessage(token, chatId, "Cú pháp đúng: /qr [Số tiền] [Nội dung]");
