@@ -134,21 +134,28 @@ public class PostcardMaker {
             String cfAcc = System.getenv("CF_ACCOUNT_ID");
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
-                String cfUrl = "https://" + "api." + "cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0";
-                String jsonBody = "{\"prompt\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, scenic, no text, 8k\"}";
+                String cfUrl = "https://" + "api." + "cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
+                String jsonBody = "{\"prompt\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, detailed, 8k\", \"num_steps\": 4}";
                 HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(cfUrl))
                     .header("Authorization", "Bearer " + cfToken)
                     .header("Content-Type", "application/json")
-                    .timeout(Duration.ofSeconds(40))
+                    .timeout(Duration.ofSeconds(45))
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
-                HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
-                if (resp.statusCode() == 200 && resp.body().length > 2000) {
-                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(resp.body()));
-                    if (img != null) return img;
+                HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+                if (resp.statusCode() == 200) {
+                    String body = resp.body();
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"image\"\\s*:\\s*\"([A-Za-z0-9+\\/=]+)\"").matcher(body);
+                    if (m.find()) {
+                        byte[] imgBytes = java.util.Base64.getDecoder().decode(m.group(1));
+                        BufferedImage img = ImageIO.read(new ByteArrayInputStream(imgBytes));
+                        if (img != null) return img;
+                    } else {
+                        System.out.println("Khong tim thay anh base64 trong JSON Cloudflare");
+                    }
                 } else {
-                    System.out.println("Cloudflare AI loi: " + resp.statusCode());
+                    System.out.println("Cloudflare AI loi: " + resp.statusCode() + " - " + resp.body());
                 }
             }
             String fallbackUrl = "https://picsum.photos/seed/" + System.currentTimeMillis() + "/1024/768";
