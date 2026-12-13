@@ -1466,7 +1466,7 @@ private static void sendTelegramPhoto(String token, String chatId, String photoU
             String noiDung = URLDecoder.decode(photoUrl.split("addInfo=")[1], "UTF-8");
             String acc = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "6609205303322";
             String guid = "0010A000000727";
-            String bankInfo = "0006970405" + String.format("01%02d%s", acc.length(), acc);
+            String bankInfo = "0006970422" + String.format("01%02d%s", acc.length(), acc);
             String merchantVal = guid + String.format("01%02d%s", bankInfo.length(), bankInfo) + "0208QRIBFTTA";
             String merchant = String.format("38%02d%s", merchantVal.length(), merchantVal);
             String amtField = (soTien != null && !soTien.equals("0")) ? String.format("54%02d%s", soTien.length(), soTien) : "";
