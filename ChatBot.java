@@ -884,20 +884,20 @@ String lowerCmd = rawText.toLowerCase();
                         continue;
                     }
 
-                    String maDon = String.valueOf(10000 + new java.util.Random().nextInt(90000));
-                    PENDING_ORDERS.put(maDon, price + "|" + chatId + "|DESIGN||" + rawText);
+                    String maDon = "DH" + (10000 + new java.util.Random().nextInt(90000));
+                    PENDING_ORDERS.put(maDon, price + "|||" + chatId + "|||DESIGN:" + rawText);
                     saveOrders();
 
                     String payMsg = "🎨 ĐÃ TẠO ĐƠN " + serviceName + "\n"
-                        + "• Mã đơn hàng: DH" + maDon + "\n"
+                        + "• Mã đơn hàng: " + maDon + "\n"
                         + "• Phí thiết kế: " + price + "đ\n\n"
                         + "💳 BƯỚC THANH TOÁN:\n"
                         + "1. Bấm lệnh /qr " + price + " để lấy mã QR chuyển khoản.\n"
-                        + "2. Nội dung chuyển khoản ghi đúng: DH" + maDon + "\n"
+                        + "2. Nội dung chuyển khoản ghi đúng: " + maDon + "\n"
                         + "3. Chuyển xong vui lòng CHỤP HÌNH BIÊN LAI gửi vào đây, AI sẽ tự động xuất ảnh gốc gửi ngay cho bạn!\n\n"
                         + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!";
                     sendTelegramMessage(token, chatId, payMsg);
-                    sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN THIẾT KẾ MỚI: DH" + maDon + " (" + price + "đ) từ khách " + chatId + "\nYêu cầu: " + rawText + "\n👉 Duyệt nhanh: /duyet " + maDon);
+                    sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN THIẾT KẾ MỚI: " + maDon + " (" + price + "đ) từ khách " + chatId + "\nYêu cầu: " + rawText + "\n👉 Duyệt nhanh: /duyet " + maDon);
                     continue;
                 }
             }
@@ -1044,16 +1044,16 @@ if (rawText.startsWith("/datvip")) {
     else if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; soGio = 168; }
     else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; soGio = 720; }
 
-    String maDon = String.valueOf(10000 + new java.util.Random().nextInt(90000));
+    String maDon = "DH" + (10000 + new java.util.Random().nextInt(90000));
     PENDING_ORDERS.put(maDon, tien + "|||" + chatId + "|||VIP_HOURS:" + soGio);
     saveOrders();
 
     String msg = "✅ ĐÃ TẠO ĐƠN MUA " + tenGoi.toUpperCase() + "\n"
-               + "🧾 Mã đơn hàng: DH" + maDon + "\n"
+               + "🧾 Mã đơn hàng: " + maDon + "\n"
                + "💰 Số tiền: " + tien + "đ\n\n"
                + "📌 BƯỚC THANH TOÁN:\n"
                + "1. Bấm lệnh /qr " + tien + " để lấy mã QR ngân hàng.\n"
-               + "2. Khi chuyển khoản, ghi ĐÚNG nội dung: DH" + maDon + "\n\n"
+               + "2. Khi chuyển khoản, ghi ĐÚNG nội dung: " + maDon + "\n\n"
                + "📸 LƯU Ý: Quý khách chuyển khoản xong vui lòng CHỤP HÌNH BIÊN LAI gửi trực tiếp vào đây để Kế toán AI tự động duyệt và cấp mã VIP trong 3 giây!\n⚠️ QUY ĐỊNH: Quý khách không làm theo đúng yêu cầu (chuyển khoản xong không chụp hình biên lai gửi vào đây để hệ thống kiểm tra) nếu phát sinh sự cố hoặc chậm trễ, bên chúng tôi hoàn toàn miễn trừ trách nhiệm! Sản phẩm số đã kích hoạt không hoàn tiền. Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
     sendTelegramMessage(token, chatId, msg);
     continue;
@@ -1146,7 +1146,12 @@ String savedData = PENDING_ORDERS.remove(orderCode);
 if (savedData != null && savedData.contains("|||")) {
 saveOrders();
 String[] parts = savedData.split(Pattern.quote("|||"), 3);
-sendTelegramMessage(token, parts[1], "✅ THANH TOÁN ĐƠN #" + orderCode + " THÀNH CÔNG! Toàn bộ bài viết của bạn:\n\n" + parts[2]);
+if (parts[2].startsWith("DESIGN:")) {
+                sendTelegramMessage(token, parts[1], "✅ THANH TOÁN ĐƠN #" + orderCode + " THÀNH CÔNG!\n🎨 Hệ thống AI đang xuất file thiết kế gốc chất lượng cao gửi ngay cho bạn...");
+                deliverDesignOrder(token, parts[1], orderCode, parts[2].substring(7));
+            } else {
+                sendTelegramMessage(token, parts[1], "✅ THANH TOÁN ĐƠN #" + orderCode + " THÀNH CÔNG! Toàn bộ bài viết của bạn:\n\n" + parts[2]);
+            }
 sendTelegramMessage(token, ADMIN_ID, "🎉 Đã giao đủ bài đơn #" + orderCode + " (" + parts[0] + "đ) cho khách [" + parts[1] + "]!");
 } else {
 sendTelegramMessage(token, ADMIN_ID, "⚠️ Không tìm thấy mã đơn: " + orderCode);
@@ -1258,6 +1263,42 @@ i += 5;
 }
 return sb.toString();
 }
+
+    private static void deliverDesignOrder(String token, String customerId, String orderCode, String rawCmd) {
+        new Thread(() -> {
+            try {
+                String lower = rawCmd.trim().toLowerCase();
+                if (lower.startsWith("/taoanh")) {
+                    String prompt = rawCmd.substring(7).trim();
+                    String fName = "paid_ai_" + orderCode + ".png";
+                    java.io.File f = PostcardMaker.createPureAiImage(prompt, fName);
+                    PostcardMaker.sendTelegramPhoto(token, customerId, f, "✨ Tác phẩm AI hoàn chỉnh của đơn #" + orderCode + " (" + prompt + ")");
+                    f.delete();
+                } else if (lower.startsWith("/banner")) {
+                    String[] p = rawCmd.substring(7).trim().split("\\|");
+                    String theme = p.length > 0 ? p[0].trim() : "modern background";
+                    String title = p.length > 1 ? p[1].trim() : "ƯU ĐÃI ĐẶC BIỆT";
+                    String promo = p.length > 2 ? p[2].trim() : "Giảm giá hấp dẫn hôm nay";
+                    String contact = p.length > 3 ? p[3].trim() : "Liên hệ ngay";
+                    String fName = "paid_banner_" + orderCode + ".png";
+                    java.io.File f = PostcardMaker.createBanner(theme, title, promo, contact, fName);
+                    PostcardMaker.sendTelegramPhoto(token, customerId, f, "🔥 Biển quảng cáo Pro hoàn chỉnh của đơn #" + orderCode);
+                    f.delete();
+                } else if (lower.startsWith("/postcard")) {
+                    String[] p = rawCmd.substring(9).trim().split("\\|");
+                    String theme = p.length > 0 ? p[0].trim() : "aesthetic peaceful scenery";
+                    String wish = p.length > 1 ? p[1].trim() : "Chúc bạn một ngày thật nhiều niềm vui!";
+                    String fName = "paid_pc_" + orderCode + ".png";
+                    java.io.File f = PostcardMaker.createPostcard(theme, wish, fName);
+                    PostcardMaker.sendTelegramPhoto(token, customerId, f, "💌 Thiệp Postcard hoàn chỉnh của đơn #" + orderCode);
+                    f.delete();
+                }
+            } catch (Exception e) {
+                sendTelegramMessage(token, customerId, "⚠️ Có lỗi kỹ thuật khi xuất ảnh đơn #" + orderCode + ". Sếp sẽ hỗ trợ gửi lại ngay cho bạn!");
+                sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi xuất ảnh đơn #" + orderCode + ": " + e.getMessage());
+            }
+        }).start();
+    }
 }
 
 class FreelanceHelper {
