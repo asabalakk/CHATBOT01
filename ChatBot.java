@@ -981,7 +981,7 @@ String[] updates = body.split("\\{\"update_id\":");
                                 } else { continue; }
                             } else { continue; }
                         } else {
-                            Matcher mTextU = Pattern.compile("\"text\":\"((?:\\.|[^\"\\\\])+)\"").matcher(uChunk);
+                        Matcher mTextU = Pattern.compile("\"text\":\\s*\"((?:\\.|[^\"])*)\"").matcher(uChunk);
                             if (mTextU.find()) {
                                 rawText = decodeUnicode(mTextU.group(1)).replace("\\n", "\n").replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34)).replace("\\\\", "\\");
                             } else if (uChunk.contains("\"photo\":")) {
