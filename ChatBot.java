@@ -858,6 +858,49 @@ String lowerCmd = rawText.toLowerCase();
                 sendTelegramMessage(token, chatId, guideMsg);
                 continue;
             }
+            if (lowerCmd.startsWith("/taoanh") || lowerCmd.startsWith("/banner") || lowerCmd.startsWith("/postcard")) {
+                boolean isVipOrAdmin = chatId.equals(ADMIN_ID);
+                if (!isVipOrAdmin) {
+                    try {
+                        java.lang.reflect.Method m = QuotaManager.class.getMethod("isVip", String.class);
+                        isVipOrAdmin = (Boolean) m.invoke(null, chatId);
+                    } catch (Exception ignored) {
+                        try {
+                            java.lang.reflect.Method m2 = QuotaManager.class.getMethod("hasVip", String.class);
+                            isVipOrAdmin = (Boolean) m2.invoke(null, chatId);
+                        } catch (Exception ignored2) {}
+                    }
+                }
+                if (!isVipOrAdmin) {
+                    String serviceName = "VẼ ẢNH AI NGHỆ THUẬT";
+                    String price = "10000";
+                    if (lowerCmd.startsWith("/postcard")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "15000"; }
+                    else if (lowerCmd.startsWith("/banner")) { serviceName = "THIẾT KẾ BIỂN QUẢNG CÁO PRO"; price = "20000"; }
+
+                    if (rawText.trim().equalsIgnoreCase("/taoanh") || rawText.trim().equalsIgnoreCase("/banner") || rawText.trim().equalsIgnoreCase("/postcard")) {
+                        sendTelegramMessage(token, chatId, "💎 DỊCH VỤ " + serviceName + " (" + price + "đ/lượt)\n\n"
+                            + "👉 Để đặt lẻ: Gõ lệnh kèm nội dung (VD: /taoanh Thiên thần cánh trắng)\n"
+                            + "🔥 Hoặc nâng cấp gói VIP chỉ từ 15.000đ để TẠO ẢNH KHÔNG GIỚI HẠN! Gõ /muavip để xem bảng giá.");
+                        continue;
+                    }
+
+                    String maDon = String.valueOf(10000 + new java.util.Random().nextInt(90000));
+                    PENDING_ORDERS.put(maDon, price + "|" + chatId + "|DESIGN||" + rawText);
+                    saveOrders();
+
+                    String payMsg = "🎨 ĐÃ TẠO ĐƠN " + serviceName + "\n"
+                        + "• Mã đơn hàng: DH" + maDon + "\n"
+                        + "• Phí thiết kế: " + price + "đ\n\n"
+                        + "💳 BƯỚC THANH TOÁN:\n"
+                        + "1. Bấm lệnh /qr " + price + " để lấy mã QR chuyển khoản.\n"
+                        + "2. Nội dung chuyển khoản ghi đúng: DH" + maDon + "\n"
+                        + "3. Chuyển xong vui lòng CHỤP HÌNH BIÊN LAI gửi vào đây, AI sẽ tự động xuất ảnh gốc gửi ngay cho bạn!\n\n"
+                        + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!";
+                    sendTelegramMessage(token, chatId, payMsg);
+                    sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN THIẾT KẾ MỚI: DH" + maDon + " (" + price + "đ) từ khách " + chatId + "\nYêu cầu: " + rawText + "\n👉 Duyệt nhanh: /duyet " + maDon);
+                    continue;
+                }
+            }
             if (lowerCmd.startsWith("/taoanh")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
