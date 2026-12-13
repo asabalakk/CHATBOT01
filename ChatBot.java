@@ -843,13 +843,13 @@ String lowerCmd = rawText.toLowerCase();
             }
             if (lowerCmd.startsWith("/huongdan")) {
                 String guideMsg = "📖 *CẨM NANG HƯỚNG DẪN SỬ DỤNG BOT AI*\n\n"
-                    + "🎨 *1. Vẽ ảnh AI nghệ thuật (/taoanh)*\n"
+                    + "🎨 *1. Vẽ ảnh AI nghệ thuật (/taoanh - 10.000đ/ảnh | Free VIP)*\n"
                     + "• Cú pháp: /taoanh mô tả bức ảnh\n"
                     + "• Ví dụ: /taoanh Thiên thần cánh trắng bay trên bầu trời\n\n"
-                    + "📢 *2. Thiết kế biển quảng cáo (/banner)*\n"
+                    + "📢 *2. Thiết kế biển quảng cáo (/banner - 20.000đ/mẫu | Free VIP)*\n"
                     + "• Cú pháp: /banner nền | tiêu đề | ưu đãi | liên hệ\n"
                     + "• Ví dụ: /banner Quán cà phê hiện đại | CAFE PHỐ | Giảm 30% menu | 0909.123.456 - Tây Ninh\n\n"
-                    + "💌 *3. Tạo thiệp Postcard (/postcard)*\n"
+                    + "💌 *3. Tạo thiệp Postcard (/postcard - 15.000đ/thiệp | Free VIP)*\n"
                     + "• Cú pháp: /postcard chủ đề nền | lời chúc\n"
                     + "• Ví dụ: /postcard Hoàng hôn biển chill | Chúc bạn buổi tối bình yên!\n\n"
                     + "✍️ *4. Dịch vụ viết bài & Thanh toán*\n"
