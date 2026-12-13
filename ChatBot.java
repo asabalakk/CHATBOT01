@@ -1230,7 +1230,11 @@ if (!chatId.equals(ADMIN_ID) && (rawText.startsWith("/datbai") || rawText.starts
     }
     LAST_ORDER_TIME.put(chatId, nowOrder);
 }
-if (rawText.startsWith("/datvip")) {
+if (rawText.trim().equalsIgnoreCase("/datvip")) {
+                sendTelegramMessage(token, chatId, "👑 Vui lòng chọn số ngày gói VIP muốn đăng ký:\n• /datvip 1 (15.000đ / 24h)\n• /datvip 3 (45.000đ / 4 ngày - Mua 3 tặng 1)\n• /datvip 7 (50.000đ / 7 ngày)\n• /datvip 30 (150.000đ / 30 ngày)");
+                continue;
+            }
+            if (rawText.startsWith("/datvip")) {
     String goi = rawText.replace("/datvip", "").trim();
     String tien = "15000";
     String tenGoi = "VIP 24 Giờ";
