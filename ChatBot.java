@@ -796,15 +796,25 @@ HttpResponse<String> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofString()
 String body = res.body();
 Matcher mId = Pattern.compile("\"update_id\":(\\d+)").matcher(body);
 Matcher mChat = Pattern.compile("\"chat\":\\{\"id\":(-?\\d+)").matcher(body);
-Matcher mText = Pattern.compile("\"text\":\"((?:\\\\.|[^\"\\\\])+)(\")").matcher(body);
-while (mId.find() && mChat.find() && mText.find()) {
-lastUpdateId = Long.parseLong(mId.group(1));
-String chatId = mChat.group(1);
-String rawText = decodeUnicode(mText.group(1))
-.replace("\\n", "\n")
-.replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34))
-.replace("\\\\", "\\");
-
+String[] updates = body.split("\\{\"update_id\":");
+                    for (int uIdx = 1; uIdx < updates.length; uIdx++) {
+                        String uChunk = updates[uIdx];
+                        Matcher mIdU = Pattern.compile("^(\\d+)").matcher(uChunk);
+                        Matcher mChatU = Pattern.compile("\"chat\":\\{\"id\":(-?\\d+)").matcher(uChunk);
+                        if (!mIdU.find() || !mChatU.find()) continue;
+                        lastUpdateId = Long.parseLong(mIdU.group(1));
+                        String chatId = mChatU.group(1);
+                        String rawText = "";
+                        String photoFileId = null;
+                        Matcher mTextU = Pattern.compile("\"text\":\"((?:\\\\.|[^\"\\\\])+)\"").matcher(uChunk);
+                        if (mTextU.find()) {
+                            rawText = decodeUnicode(mTextU.group(1)).replace("\\n", "\n").replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34)).replace("\\\\", "\\");
+                        } else if (uChunk.contains("\"photo\":")) {
+                            Matcher mPhoto = Pattern.compile("\"file_id\":\"([^\"]+)\"").matcher(uChunk);
+                            while (mPhoto.find()) { photoFileId = mPhoto.group(1); }
+                            rawText = "[IMAGE_BILL]";
+                        } else { continue; }
+                        
 if (!chatId.equals(ADMIN_ID)) {
     long now = System.currentTimeMillis();
     Long mutedUntil = USER_MUTED_UNTIL.get(chatId);
@@ -1121,14 +1131,18 @@ if (rawText.startsWith("/xacnhan ")) {
     }
     continue;
 }
-if (!chatId.equals(ADMIN_ID) && (rawText.toLowerCase().contains("chuyen khoan") || rawText.toLowerCase().contains("chuyển khoản") || rawText.toLowerCase().contains("da thanh toan") || rawText.toLowerCase().contains("đã thanh toán") || rawText.equals("[IMAGE_BILL]"))) {
-    QuotaManager.addBonusHours(chatId, 2);
-    UNVERIFIED_BILLS.put(chatId, "Khách báo đã chuyển khoản");
-    sendTelegramMessage(token, chatId, "✅ Hệ thống đã ghi nhận thông tin thanh toán của bạn!\n🎁 Trong lúc chờ Admin đối soát ngân hàng (khoảng 1-3 phút), Bot đã TỰ ĐỘNG MỞ TẠM 2 GIỜ VIP để bạn sử dụng ngay lập tức không bị gián đoạn!");
-    sendTelegramMessage(token, ADMIN_ID, "🚨 KHÁCH BÁO ĐÃ CHUYỂN KHOẢN!\n👤 ID khách: " + chatId + "\n⚡ Bot đã mở tạm 2h VIP giữ chân khách.\n👉 Sếp kiểm tra Agribank rồi gõ /duyet [mã đơn] hoặc /taoma gửi khách, sau đó gõ /xacnhan " + chatId + " để tắt nhắc!");
-    continue;
-}
-if (rawText.startsWith("/datbai ")) {
+if (!chatId.equals(ADMIN_ID) && rawText.equals("[IMAGE_BILL]") && photoFileId != null) {
+                sendTelegramMessage(token, chatId, "🔍 AI Kế toán đang quét và đối chiếu biên lai chuyển khoản của bạn theo 4 tiêu chí bảo mật (vui lòng đợi 3-5 giây)...");
+                final String fId = photoFileId;
+                final String cId = chatId;
+                new Thread(() -> auditBillWithGemini(token, cId, fId)).start();
+                continue;
+            }
+            if (!chatId.equals(ADMIN_ID) && (rawText.toLowerCase().contains("chuyen khoan") || rawText.toLowerCase().contains("chuyển khoản") || rawText.toLowerCase().contains("da thanh toan") || rawText.toLowerCase().contains("đã thanh toán"))) {
+                sendTelegramMessage(token, chatId, "📸 Quý khách vui lòng CHỤP HÌNH BIÊN LAI chuyển khoản thành công gửi trực tiếp vào đây để AI Kế toán kiểm tra 4 tiêu chí và tự động duyệt đơn ngay lập tức nhé!");
+                continue;
+            }
+            if (rawText.startsWith("/datbai ")) {
 handleOrder(token, chatId, rawText.substring(8).trim(), 30000, "Gói Tiêu Chuẩn 30k");
 continue;
 }
@@ -1299,6 +1313,115 @@ return sb.toString();
             }
         }).start();
     }
+
+    
+
+        private static void auditBillWithGemini(String token, String customerId, String fileId) {
+        try {
+            String getFileUrl = "https://" + "api." + "telegram.org/bot" + token + "/getFile?file_id=" + fileId;
+            HttpResponse<String> fResp = CLIENT.send(HttpRequest.newBuilder().uri(URI.create(getFileUrl)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            Matcher mPath = Pattern.compile("\"file_path\":\"([^\"]+)\"").matcher(fResp.body());
+            if (!mPath.find()) {
+                sendTelegramMessage(token, customerId, "⚠️ Không thể tải ảnh biên lai. Quý khách vui lòng gửi lại ảnh rõ nét hơn nhé!");
+                return;
+            }
+            String dlUrl = "https://" + "api." + "telegram.org/file/bot" + token + "/" + mPath.group(1);
+            byte[] imgBytes = CLIENT.send(HttpRequest.newBuilder().uri(URI.create(dlUrl)).GET().build(), HttpResponse.BodyHandlers.ofByteArray()).body();
+            String base64Img = java.util.Base64.getEncoder().encodeToString(imgBytes);
+
+            StringBuilder userOrders = new StringBuilder();
+            for (java.util.Map.Entry<String, String> entry : PENDING_ORDERS.entrySet()) {
+                String[] p = entry.getValue().split(Pattern.quote("|||"), 3);
+                if (p.length >= 2 && p[1].equals(customerId)) {
+                    userOrders.append("- Mã đơn: ").append(entry.getKey()).append(" | Số tiền yêu cầu: ").append(p[0]).append("đ\n");
+                }
+            }
+            if (userOrders.length() == 0) {
+                sendTelegramMessage(token, customerId, "ℹ️ Bạn hiện chưa có đơn hàng nào đang chờ thanh toán. Ảnh của bạn đã được chuyển cho Sếp xem xét!");
+                PostcardMaker.sendTelegramPhoto(token, ADMIN_ID, saveTempBytes(imgBytes, "bill_" + customerId + ".jpg"), "📩 Khách [" + customerId + "] gửi ảnh nhưng không có đơn hàng chờ.");
+                return;
+            }
+
+            String gemKey = java.util.Arrays.asList(System.getenv("GEMINI_API_KEY"), System.getenv("GEMINI_API_KEY1"), System.getenv("GEMINI_API_KEY2"), System.getenv("GEMINI_API_KEY3"))
+                .stream().filter(k -> k != null && !k.isEmpty()).findFirst().orElse("");
+            String bankAcc = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "";
+            String bankName = System.getenv("BANK_NAME") != null ? System.getenv("BANK_NAME") : "";
+
+            String prompt = "Bạn là AI Kế toán kiểm duyệt biên lai chuyển khoản cực kỳ nghiêm ngặt. Hãy kiểm tra bức ảnh này dựa trên danh sách đơn hàng của khách:\n"
+                + userOrders.toString()
+                + "Thông tin tài khoản nhận tiền của Shop: STK=" + bankAcc + ", Chủ TK/Ngân hàng=" + bankName + "\n\n"
+                + "Hãy kiểm tra ĐỦ 4 TIÊU CHÍ sau:\n"
+                + "1. Trạng thái giao dịch trên ảnh phải ghi rõ Thành công (Success/Completed), là ảnh chụp giao dịch ngân hàng/ví thật, không chỉnh sửa.\n"
+                + "2. Số tiền chuyển khoản phải LỚN HƠN HOẶC BẰNG số tiền yêu cầu của một trong các đơn hàng trên.\n"
+                + "3. Nội dung chuyển khoản phải chứa đúng Mã đơn hàng (ví dụ DH12345).\n"
+                + "4. Thông tin người nhận (Số tài khoản hoặc Tên chủ TK/Ngân hàng) phải khớp với Shop.\n\n"
+                + "TRẢ LỜI THEO ĐÚNG 1 TRONG 2 ĐỊNH DẠNG SAU (không giải thích dài dòng):\n"
+                + "- Nếu ĐẠT ĐỦ CẢ 4/4 TIÊU CHÍ: PASS|<Mã đơn khớp>|<Số tiền đọc được>\n"
+                + "- Nếu THIẾU DÙ CHỈ 1 TIÊU CHÍ: FAIL|<Liệt kê ngắn gọn tiêu chí đạt và tiêu chí bị thiếu/sai>";
+
+            String escPrompt = prompt.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
+            String payload = "{\"contents\":[{\"parts\":[{\"text\":\"" + escPrompt + "\"},{\"inline_data\":{\"mime_type\":\"image/jpeg\",\"data\":\"" + base64Img + "\"}}]}]}";
+            String gemUrl = "https://" + "generativelanguage." + "https://googleapis.com" + gemKey;
+
+            HttpRequest gReq = HttpRequest.newBuilder()
+                .uri(URI.create(gemUrl))
+                .header("Content-Type", "application/json")
+                .timeout(java.time.Duration.ofSeconds(30))
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+            HttpResponse<String> gResp = CLIENT.send(gReq, HttpResponse.BodyHandlers.ofString());
+
+            String aiVerdict = "FAIL|Không kết nối được AI kiểm tra";
+            Matcher mRes = Pattern.compile("\"text\":\"((?:\\\\.|[^\"\\\\])+)\"").matcher(gResp.body());
+            if (mRes.find()) {
+                aiVerdict = decodeUnicode(mRes.group(1)).replace("\\n", " ").trim();
+            }
+
+            if (aiVerdict.startsWith("PASS|")) {
+                String[] vParts = aiVerdict.split("\\|");
+                String matchedOrder = vParts.length > 1 ? vParts[1].trim().toUpperCase() : "";
+                String paidAmt = vParts.length > 2 ? vParts[2].trim() : "";
+                String savedData = PENDING_ORDERS.remove(matchedOrder);
+                if (savedData != null && savedData.contains("|||")) {
+                    saveOrders();
+                    String[] parts = savedData.split(Pattern.quote("|||"), 3);
+                    if (parts[2].startsWith("VIP_HOURS:")) {
+                        int hours = Integer.parseInt(parts[2].substring(10).trim());
+                        String vipCode = QuotaManager.generateOneTimeVipCode();
+                        QuotaManager.addBonusHours(customerId, hours);
+                        sendTelegramMessage(token, customerId, "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + matchedOrder + " (" + paidAmt + ")!\n👑 Tài khoản của bạn đã được kích hoạt VIP (" + hours + " giờ).\n🔑 Mã VIP Web: " + vipCode);
+                    } else if (parts[2].startsWith("DESIGN:")) {
+                        sendTelegramMessage(token, customerId, "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + matchedOrder + " (" + paidAmt + ")!\n🎨 AI Kế toán đã duyệt tự động. Đang xuất file thiết kế gốc gửi ngay cho bạn...");
+                        deliverDesignOrder(token, customerId, matchedOrder, parts[2].substring(7));
+                    } else {
+                        sendTelegramMessage(token, customerId, "✅ THANH TOÁN THÀNH CÔNG ĐƠN #" + matchedOrder + " (" + paidAmt + ")!\nĐây là toàn bộ bài viết hoàn chỉnh của bạn:\n\n" + parts[2]);
+                    }
+                    sendTelegramMessage(token, ADMIN_ID, "🤖 AI ĐÃ TỰ ĐỘNG DUYỆT ĐƠN #" + matchedOrder + " (" + paidAmt + ") của khách [" + customerId + "] vì đạt đủ 4/4 tiêu chí biên lai!");
+                    return;
+                }
+            }
+
+            String reason = aiVerdict.startsWith("FAIL|") ? aiVerdict.substring(5) : aiVerdict;
+            sendTelegramMessage(token, customerId, "⏳ Biên lai của bạn đã được ghi nhận nhưng thiếu thông tin để duyệt tự động (" + reason + ").\n👉 Hệ thống đã chuyển ảnh cho Sếp kiểm tra trực tiếp và duyệt cho bạn trong ít phút!");
+            java.io.File tmpBill = saveTempBytes(imgBytes, "bill_" + customerId + "_" + System.currentTimeMillis() + ".jpg");
+            String adminCaption = "⚠️ BIÊN LAI CẦN SẾP DUYỆT THỦ CÔNG\n"
+                + "👤 Khách ID: " + customerId + "\n"
+                + "📋 Đơn đang chờ:\n" + userOrders.toString()
+                + "❌ Lý do AI chưa tự duyệt (thiếu tiêu chí): " + reason + "\n"
+                + "👉 Nếu Sếp kiểm tra thấy hợp lệ, gõ: /duyet [Mã_Đơn]";
+            PostcardMaker.sendTelegramPhoto(token, ADMIN_ID, tmpBill, adminCaption);
+            tmpBill.delete();
+        } catch (Exception e) {
+            sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi AI kiểm tra biên lai khách [" + customerId + "]: " + e.getMessage());
+        }
+    }
+
+    private static java.io.File saveTempBytes(byte[] data, String name) throws Exception {
+        java.io.File f = new java.io.File(name);
+        java.nio.file.Files.write(f.toPath(), data);
+        return f;
+    }
+
 }
 
 class FreelanceHelper {
