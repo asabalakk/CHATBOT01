@@ -612,6 +612,7 @@ async function enterVipCode() {
                 cmds.put("/postcard", "Tạo nhanh thiệp Postcard nghệ thuật kèm lời chúc tiếng Việt");
                 cmds.put("/taoanh", "AI vẽ ảnh nghệ thuật theo mô tả (/taoanh mô tả)");
                 cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)");
+                cmds.put("/huongdan", "Xem cẩm nang hướng dẫn sử dụng chi tiết kèm ví dụ mẫu");
 
         // Tự động đọc thêm các lệnh Sếp tự thêm bằng /themlenh
         java.io.File cf = new java.io.File("custom_commands.txt");
@@ -839,6 +840,23 @@ String lowerCmd = rawText.toLowerCase();
                     sendTelegramMessage(token, chatId, "⚠️ Hệ thống đang bảo trì khẩn cấp, vui lòng quay lại sau.");
                     continue;
                 }
+            }
+            if (lowerCmd.startsWith("/huongdan")) {
+                String guideMsg = "📖 *CẨM NANG HƯỚNG DẪN SỬ DỤNG BOT AI*\n\n"
+                    + "🎨 *1. Vẽ ảnh AI nghệ thuật (/taoanh)*\n"
+                    + "• Cú pháp: `/taoanh mô tả bức ảnh`\n"
+                    + "• Ví dụ: `/taoanh Thiên thần cánh trắng bay trên bầu trời`\n\n"
+                    + "📢 *2. Thiết kế biển quảng cáo (/banner)*\n"
+                    + "• Cú pháp: `/banner nền | tiêu đề | ưu đãi | liên hệ`\n"
+                    + "• Ví dụ: `/banner Quán cà phê hiện đại | CAFE PHỐ | Giảm 30% menu | 0909.123.456 - Tây Ninh`\n\n"
+                    + "💌 *3. Tạo thiệp Postcard (/postcard)*\n"
+                    + "• Cú pháp: `/postcard chủ đề nền | lời chúc`\n"
+                    + "• Ví dụ: `/postcard Hoàng hôn biển chill | Chúc bạn buổi tối bình yên!`\n\n"
+                    + "✍️ *4. Dịch vụ viết bài & Thanh toán*\n"
+                    + "• `/datbai` (Gói 30k) | `/datseo` (Gói chuẩn SEO 80k)\n"
+                    + "• `/qr` : Lấy mã QR thanh toán (Quý khách chuyển khoản xong vui lòng chụp hình gửi lại cho chúng tôi để duyệt đơn).";
+                sendTelegramMessage(token, chatId, guideMsg);
+                continue;
             }
             if (lowerCmd.startsWith("/taoanh")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
