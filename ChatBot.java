@@ -14,6 +14,19 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    private static final java.util.Set<String> USED_BILLS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    static {
+        try {
+            java.io.File uf = new java.io.File("used_bills.txt");
+            if (uf.exists()) USED_BILLS.addAll(java.nio.file.Files.readAllLines(uf.toPath()));
+        } catch (Exception ignored) {}
+    }
+    private static void markBillUsed(String key) {
+        if (key == null || key.isEmpty() || key.equals("NONE") || key.equals("TXN_NONE")) return;
+        USED_BILLS.add(key);
+        try { java.nio.file.Files.write(java.nio.file.Paths.get("used_bills.txt"), USED_BILLS); } catch (Exception ignored) {}
+    }
+
     public static final AtomicBoolean IS_SHUTTING_DOWN = new AtomicBoolean(false);
     public static final AtomicInteger ACTIVE_CUSTOMERS = new AtomicInteger(0);
 
@@ -1327,6 +1340,12 @@ return sb.toString();
             }
             String dlUrl = "https://" + "api." + "telegram.org/file/bot" + token + "/" + mPath.group(1);
             byte[] imgBytes = CLIENT.send(HttpRequest.newBuilder().uri(URI.create(dlUrl)).GET().build(), HttpResponse.BodyHandlers.ofByteArray()).body();
+            String imgHash = "IMG_" + java.util.Base64.getEncoder().encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(imgBytes));
+            if (USED_BILLS.contains(imgHash)) {
+                sendTelegramMessage(token, customerId, "🚫 CẢNH BÁO: Bức ảnh biên lai này đã được sử dụng cho một giao dịch trước đó! Vui lòng không gửi lại hóa đơn cũ.");
+                sendTelegramMessage(token, ADMIN_ID, "🚨 PHÁT HIỆN GIAN LẬN: Khách [" + customerId + "] cố tình gửi lại ảnh biên lai cũ đã dùng!");
+                return;
+            }
             String base64Img = java.util.Base64.getEncoder().encodeToString(imgBytes);
 
             StringBuilder userOrders = new StringBuilder();
@@ -1356,7 +1375,7 @@ return sb.toString();
                 + "3. Nội dung chuyển khoản phải chứa đúng Mã đơn hàng (ví dụ DH12345).\n"
                 + "4. Thông tin người nhận (Số tài khoản hoặc Tên chủ TK/Ngân hàng) phải khớp với Shop.\n\n"
                 + "TRẢ LỜI THEO ĐÚNG 1 TRONG 2 ĐỊNH DẠNG SAU (không giải thích dài dòng):\n"
-                + "- Nếu ĐẠT ĐỦ CẢ 4/4 TIÊU CHÍ: PASS|<Mã đơn khớp>|<Số tiền đọc được>\n"
+                + "- Nếu ĐẠT ĐỦ CẢ 4/4 TIÊU CHÍ: PASS|<Mã đơn khớp>|<Số tiền đọc được>|<Mã giao dịch ngân hàng trên biên lai, nếu không có ghi NONE>\n"
                 + "- Nếu THIẾU DÙ CHỈ 1 TIÊU CHÍ: FAIL|<Liệt kê ngắn gọn tiêu chí đạt và tiêu chí bị thiếu/sai>";
 
             String escPrompt = prompt.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
@@ -1381,9 +1400,15 @@ return sb.toString();
                 String[] vParts = aiVerdict.split("\\|");
                 String matchedOrder = vParts.length > 1 ? vParts[1].trim().toUpperCase() : "";
                 String paidAmt = vParts.length > 2 ? vParts[2].trim() : "";
+                String txnId = vParts.length > 3 ? "TXN_" + vParts[3].trim().toUpperCase() : "NONE";
+                if (!txnId.equals("NONE") && !txnId.equals("TXN_NONE") && USED_BILLS.contains(txnId)) {
+                    sendTelegramMessage(token, customerId, "🚫 CẢNH BÁO: Mã giao dịch ngân hàng (" + txnId.replace("TXN_", "") + ") đã được sử dụng trước đó! Hệ thống từ chối duyệt đơn trùng lặp.");
+                    sendTelegramMessage(token, ADMIN_ID, "🚨 PHÁT HIỆN GIAN LẬN: Khách [" + customerId + "] dùng lại mã giao dịch ngân hàng [" + txnId + "]!");
+                    return;
+                }
                 String savedData = PENDING_ORDERS.remove(matchedOrder);
                 if (savedData != null && savedData.contains("|||")) {
-                    saveOrders();
+                    saveOrders(); markBillUsed(imgHash); markBillUsed(txnId);
                     String[] parts = savedData.split(Pattern.quote("|||"), 3);
                     if (parts[2].startsWith("VIP_HOURS:")) {
                         int hours = Integer.parseInt(parts[2].substring(10).trim());
