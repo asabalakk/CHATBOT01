@@ -45,7 +45,7 @@ public class ChatBot {
             String msg = "📜 XÁC NHẬN HỢP ĐỒNG DỊCH VỤ TRƯỚC KHI THANH TOÁN\n"
                 + "━━━━━━━━━━━━━━━━━━━━━━\n"
                 + "• Sản phẩm số kích hoạt ngay sau khi thanh toán, KHÔNG hoàn tiền dưới mọi hình thức.\n"
-                + "• Hỗ trợ chỉnh sửa miễn phí tối đa 02 lần trong 24h (đối với thiết kế & viết bài).\n"
+                + "• Hỗ trợ chỉnh sửa miễn phí tối đa 03 lần trong 24h (đối với thiết kế & viết bài).\n"
                 + "• Kế toán AI duyệt tự động khi đủ 4 tiêu chí (Thành công + Đúng tiền + Đúng STK + Đúng mã DHxxxx trong 24h).\n"
                 + "• Xem toàn văn 6 điều khoản chi tiết tại /hopdong và /hopdongvip.\n\n"
                 + "👇 Quý khách vui lòng bấm nút xác nhận bên dưới để mở khóa mã QR thanh toán:";
@@ -1170,7 +1170,7 @@ String lowerCmd = rawText.toLowerCase();
                             String savedStr = pp[0].trim() + " | " + pp[1].trim();
                             if (nextRem > 0) FREE_EDITS.put(chatId, "POSTCARD|" + nextRem + "|" + savedStr); else FREE_EDITS.remove(chatId);
                         } else if ("IMG".equals(eType)) {
-                            String newPrompt = origContent + ", " + editReq;
+                            String newPrompt = askGemini("Gốc: [" + origContent + "]. Yêu cầu sửa: [" + editReq + "]. Hãy viết lại prompt tiếng Anh giữ nguyên chủ thể chính ban đầu và chỉ áp dụng chi tiết chỉnh sửa, tuyệt đối không đổi sang chủ thể hoàn toàn khác. Chỉ trả về prompt tiếng Anh:", null).trim(); if (newPrompt.isEmpty()) newPrompt = origContent + ", " + editReq;
                             sendTelegramMessage(token, chatId, "🎨 Đang chỉnh sửa lại ảnh theo yêu cầu (Còn " + nextRem + "/3 lượt sửa miễn phí)...");
                             String fName = "edit_" + chatId + "_" + System.currentTimeMillis() + ".png";
                             java.io.File imgFile = PostcardMaker.createPureAiImage(newPrompt, fName);
@@ -1179,7 +1179,7 @@ String lowerCmd = rawText.toLowerCase();
                             if (nextRem > 0) FREE_EDITS.put(chatId, "IMG|" + nextRem + "|" + newPrompt); else FREE_EDITS.remove(chatId);
                         } else {
                             sendTelegramMessage(token, chatId, "✍️ Đang chỉnh sửa lại nội dung theo yêu cầu (Còn " + nextRem + "/3 lượt sửa miễn phí)...");
-                            String editedText = askGemini("Hãy chỉnh sửa lại bài viết sau theo yêu cầu: [" + editReq + "]. Chỉ trả về nội dung bài viết hoàn chỉnh sau khi sửa:\n\n" + origContent, null);
+                            String editedText = askGemini("Chỉ chỉnh sửa văn phong, độ dài hoặc chi tiết dựa trên bài viết gốc dưới đây (tuyệt đối không viết sang chủ đề sản phẩm khác). Yêu cầu sửa: [" + editReq + "]. Chỉ trả về nội dung bài viết hoàn chỉnh sau khi sửa:\n\n" + origContent, null);
                             sendTelegramMessage(token, chatId, "✅ NỘI DUNG ĐÃ CHỈNH SỬA (Còn " + nextRem + "/3 lượt sửa miễn phí):\n\n" + editedText);
                             if (nextRem > 0) FREE_EDITS.put(chatId, "TEXT|" + nextRem + "|" + editedText); else FREE_EDITS.remove(chatId);
                         }
