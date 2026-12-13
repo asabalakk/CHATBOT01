@@ -81,7 +81,7 @@ public class ChatBot {
 
     private static void onCustomerPaidSuccess(String token, String buyerId, String orderCode) {
         // 1. Thả mồi ngay sau khi khách vừa thanh toán xong
-        String refLink = "https://t.me_" + buyerId;
+        String refLink = "https://t.meANGEL_AI_KING_BOT?start=ref_" + buyerId;
         String baitMsg = "🎁 QUÀ TẶNG TRI ÂN SAU ĐƠN #" + orderCode + ":\n"
             + "Bạn vừa mở khóa đặc quyền giới thiệu! Chỉ cần gửi link dưới đây cho 1 người bạn, khi bạn của bạn bấm vào và đặt mua đơn đầu tiên thành công, hệ thống sẽ TẶNG NGAY cho bạn 1 LƯỢT THIẾT KẾ / VẼ ẢNH AI PRO MIỄN PHÍ (hiệu lực 24h):\n"
             + "👉 Link mời của bạn: " + refLink;
@@ -980,7 +980,7 @@ String lowerCmd = rawText.toLowerCase();
                 continue;
             }
             if (lowerCmd.equals("/moi") || lowerCmd.startsWith("/moi ")) {
-                String refLink = "https://t.me_" + chatId;
+                String refLink = "https://t.meANGEL_AI_KING_BOT?start=ref_" + chatId;
                 int curCred = FREE_DESIGN_CREDITS.getOrDefault(chatId, 0);
                 long curExp = FREE_DESIGN_EXPIRY.getOrDefault(chatId, 0L);
                 String statusCred = (curCred > 0 && System.currentTimeMillis() < curExp)
