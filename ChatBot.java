@@ -1147,7 +1147,29 @@ String lowerCmd = rawText.toLowerCase();
                     int nextRem = rem - 1;
                     ACTIVE_CUSTOMERS.incrementAndGet();
                     try {
-                        if ("IMG".equals(eType)) {
+                        if ("BANNER".equals(eType)) {
+                            sendTelegramMessage(token, chatId, "🪪 Đang chỉnh sửa lại Banner theo yêu cầu (Còn " + nextRem + "/3 lượt sửa miễn phí)...");
+                            String updatedContent = askGemini("Dữ liệu Banner gốc gồm 4 phần cách nhau bởi dấu | là: [" + origContent + "]. Hãy chỉnh sửa lại theo yêu cầu sau: [" + editReq + "]. CHỈ trả về đúng 1 dòng gồm 4 phần cách nhau bởi dấu | (Chủ đề nền | Tiêu đề | Khuyến mãi | SĐT hoặc Địa chỉ), không giải thích gì thêm:", null).replace("\n", " ").trim();
+                            String[] bp = updatedContent.split("\\|");
+                            if (bp.length < 4) bp = origContent.split("\\|");
+                            String fName = "edit_banner_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                            java.io.File bFile = PostcardMaker.createBanner(bp[0].trim(), bp[1].trim(), bp[2].trim(), bp[3].trim(), fName);
+                            PostcardMaker.sendTelegramPhoto(token, chatId, bFile, "✨ Banner đã chỉnh sửa xong! (Còn " + nextRem + "/3 lượt sửa miễn phí)");
+                            bFile.delete();
+                            String savedStr = bp[0].trim() + " | " + bp[1].trim() + " | " + bp[2].trim() + " | " + bp[3].trim();
+                            if (nextRem > 0) FREE_EDITS.put(chatId, "BANNER|" + nextRem + "|" + savedStr); else FREE_EDITS.remove(chatId);
+                        } else if ("POSTCARD".equals(eType)) {
+                            sendTelegramMessage(token, chatId, "💌 Đang chỉnh sửa lại Postcard theo yêu cầu (Còn " + nextRem + "/3 lượt sửa miễn phí)...");
+                            String updatedContent = askGemini("Dữ liệu Postcard gốc gồm 2 phần cách nhau bởi dấu | là: [" + origContent + "]. Hãy chỉnh sửa lại theo yêu cầu sau: [" + editReq + "]. CHỈ trả về đúng 1 dòng gồm 2 phần cách nhau bởi dấu | (Chủ đề nền | Lời chúc), không giải thích gì thêm:", null).replace("\n", " ").trim();
+                            String[] pp = updatedContent.split("\\|", 2);
+                            if (pp.length < 2) pp = origContent.split("\\|", 2);
+                            String fName = "edit_postcard_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                            java.io.File card = PostcardMaker.createPostcard(pp[0].trim(), pp[1].trim(), fName);
+                            PostcardMaker.sendTelegramPhoto(token, chatId, card, "✨ Postcard đã chỉnh sửa xong! (Còn " + nextRem + "/3 lượt sửa miễn phí)");
+                            card.delete();
+                            String savedStr = pp[0].trim() + " | " + pp[1].trim();
+                            if (nextRem > 0) FREE_EDITS.put(chatId, "POSTCARD|" + nextRem + "|" + savedStr); else FREE_EDITS.remove(chatId);
+                        } else if ("IMG".equals(eType)) {
                             String newPrompt = origContent + ", " + editReq;
                             sendTelegramMessage(token, chatId, "🎨 Đang chỉnh sửa lại ảnh theo yêu cầu (Còn " + nextRem + "/3 lượt sửa miễn phí)...");
                             String fName = "edit_" + chatId + "_" + System.currentTimeMillis() + ".png";
@@ -1202,7 +1224,7 @@ String lowerCmd = rawText.toLowerCase();
                     String fName = "banner_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File bFile = PostcardMaker.createBanner(p[0].trim(), p[1].trim(), p[2].trim(), p[3].trim(), fName);
                     PostcardMaker.sendTelegramPhoto(token, chatId, bFile, "🔥 Biển quảng cáo thiết kế xong!");
-                    bFile.delete();
+                    bFile.delete(); FREE_EDITS.put(chatId, "BANNER|3|" + content); sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho Banner này! Gõ /sua <yêu cầu sửa chữ hoặc nền> (VD: /sua đổi tiêu đề thành GIẢM 50% HÔM NAY) để làm lại ngay.");
                 } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi làm biển quảng cáo: " + e.getMessage());
                 } finally {
@@ -1225,7 +1247,7 @@ String lowerCmd = rawText.toLowerCase();
                     String fileName = "postcard_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File card = PostcardMaker.createPostcard(bgTheme, wish, fileName);
                     PostcardMaker.sendTelegramPhoto(token, chatId, card, "✨ Postcard thiết kế riêng của bạn đây!");
-                    card.delete();
+                    card.delete(); FREE_EDITS.put(chatId, "POSTCARD|3|" + content); sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho Postcard này! Gõ /sua <yêu cầu sửa lời chúc hoặc nền> (VD: /sua đổi lời chúc thành Chúc mừng sinh nhật rực rỡ) để làm lại ngay.");
                 } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi tạo Postcard: " + e.getMessage());
                 } finally {
