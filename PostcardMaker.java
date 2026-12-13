@@ -132,7 +132,7 @@ public class PostcardMaker {
         String[][] dict = {
             {"thiên sứ", "celestial angel with glowing wings"}, {"ác ma", "dark terrifying demon with horns and glowing eyes"},
             {"ác quỷ", "fearsome demon lord with dark wings and fire"}, {"ma vương", "dark demon king on throne"},
-            {"tiên nữ", "ethereal fairy goddess in magical forest"}, {"tiên", "ethereal fairy goddess"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
+            {"tiên nữ", "ethereal fairy goddess in magical forest"}, {"tiên", "ethereal fairy goddess"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"bao lì xì", "luxury Lunar New Year money envelope packaging mockup"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
             {"phượng hoàng", "glowing phoenix bird made of fire"}, {"chiến binh", "armored warrior"},
             {"công chúa", "beautiful royal princess"}, {"hoàng tử", "handsome royal prince"}
         };
