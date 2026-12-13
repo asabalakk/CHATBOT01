@@ -953,14 +953,7 @@ String[] updates = body.split("\\{\"update_id\":");
                         String chatId = mChatU.group(1);
                         String rawText = "";
                         String photoFileId = null;
-                        Matcher mTextU = Pattern.compile("\"text\":\"((?:\\\\.|[^\"\\\\])+)\"").matcher(uChunk);
-                        if (mTextU.find()) {
-                            rawText = decodeUnicode(mTextU.group(1)).replace("\\n", "\n").replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34)).replace("\\\\", "\\");
-                        } else if (uChunk.contains("\"photo\":")) {
-                            Matcher mPhoto = Pattern.compile("\"file_id\":\"([^\"]+)\"").matcher(uChunk);
-                            while (mPhoto.find()) { photoFileId = mPhoto.group(1); }
-                            rawText = "[IMAGE_BILL]";
-                        } else if (uChunk.contains("\"callback_query\":")) {
+                        if (uChunk.contains("\"callback_query\":")) {
                             Matcher mCbId = Pattern.compile("\"callback_query\":\\{\"id\":\"([^\"]+)\"").matcher(uChunk);
                             Matcher mCbData = Pattern.compile("\"data\":\"([^\"]+)\"").matcher(uChunk);
                             Matcher mFromId = Pattern.compile("\"from\":\\{\"id\":(-?\\d+)").matcher(uChunk);
@@ -987,7 +980,16 @@ String[] updates = body.split("\\{\"update_id\":");
                                     }
                                 } else { continue; }
                             } else { continue; }
-                        } else { continue; }
+                        } else {
+                            Matcher mTextU = Pattern.compile("\"text\":\"((?:\\.|[^\"\\])+)\"").matcher(uChunk);
+                            if (mTextU.find()) {
+                                rawText = decodeUnicode(mTextU.group(1)).replace("\\n", "\n").replace(String.valueOf((char)92)+(char)34, String.valueOf((char)34)).replace("\\\\", "\\");
+                            } else if (uChunk.contains("\"photo\":")) {
+                                Matcher mPhoto = Pattern.compile("\"file_id\":\"([^\"]+)\"").matcher(uChunk);
+                                while (mPhoto.find()) { photoFileId = mPhoto.group(1); }
+                                rawText = "[IMAGE_BILL]";
+                            } else { continue; }
+                        }
 
                         if (!chatId.equals(ADMIN_ID)) {
     long now = System.currentTimeMillis();
