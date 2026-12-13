@@ -135,7 +135,7 @@ public class PostcardMaker {
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
                 String cfUrl = "https://" + "api." + "cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-                String jsonBody = "{\"prompt\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, detailed, 8k\", \"num_steps\": 4}";
+                String jsonBody = "{\"prompt\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, detailed, 8k\", \"steps\": 4}";
                 HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(cfUrl))
                     .header("Authorization", "Bearer " + cfToken)
