@@ -134,7 +134,7 @@ public class PostcardMaker {
             HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
             if (resp.statusCode() == 200) {
                 String b = resp.body();
-                int st = b.indexOf("[[[\"");
+                java.util.regex.Matcher mt = java.util.regex.Pattern.compile("\\[\\[\\[\\\"([^\\\"]+)\\\"").matcher(b); if (mt.find()) return mt.group(1); int st = -999;
                 if (st != -1) {
                     st += 4;
                     int en = b.indexOf("\"", st);
@@ -153,7 +153,7 @@ public class PostcardMaker {
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
                 String cfUrl = "https://" + "api." + "cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-                String jsonBody = "{\"prompt\": \"" + enPrompt.replace("\"", "") + ", commercial advertising photography, clean composition, high quality, 8k\", \"steps\": 4}";
+                String jsonBody = "{\"prompt\": \"" + enPrompt.replace("\"", "") + ", masterpiece, highly detailed, cinematic lighting, 8k resolution, no text, no letters, no watermark\", \"steps\": 4}";
                 HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(cfUrl))
                     .header("Authorization", "Bearer " + cfToken)
