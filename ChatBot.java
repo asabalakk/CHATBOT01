@@ -979,6 +979,20 @@ String lowerCmd = rawText.toLowerCase();
                 sendTelegramMessage(token, ADMIN_ID, "🚨 KHÁCH CẦN HỖ TRỢ / KHIẾU NẠI!\n👤 ID khách: " + chatId + "\n💬 Nội dung: " + rawText + "\n👉 Trả lời nhanh qua bot: /chat " + chatId + " [Nội dung]");
                 continue;
             }
+            if (lowerCmd.equals("/moi") || lowerCmd.startsWith("/moi ")) {
+                String refLink = "https://t.me_" + chatId;
+                int curCred = FREE_DESIGN_CREDITS.getOrDefault(chatId, 0);
+                long curExp = FREE_DESIGN_EXPIRY.getOrDefault(chatId, 0L);
+                String statusCred = (curCred > 0 && System.currentTimeMillis() < curExp)
+                    ? ("✅ Bạn đang có " + curCred + " lượt thiết kế FREE khả dụng!")
+                    : "ℹ️ Bạn hiện có 0 lượt thiết kế FREE.";
+                String moiMsg = "🔗 LINK GIỚI THIỆU ĐỘC QUYỀN CỦA BẠN:\n" + refLink + "\n\n"
+                    + "🎁 Cơ chế thưởng tự động:\n"
+                    + "• Gửi link trên cho bạn bè, khi bạn của bạn bấm vào và đặt mua thành công đơn đầu tiên, bạn nhận ngay +1 LƯỢT VẼ ẢNH / BANNER PRO MIỄN PHÍ (hiệu lực 24h).\n"
+                    + "• " + statusCred;
+                sendTelegramMessage(token, chatId, moiMsg);
+                continue;
+            }
             if (lowerCmd.startsWith("/huongdan")) {
                 String guideMsg = "📖 *CẨM NANG HƯỚNG DẪN SỬ DỤNG BOT AI*\n\n"
                     + "🎨 *1. Vẽ ảnh AI nghệ thuật (/taoanh - 10.000đ/ảnh | Free VIP)*\n"
@@ -1192,7 +1206,7 @@ if (rawText.startsWith("/datvip")) {
     String tien = "15000";
     String tenGoi = "VIP 24 Giờ";
     int soGio = 24;
-    if ("3".equals(goi)) { tien = "35000"; tenGoi = "VIP 3 Ngày"; soGio = 72; }
+    if ("3".equals(goi)) { tien = "45000"; tenGoi = "VIP 3 Ngày (TẶNG THÊM 1 NGÀY = 4 NGÀY)"; soGio = 96; }
     else if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; soGio = 168; }
     else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; soGio = 720; }
 
@@ -1208,7 +1222,7 @@ if (rawText.startsWith("/datvip")) {
                     + "• Số tiền: " + tien + "đ\n"
                     + "• Nội dung CK bắt buộc: " + maDon + "\n"
                     + (bName.isEmpty() ? "" : "• Chủ TK: " + bName + "\n")
-                    + "\n📸 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động kiểm duyệt 4 tiêu chí và CẤP QUYỀN VIP NGAY LẬP TỨC sau 3 giây!\n⚠️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
+                    + "\n📸 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động kiểm duyệt 4 tiêu chí và CẤP QUYỀN VIP NGAY LẬP TỨC sau 3 giây!\n\n🔥 ƯU ĐÃI NÂNG CẤP: Mua 3 gói VIP 24h tặng thêm 1 gói (4 ngày chỉ 45.000đ) — Gõ /datvip 3 để nhận ưu đãi ngay!\n⚠️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
                 sendTelegramPhoto(token, chatId, qrUrl, msg);
                 continue;
 }
