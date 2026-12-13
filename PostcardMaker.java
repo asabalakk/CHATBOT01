@@ -134,7 +134,7 @@ public class PostcardMaker {
             String cfAcc = System.getenv("CF_ACCOUNT_ID");
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
-                String cfUrl = "https://https://cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0";
+                String cfUrl = "https://cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0";
                 String jsonBody = "{\"prompt\": \"" + clean.replace("\"", "") + ", masterpiece, high quality, scenic, no text, 8k\"}";
                 HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(cfUrl))
