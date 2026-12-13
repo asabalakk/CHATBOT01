@@ -129,6 +129,23 @@ public class PostcardMaker {
 
     public static String translateViToEn(String text) {
         try {
+            String gemKey = System.getenv("GEMINI_API_KEY");
+            if (gemKey != null && !gemKey.isEmpty()) {
+                String gUrl = "https://googleapis.com" + gemKey;
+                String gPrompt = "Translate this Vietnamese image description into a vivid, detailed English prompt for an AI image generator. Output ONLY the English prompt, nothing else: " + text;
+                String gBody = "{\"contents\":[{\"parts\":[{\"text\":\"" + gPrompt.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}]}]}";
+                HttpRequest gReq = HttpRequest.newBuilder().uri(URI.create(gUrl)).header("Content-Type", "application/json").timeout(Duration.ofSeconds(15)).POST(HttpRequest.BodyPublishers.ofString(gBody)).build();
+                HttpResponse<String> gResp = CLIENT.send(gReq, HttpResponse.BodyHandlers.ofString());
+                if (gResp.statusCode() == 200) {
+                    java.util.regex.Matcher gm = java.util.regex.Pattern.compile("\"text\":\\s*\"((?:\\\\.|[^\"])*)\"").matcher(gResp.body());
+                    if (gm.find()) {
+                        String res = gm.group(1).replace("\\n", " ").replace("\\\"", "\"").trim();
+                        if (!res.isEmpty()) return res;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        try {
             String url = "https://" + "translate." + "googleapis.com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + URLEncoder.encode(text, StandardCharsets.UTF_8);
             HttpRequest req = HttpRequest.newBuilder().uri(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build();
             HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
