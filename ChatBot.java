@@ -844,17 +844,17 @@ String lowerCmd = rawText.toLowerCase();
             if (lowerCmd.startsWith("/huongdan")) {
                 String guideMsg = "📖 *CẨM NANG HƯỚNG DẪN SỬ DỤNG BOT AI*\n\n"
                     + "🎨 *1. Vẽ ảnh AI nghệ thuật (/taoanh)*\n"
-                    + "• Cú pháp: `/taoanh mô tả bức ảnh`\n"
-                    + "• Ví dụ: `/taoanh Thiên thần cánh trắng bay trên bầu trời`\n\n"
+                    + "• Cú pháp: /taoanh mô tả bức ảnh\n"
+                    + "• Ví dụ: /taoanh Thiên thần cánh trắng bay trên bầu trời\n\n"
                     + "📢 *2. Thiết kế biển quảng cáo (/banner)*\n"
-                    + "• Cú pháp: `/banner nền | tiêu đề | ưu đãi | liên hệ`\n"
-                    + "• Ví dụ: `/banner Quán cà phê hiện đại | CAFE PHỐ | Giảm 30% menu | 0909.123.456 - Tây Ninh`\n\n"
+                    + "• Cú pháp: /banner nền | tiêu đề | ưu đãi | liên hệ\n"
+                    + "• Ví dụ: /banner Quán cà phê hiện đại | CAFE PHỐ | Giảm 30% menu | 0909.123.456 - Tây Ninh\n\n"
                     + "💌 *3. Tạo thiệp Postcard (/postcard)*\n"
-                    + "• Cú pháp: `/postcard chủ đề nền | lời chúc`\n"
-                    + "• Ví dụ: `/postcard Hoàng hôn biển chill | Chúc bạn buổi tối bình yên!`\n\n"
+                    + "• Cú pháp: /postcard chủ đề nền | lời chúc\n"
+                    + "• Ví dụ: /postcard Hoàng hôn biển chill | Chúc bạn buổi tối bình yên!\n\n"
                     + "✍️ *4. Dịch vụ viết bài & Thanh toán*\n"
-                    + "• `/datbai` (Gói 30k) | `/datseo` (Gói chuẩn SEO 80k)\n"
-                    + "• `/qr` : Lấy mã QR thanh toán (Quý khách chuyển khoản xong vui lòng chụp hình gửi lại cho chúng tôi để duyệt đơn).";
+                    + "• /datbai (Gói 30k) | /datseo (Gói chuẩn SEO 80k)\n"
+                    + "• /qr : Lấy mã QR thanh toán (Quý khách chuyển khoản xong vui lòng chụp hình gửi lại cho chúng tôi để duyệt đơn).";
                 sendTelegramMessage(token, chatId, guideMsg);
                 continue;
             }
@@ -947,7 +947,7 @@ if (rawText.trim().equals("/start")) {
 if (chatId.equals(ADMIN_ID)) {
 sendTelegramMessage(token, chatId, getFullAdminMenu());
 } else {
-sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 *DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI:*\n• `/taoanh` : Vẽ ảnh AI nghệ thuật theo mô tả\n• `/banner` : Thiết kế biển quảng cáo chuyên nghiệp\n• `/postcard` : Tạo thiệp Postcard lời chúc\n• `/huongdan` : Xem hướng dẫn sử dụng chi tiết\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ *DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI:* VẼ ẢNH AI:\n• /taoanh : Vẽ ảnh AI nghệ thuật theo mô tả\n• /banner : Thiết kế biển quảng cáo chuyên nghiệp\n• /postcard : Tạo thiệp Postcard lời chúc\n• /huongdan : Xem hướng dẫn sử dụng chi tiết\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
 }
 continue;
 }
@@ -1064,7 +1064,7 @@ if (rawText.startsWith("/taoma")) {
     } catch (Exception e) {}
     StringBuilder sb = new StringBuilder("🎟️ ĐÃ PHÁT HÀNH " + soLuong + " MÃ VIP 24H (DÙNG 1 LẦN):\n\n");
     for (int i = 0; i < soLuong; i++) {
-        sb.append("🔑 `").append(QuotaManager.generateOneTimeVipCode()).append("`\n");
+        sb.append("🔑 ").append(QuotaManager.generateOneTimeVipCode()).append("\n");
     }
     sb.append("\n👉 Gửi mã này cho khách để nhập vào nút [Nhập mã] trên Web (hiệu lực 24h kể từ lúc kích hoạt).");
     sendTelegramMessage(token, chatId, sb.toString());
