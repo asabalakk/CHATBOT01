@@ -716,6 +716,10 @@ async function enterVipCode() {
                 cmds.put("/taoanh", "AI vẽ ảnh nghệ thuật theo mô tả (/taoanh mô tả)");
                 cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)");
                 cmds.put("/huongdan", "Xem cẩm nang hướng dẫn sử dụng chi tiết kèm ví dụ mẫu");
+                cmds.put("/moi", "Lấy link mời bạn bè nhận FREE 1 lượt vẽ ảnh/banner Pro");
+                cmds.put("/hopdong", "Xem điều khoản dịch vụ & lưu ý thanh toán");
+                cmds.put("/hopdongvip", "Xem cam kết đặc quyền dành riêng cho VIP Tháng");
+                cmds.put("/hotro", "Liên hệ trực tiếp Admin/Sếp để hỗ trợ & khiếu nại");
 
         // Tự động đọc thêm các lệnh Sếp tự thêm bằng /themlenh
         java.io.File cf = new java.io.File("custom_commands.txt");
@@ -1003,6 +1007,8 @@ String lowerCmd = rawText.toLowerCase();
                     + "• Hội viên VIP Tháng được ưu tiên xử lý khiếu nại và hỗ trợ kỹ thuật trực tiếp qua Admin (/hotro) trong vòng 5 phút.\n\n"
                     + "4. ĐIỀU KHOẢN CHUNG:\n"
                     + "• Tài khoản VIP chỉ sử dụng cho cá nhân đăng ký, không chia sẻ cho nhiều người cùng dùng để tránh bị hệ thống chống spam tự động khóa. Gói đã kích hoạt không hoàn tiền.\n\n"
+                    + "⚠️ LƯU Ý KIỂM TRA LẦN CUỐI:\n"
+                    + "• Đối chiếu đúng số tiền 150.000đ và mã đơn DHxxxx trước khi chuyển, sau đó gửi ảnh biên lai rõ nét vào đây để hệ thống tự kích hoạt 720 giờ VIP.\n\n"
                     + "👉 Đăng ký ngay gói VIP Tháng (150.000đ/30 ngày) bằng lệnh: /datvip 30";
                 sendTelegramMessage(token, chatId, vipContract);
                 continue;
@@ -1208,6 +1214,9 @@ if (rawText.trim().equalsIgnoreCase("/hopdong") || rawText.trim().equalsIgnoreCa
                 + "• Bill giả, bill xài lại, bill quá 24h sẽ bị từ chối tự động và khóa duyệt 15 phút.\n\n"
                 + "4. ƯU ĐÃI:\n"
                 + "Mời 1 bạn mua thành công, bạn được tặng FREE 1 lần tạo ảnh/banner Pro (24h). Gõ /moi để lấy link mời riêng của bạn.\n\n"
+                + "⚠️ LƯU Ý KIỂM TRA LẦN CUỐI TRƯỚC KHI CHUYỂN KHOẢN:\n"
+                + "• Kiểm tra kỹ 3 thông tin: ĐÚNG SỐ TIỀN + ĐÚNG STK + ĐÚNG MÃ ĐƠN (DHxxxx).\n"
+                + "• Chụp rõ nét toàn màn hình biên lai 'Giao dịch thành công' (không cắt mất ngày giờ hoặc mã giao dịch) rồi gửi ngay vào khung chat để Kế toán AI tự duyệt sau 3 giây.\n\n"
                 + "👑 Khách đăng ký gói VIP Tháng (30 ngày) gõ /hopdongvip để xem cam kết đặc quyền riêng!";
             sendTelegramMessage(token, chatId, contractText);
     continue;
