@@ -129,7 +129,7 @@ public class PostcardMaker {
 
     public static String translateViToEn(String text) {
         String low = text.trim().toLowerCase();
-        if (low.equals("thiên sứ") || low.equals("thien su")) return "a celestial angel with glowing white feathered wings and golden halo floating in heavenly clouds";
+        text = text.replace("thiên sứ", "angel").replace("Thiên sứ", "angel").replace("THIÊN SỨ", "angel");
         try {
             String gemKey = System.getenv("GEMINI_API_KEY");
             if (gemKey != null && !gemKey.isEmpty()) {
