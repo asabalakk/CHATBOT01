@@ -609,6 +609,9 @@ async function enterVipCode() {
         cmds.put("/day", "Dạy quy tắc & kiến thức mới cho AI");
         cmds.put("/hopdong", "Xem điều khoản dịch vụ & miễn trừ trách nhiệm");
         cmds.put("/themlenh", "Thêm lệnh mới vào menu (/themlenh /lenh | mô tả)");
+                cmds.put("/postcard", "Tạo nhanh thiệp Postcard nghệ thuật kèm lời chúc tiếng Việt");
+                cmds.put("/taoanh", "AI vẽ ảnh nghệ thuật theo mô tả (/taoanh mô tả)");
+                cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)");
 
         // Tự động đọc thêm các lệnh Sếp tự thêm bằng /themlenh
         java.io.File cf = new java.io.File("custom_commands.txt");
@@ -836,6 +839,47 @@ String lowerCmd = rawText.toLowerCase();
                     sendTelegramMessage(token, chatId, "⚠️ Hệ thống đang bảo trì khẩn cấp, vui lòng quay lại sau.");
                     continue;
                 }
+            }
+            if (lowerCmd.startsWith("/taoanh")) {
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String prompt = rawText.substring(7).trim();
+                    if (prompt.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "🎨 Cú pháp vẽ ảnh AI:\n/taoanh [mô tả bức ảnh]\nVí dụ: /taoanh Hoang hon tren bai bien Vung Tau cuc chill");
+                        continue;
+                    }
+                    sendTelegramMessage(token, chatId, "🎨 AI đang vẽ ảnh theo yêu cầu của bạn, vui lòng đợi 5-10 giây...");
+                    String fName = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt);
+                    imgFile.delete();
+                } catch (Exception e) {
+                    sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+            if (lowerCmd.startsWith("/banner")) {
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String content = rawText.substring(7).trim();
+                    String[] p = content.split("\\|");
+                    if (p.length < 4) {
+                        sendTelegramMessage(token, chatId, "📢 Cú pháp làm biển quảng cáo:\n/banner Chủ đề nền | Tiêu đề chính | Dòng khuyến mãi | SĐT hoặc Địa chỉ\n\nVí dụ:\n/banner Quan ca phe sang trong | KHAI TRƯƠNG QUÁN MỚI | GIẢM 30% TOÀN MENU | 0909.123.456 - Tây Ninh");
+                        continue;
+                    }
+                    sendTelegramMessage(token, chatId, "📢 Đang thiết kế biển quảng cáo chuyên nghiệp cho bạn...");
+                    String fName = "banner_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File bFile = PostcardMaker.createBanner(p[0].trim(), p[1].trim(), p[2].trim(), p[3].trim(), fName);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, bFile, "🔥 Biển quảng cáo thiết kế xong!");
+                    bFile.delete();
+                } catch (Exception e) {
+                    sendTelegramMessage(token, chatId, "❌ Lỗi khi làm biển quảng cáo: " + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
             }
             if (lowerCmd.startsWith("/postcard")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
