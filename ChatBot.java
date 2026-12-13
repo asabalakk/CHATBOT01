@@ -960,9 +960,36 @@ String[] updates = body.split("\\{\"update_id\":");
                             Matcher mPhoto = Pattern.compile("\"file_id\":\"([^\"]+)\"").matcher(uChunk);
                             while (mPhoto.find()) { photoFileId = mPhoto.group(1); }
                             rawText = "[IMAGE_BILL]";
+                        } else if (uChunk.contains("\"callback_query\":")) {
+                            Matcher mCbId = Pattern.compile("\"callback_query\":\\{\"id\":\"([^\"]+)\"").matcher(uChunk);
+                            Matcher mCbData = Pattern.compile("\"data\":\"([^\"]+)\"").matcher(uChunk);
+                            Matcher mFromId = Pattern.compile("\"from\":\\{\"id\":(-?\\d+)").matcher(uChunk);
+                            if (mCbId.find() && mCbData.find() && mFromId.find()) {
+                                String cbId = mCbId.group(1);
+                                String cbData = mCbData.group(1);
+                                String uId = mFromId.group(1);
+                                try {
+                                    String ansUrl = "https://" + "api." + "telegram.org/bot" + token + "/answerCallbackQuery?callback_query_id=" + cbId;
+                                    CLIENT.send(HttpRequest.newBuilder().uri(URI.create(ansUrl)).GET().build(), HttpResponse.BodyHandlers.ofString());
+                                } catch (Exception ignored) {}
+                                if ("SIGN_CONTRACT".equals(cbData)) {
+                                    recordContractSign(uId);
+                                    String tsNow = SIGNED_CONTRACTS.get(uId);
+                                    sendTelegramMessage(token, ADMIN_ID, "✍️ KHÁCH ĐÃ KÝ HỢP ĐỒNG: ID [" + uId + "] lúc " + tsNow);
+                                    String savedCmd = PENDING_CONTRACT_CMD.remove(uId);
+                                    if (savedCmd != null && !savedCmd.isEmpty()) {
+                                        sendTelegramMessage(token, uId, "✅ ĐÃ XÁC NHẬN HỢP ĐỒNG (" + tsNow + ")! Đang xuất mã QR thanh toán cho yêu cầu của bạn...");
+                                        chatId = uId;
+                                        rawText = savedCmd;
+                                    } else {
+                                        sendTelegramMessage(token, uId, "✅ HỆ THỐNG ĐÃ GHI NHẬN XÁC NHẬN HỢP ĐỒNG!\n• ID khách hàng: " + uId + "\n• Thời gian ký xác nhận: " + tsNow + "\n🔓 Cổng thanh toán QR của bạn đã được mở khóa!");
+                                        continue;
+                                    }
+                                } else { continue; }
+                            } else { continue; }
                         } else { continue; }
-                        
-if (!chatId.equals(ADMIN_ID)) {
+
+                        if (!chatId.equals(ADMIN_ID)) {
     long now = System.currentTimeMillis();
     Long mutedUntil = USER_MUTED_UNTIL.get(chatId);
     if (mutedUntil != null && now < mutedUntil) {
@@ -1059,7 +1086,7 @@ String lowerCmd = rawText.toLowerCase();
                     }
 
                     if (!ensureContractSigned(token, chatId, rawText)) { continue; }
-                    long activeUserOrders = PENDING_ORDERS.values().stream().filter(v -> v.contains("|||" + chatId + "|||")).count();
+                    final String fChatId = chatId; long activeUserOrders = PENDING_ORDERS.values().stream().filter(v -> v.contains("|||" + fChatId + "|||")).count();
                     if (activeUserOrders >= 2) {
                         sendTelegramMessage(token, chatId, "⚠️ Bạn đang có " + activeUserOrders + " đơn hàng chưa thanh toán! Vui lòng hoàn tất thanh toán đơn cũ (hoặc đợi hệ thống tự hủy sau ít phút) trước khi đặt thêm đơn mới.");
                         continue;
