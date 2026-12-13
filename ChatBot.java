@@ -1008,7 +1008,8 @@ String lowerCmd = rawText.toLowerCase();
                 }
                 continue;
             }
-            if (!chatId.equals(ADMIN_ID) && !lowerCmd.startsWith("/taoanh") && !lowerCmd.startsWith("/banner") && !lowerCmd.startsWith("/postcard") && !lowerCmd.startsWith("/dat") && (lowerCmd.equals("/hotro") || lowerCmd.equals("/khieunai") || lowerCmd.contains("khiếu nại") || lowerCmd.contains("khieu nai") || lowerCmd.contains("gặp admin") || lowerCmd.contains("gap admin") || lowerCmd.contains("gặp sếp") || lowerCmd.contains("gap sep") || lowerCmd.contains("hoàn tiền") || lowerCmd.contains("hoan tien"))) {
+            
+            if (!chatId.equals(ADMIN_ID) && (lowerCmd.equals("/hotro") || lowerCmd.equals("/khieunai"))) {
                 String csMsg = "🆘 TRUNG TÂM HỖ TRỢ & GIẢI QUYẾT KHIẾU NẠI\n\nRất xin lỗi quý khách vì trải nghiệm chưa trọn vẹn! Yêu cầu của bạn đã được chuyển khẩn cấp tới quản lý cấp cao.\n" + getAdminContactText() + "\n\n👉 Bạn có thể bấm thẳng vào liên kết trên để nhắn tin trực tiếp với Sếp, hoặc mô tả chi tiết vấn đề ngay tại đây để Sếp xử lý ngay nhé!";
                 sendTelegramMessage(token, chatId, csMsg);
                 sendTelegramMessage(token, ADMIN_ID, "🚨 KHÁCH CẦN HỖ TRỢ / KHIẾU NẠI!\n👤 ID khách: " + chatId + "\n💬 Nội dung: " + rawText + "\n👉 Trả lời nhanh qua bot: /chat " + chatId + " [Nội dung]");
