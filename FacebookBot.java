@@ -106,7 +106,7 @@ public class FacebookBot {
                     + "\"message\":{\"text\":\"" + escapeJson(text) + "\"}}";
 
             HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create("https://facebook.com" + pageToken))
+                    .uri(URI.create("https://graph." + "https://facebook.com" + pageToken))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
                     .build();
