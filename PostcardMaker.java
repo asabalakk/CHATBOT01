@@ -262,44 +262,84 @@ public class PostcardMaker {
         return cleanVi + extra;
     }
 
-    public static BufferedImage generateAiBackground(String promptText) {
+    // ==========================================
+    // LUONG 1: XU LY RIENG CHO POSTCARD & DANH THIEP
+    // ==========================================
+    public static BufferedImage generateAiBackground(String enThemePrompt) {
+        BufferedImage cfImg = callCloudflareFlux(enThemePrompt);
+        if (cfImg != null) return cfImg;
+
+        // Neu Cloudflare het han muc/ban, tu dong dung nguon AI du phong cho Postcard
         try {
-            String enPrompt = translateViToEn(promptText); promptText = enPrompt; System.out.println("EN_PROMPT: " + enPrompt);
+            String cleanEn = enThemePrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
+            String pUrl = "https" + "://image.pollinations." + "ai/prompt/"
+                    + java.net.URLEncoder.encode(cleanEn + ", aesthetic greeting card background, no text", java.nio.charset.StandardCharsets.UTF_8)
+                    + "?width=800&height=600&nologo=true";
+            HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).timeout(Duration.ofSeconds(25)).GET().build();
+            HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
+            if (res.statusCode() == 200 && res.body() != null && res.body().length > 1000) {
+                BufferedImage img = ImageIO.read(new ByteArrayInputStream(res.body()));
+                if (img != null) return img;
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private static BufferedImage callCloudflareFlux(String enPrompt) {
+        try {
             String cfAcc = System.getenv("CF_ACCOUNT_ID");
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
-                String cfUrl = "https://" + "api." + "cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-                String safeEn = enPrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll("\\s+", " ").trim();
-            System.out.println("[FINAL CLOUDFLARE PROMPT]: " + safeEn);
-            String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"steps\": 4}";
+                String cfUrl = "https" + "://api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
+                String safeEn = enPrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
+                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"steps\": 4}";
                 HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(cfUrl))
-                    .header("Authorization", "Bearer " + cfToken)
-                    .header("Content-Type", "application/json")
-                    .timeout(Duration.ofSeconds(45))
-                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                    .build();
+                        .uri(URI.create(cfUrl))
+                        .header("Authorization", "Bearer " + cfToken)
+                        .header("Content-Type", "application/json")
+                        .timeout(Duration.ofSeconds(45))
+                        .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                        .build();
                 HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
                 if (resp.statusCode() == 200) {
-                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"image\"\\s*:\\s*\"([A-Za-z0-9+\\/=]+)\"").matcher(resp.body());
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"image\"\s*:\s*\"([A-Za-z0-9+/=]+)\"").matcher(resp.body());
                     if (m.find()) {
                         byte[] imgBytes = java.util.Base64.getDecoder().decode(m.group(1));
                         BufferedImage img = ImageIO.read(new ByteArrayInputStream(imgBytes));
                         if (img != null) return img;
                     }
+                } else {
+                    System.err.println("[CF HTTP " + resp.statusCode() + "]: " + resp.body());
                 }
             }
-            System.err.println("[CLOUDFLARE AI ERROR]: Khong the tao anh AI tu Cloudflare.");
         } catch (Exception e) {
-            System.out.println("Loi tai anh: " + e.getMessage());
+            System.err.println("[CF ERROR]: " + e.getMessage());
         }
         return null;
     }
 
-    public static java.io.File createPureAiImage(String promptText, String outputFileName) throws Exception {
-        BufferedImage img = generateAiBackground(promptText);
+    // ==========================================
+    // LUONG 2: XU LY RIENG CHO LENH /TAOANH (ANH THUAN TUY)
+    // ==========================================
+    public static java.io.File createPureAiImage(String rawUserPrompt, String outputFileName) throws Exception {
+        String enPrompt = translateViToEn(rawUserPrompt);
+        BufferedImage img = callCloudflareFlux(enPrompt);
+
+        // Du phong neu Cloudflare het quota trong ngay
         if (img == null) {
-            throw new Exception("Khong the ket noi may chu AI ve anh luc nay.");
+            String cleanEn = enPrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
+            String pUrl = "https" + "://image.pollinations." + "ai/prompt/"
+                    + java.net.URLEncoder.encode(cleanEn, java.nio.charset.StandardCharsets.UTF_8)
+                    + "?width=1024&height=1024&nologo=true";
+            HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).timeout(Duration.ofSeconds(35)).GET().build();
+            HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
+            if (res.statusCode() == 200 && res.body() != null && res.body().length > 1000) {
+                img = ImageIO.read(new ByteArrayInputStream(res.body()));
+            }
+        }
+
+        if (img == null) {
+            throw new Exception("May chu AI dang qua tai, vui long thu lai sau 10 giay!");
         }
         java.io.File out = new java.io.File(outputFileName);
         ImageIO.write(img, "png", out);
