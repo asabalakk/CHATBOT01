@@ -36,7 +36,7 @@ public class PostcardMaker {
         bgImage = generateAiBackground(cleanPrompt);
         if (bgImage == null) {
             try {
-                String kw = URLEncoder.encode(cleanPrompt, StandardCharsets.UTF_8).replace("+", "%20");
+                String kw = URLEncoder.encode(cleanPrompt + ", bright watercolor illustration art", StandardCharsets.UTF_8).replace("+", "%20");
                 String u1 = "https://" + "image.pollinations.ai/prompt/" + kw + "?width=880&height=360&nologo=true";
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(u1)).timeout(Duration.ofSeconds(18)).GET().build();
                 HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
@@ -123,7 +123,9 @@ public class PostcardMaker {
                 sh = (int) (bgImage.getWidth() / targetRatio);
                 sy = (bgImage.getHeight() - sh) / 2;
             }
-            g2d.drawImage(bgImage, imgX, imgY, imgX + imgW, imgY + imgH, sx, sy, sx + sw, sy + sh, null);
+            // Cắt bỏ 32px cạnh dưới để loại bỏ hoàn toàn watermark góc ảnh
+            int cleanSh = Math.max(50, sh - 32);
+            g2d.drawImage(bgImage, imgX, imgY, imgX + imgW, imgY + imgH, sx, sy, sx + sw, sy + cleanSh, null);
         } else {
             GradientPaint fallbackArt = new GradientPaint(imgX, imgY, new Color(214, 234, 248), imgX + imgW, imgY + imgH, new Color(250, 219, 216));
             g2d.setPaint(fallbackArt);
