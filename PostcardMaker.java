@@ -242,7 +242,7 @@ public class PostcardMaker {
         }
 
         try {
-            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation (translate Vietnamese idioms accurately by meaning, e.g., 'vàng ròng' = 'pure 24k solid gold', not 'golden dragon'). ONLY if the prompt describes a human or humanoid character, include medium portrait framing, crisp symmetrical faces, clear eyes, and modest elegant fully-clothed attire (never NSFW). If it describes an object, animal, or scenery, focus purely on that subject with zero humans. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
+            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation (translate Vietnamese idioms accurately by meaning, e.g., 'vàng ròng' = 'pure 24k solid gold', and auto-correct common Vietnamese typos like 'thổi vàng' to 'gold bars / gold ingots'). ONLY if the prompt describes a human or humanoid character, include medium portrait framing, crisp symmetrical faces, clear eyes, and modest elegant fully-clothed attire (never NSFW). If it describes an object, animal, or scenery, focus purely on that subject with zero humans. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
             if (gemEn != null) {
                 gemEn = gemEn.replace("\"", "").replace("*", "").replace("\\n", " ").trim();
                 if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 300) {
@@ -357,12 +357,9 @@ public class PostcardMaker {
         if (img == null) {
             throw new Exception("May chu AI dang qua tai, vui long thu lai sau 10 giay!");
         }
-        // 1. Cat bo 48px mep duoi de xoa sach watermark nguon du phong (neu co)
-        if (img.getHeight() > 200) {
+                if (img.getHeight() > 200) {
             img = img.getSubimage(0, 0, img.getWidth(), img.getHeight() - 48);
         }
-
-        // 2. Dong dau thuong hieu ANGEL AI tinh te o goc duoi ben phai
         Graphics2D gMark = img.createGraphics();
         gMark.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         gMark.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -376,10 +373,10 @@ public class PostcardMaker {
         int bx = img.getWidth() - boxW - 18;
         int by = img.getHeight() - boxH - 18;
 
-        gMark.setColor(new Color(15, 23, 42, 165));
+        gMark.setColor(new Color(15, 23, 42, 175));
         gMark.fillRoundRect(bx, by, boxW, boxH, 16, 16);
-        gMark.setColor(new Color(253, 203, 110, 210));
-        gMark.setStroke(new BasicStroke(1.5f));
+        gMark.setColor(new Color(253, 203, 110, 230));
+        gMark.setStroke(new BasicStroke(2.0f));
         gMark.drawRoundRect(bx, by, boxW, boxH, 16, 16);
         gMark.setColor(Color.WHITE);
         gMark.drawString(brandText, bx + padX, by + fmMark.getAscent() + (padY / 2));
