@@ -32,15 +32,13 @@ public class PostcardMaker {
         String cleanPrompt = bgPrompt.replaceAll("[\\r\\n\"\\']", " ").replaceAll("\\s+", " ").trim();
         if (cleanPrompt.length() > 120) cleanPrompt = cleanPrompt.substring(0, 120);
 
-        // 1. Tải tranh minh họa nghệ thuật (AI chính + dự phòng Pollinations & Picsum)
-        bgImage = generateAiBackground(cleanPrompt + ", watercolor illustration art, vibrant, no text");
+        // 1. Tải tranh minh họa nghệ thuật
+        bgImage = generateAiBackground(cleanPrompt);
         if (bgImage == null) {
             try {
-                String kw = URLEncoder.encode(cleanPrompt + ", watercolor scenic illustration, no text", StandardCharsets.UTF_8).replace("+", "%20");
-                HttpRequest req = HttpRequest.newBuilder()
-                        .uri(URI.create("https://pollinations.ai" + kw + "?width=880&height=360&nologo=true"))
-                        .timeout(Duration.ofSeconds(18))
-                        .GET().build();
+                String kw = URLEncoder.encode(cleanPrompt, StandardCharsets.UTF_8).replace("+", "%20");
+                String u1 = "https://" + "image.pollinations.ai/prompt/" + kw + "?width=880&height=360&nologo=true";
+                HttpRequest req = HttpRequest.newBuilder().uri(URI.create(u1)).timeout(Duration.ofSeconds(18)).GET().build();
                 HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
                 if (resp.statusCode() == 200 && resp.body() != null && resp.body().length > 1500) {
                     bgImage = ImageIO.read(new ByteArrayInputStream(resp.body()));
@@ -49,10 +47,8 @@ public class PostcardMaker {
         }
         if (bgImage == null) {
             try {
-                HttpRequest req2 = HttpRequest.newBuilder()
-                        .uri(URI.create("https://picsum.photos"))
-                        .timeout(Duration.ofSeconds(10))
-                        .GET().build();
+                String u2 = "https://" + "picsum.photos/880/360";
+                HttpRequest req2 = HttpRequest.newBuilder().uri(URI.create(u2)).timeout(Duration.ofSeconds(12)).GET().build();
                 HttpResponse<byte[]> resp2 = CLIENT.send(req2, HttpResponse.BodyHandlers.ofByteArray());
                 if (resp2.statusCode() == 200 && resp2.body() != null && resp2.body().length > 1500) {
                     bgImage = ImageIO.read(new ByteArrayInputStream(resp2.body()));
