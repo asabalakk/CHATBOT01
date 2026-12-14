@@ -1085,7 +1085,7 @@ String lowerCmd = rawText.toLowerCase();
                 sendTelegramMessage(token, chatId, guideMsg);
                 continue;
             }
-            if (lowerCmd.startsWith("/taoanh") || lowerCmd.startsWith("/banner") || lowerCmd.startsWith("/postcard")) {
+            if (lowerCmd.startsWith("/taoanh") || lowerCmd.startsWith("/banner") || lowerCmd.startsWith("/postcard_ai_old")) {
                 boolean isVipOrAdmin = chatId.equals(ADMIN_ID);
                 if (!isVipOrAdmin) {
                     try {
@@ -1101,7 +1101,7 @@ String lowerCmd = rawText.toLowerCase();
                 if (!isVipOrAdmin) {
                     String serviceName = "VẼ ẢNH AI NGHỆ THUẬT";
                     String price = "10000";
-                    if (lowerCmd.startsWith("/postcard")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "15000"; }
+                    if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "15000"; }
                     else if (lowerCmd.startsWith("/banner")) { serviceName = "THIẾT KẾ BIỂN QUẢNG CÁO PRO"; price = "20000"; }
 
                     if (rawText.trim().equalsIgnoreCase("/taoanh") || rawText.trim().equalsIgnoreCase("/banner") || rawText.trim().equalsIgnoreCase("/postcard")) {
@@ -1291,7 +1291,7 @@ sendTelegramMessage(token, chatId, editTip);
                 }
                 continue;
             }
-            if (lowerCmd.startsWith("/postcard")) {
+            if (lowerCmd.startsWith("/postcard_ai_old")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     String content = rawText.substring(9).trim();

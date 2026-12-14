@@ -495,10 +495,7 @@ public class PostcardMaker {
     public static java.io.File createFromTemplate(int templateId, String text, String outputFileName) throws Exception {
         java.io.File templateFile = new java.io.File("templates/" + templateId + ".jpg");
         if (!templateFile.exists()) {
-            templateFile = new java.io.File("templates/" + templateId + ".png");
-        }
-        if (!templateFile.exists()) {
-            throw new Exception("Chưa có file ảnh mẫu số " + templateId + " trong thư mục templates/");
+            throw new Exception("Chưa có file ảnh mẫu số " + templateId);
         }
 
         BufferedImage image = ImageIO.read(templateFile);
@@ -509,12 +506,39 @@ public class PostcardMaker {
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
-        int fontSize = Math.max(32, width / 16);
-        Font font = new Font("DejaVu Sans", Font.BOLD, fontSize);
+        Color[] palette = new Color[] {
+            new Color(190, 24, 93),   // 1. Sinh nhat
+            new Color(183, 28, 28),   // 2. Nam moi
+            new Color(27, 94, 32),    // 3. Suc khoe
+            new Color(173, 20, 87),   // 4. Dam cuoi
+            new Color(216, 67, 21),   // 5. Cam on
+            new Color(55, 71, 79),    // 6. Chia buon
+            new Color(191, 54, 12),   // 7. Khai truong
+            new Color(156, 39, 176),  // 8. 8/3 - 20/10
+            new Color(13, 71, 161),   // 9. Meo, cho
+            new Color(106, 27, 154),  // 10. Hoa
+            new Color(136, 14, 79),   // 11. Ky niem ngay cuoi
+            new Color(26, 35, 126),   // 12. Tot nghiep
+            new Color(230, 81, 0),    // 13. Tan gia
+            new Color(0, 96, 100),    // 14. Day thang
+            new Color(27, 94, 32),    // 15. Nha giao 20/11
+            new Color(183, 28, 28),   // 16. Giang sinh
+            new Color(216, 67, 21),   // 17. Trung thu
+            new Color(74, 20, 140),   // 18. Xin loi
+            new Color(194, 24, 91),   // 19. To tinh
+            new Color(1, 87, 155)     // 20. Chao ngay moi
+        };
+        Color textColor = (templateId >= 1 && templateId <= palette.length) ? palette[templateId - 1] : new Color(35, 35, 45);
+        int fontStyle = (templateId == 4 || templateId == 8 || templateId == 10 || templateId == 11 || templateId == 19)
+                        ? (Font.BOLD | Font.ITALIC) : Font.BOLD;
+        String fontName = (templateId % 2 == 0) ? "DejaVu Serif" : "DejaVu Sans";
+
+        int fontSize = Math.max(34, width / 17);
+        Font font = new Font(fontName, fontStyle, fontSize);
         g2d.setFont(font);
         FontMetrics fm = g2d.getFontMetrics();
 
-        int maxTextWidth = (int) (width * 0.82);
+        int maxTextWidth = (int) (width * 0.68);
         List<String> lines = new ArrayList<>();
         String[] words = text.split("\\s+");
         StringBuilder currentLine = new StringBuilder();
@@ -529,7 +553,7 @@ public class PostcardMaker {
         }
         if (currentLine.length() > 0) lines.add(currentLine.toString());
 
-        int lineHeight = fm.getHeight();
+        int lineHeight = (int) (fm.getHeight() * 1.15);
         int totalTextHeight = lines.size() * lineHeight;
         int startY = (height - totalTextHeight) / 2 + fm.getAscent();
 
@@ -539,10 +563,10 @@ public class PostcardMaker {
             int x = (width - textWidth) / 2;
             int y = startY + (i * lineHeight);
 
-            g2d.setColor(new Color(255, 255, 255, 200));
-            g2d.drawString(line, x + 3, y + 3);
+            g2d.setColor(new Color(0, 0, 0, 35));
+            g2d.drawString(line, x + 2, y + 2);
 
-            g2d.setColor(new Color(35, 35, 45));
+            g2d.setColor(textColor);
             g2d.drawString(line, x, y);
         }
 
