@@ -1202,7 +1202,7 @@ String lowerCmd = rawText.toLowerCase();
                     sendTelegramMessage(token, chatId, "🎨 AI đang vẽ ảnh theo yêu cầu của bạn, vui lòng đợi 5-10 giây...");
                     String fName = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
-                    PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt + "\n🎨 AI hiểu là: " + PostcardMaker.translateViToEn(prompt));
                     imgFile.delete(); FREE_EDITS.put(chatId, "IMG|3|" + prompt); sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho ảnh này! Gõ /sua <chi tiết cần sửa> (VD: /sua thêm ánh sáng vàng rực rỡ) để AI vẽ lại ngay.");
                 } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
