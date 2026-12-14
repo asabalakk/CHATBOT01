@@ -1339,7 +1339,54 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
 
         // --- LUONG TAO THIEP 2 BUOC TU 10 MAU PHOI ---
         String cleanInput = rawText.trim();
-        if (lowerCmd.equals("/thiep") || lowerCmd.equals("/postcard") || lowerCmd.equals("/mau")) {
+        
+            if (lowerCmd.startsWith("/danhtiep") || lowerCmd.startsWith("/card")) {
+                boolean isEnCard = lowerCmd.startsWith("/card") || EN_USERS.contains(chatId);
+                String rawInfo = rawText.contains(" ") ? rawText.substring(rawText.indexOf(" ") + 1).trim() : "";
+                if (rawInfo.isEmpty()) {
+                    String guide = isEnCard
+                        ? "💳 *AI LUXURY BUSINESS CARD DESIGN (15.000 VND)*\n\n"
+                          + "👉 Please type your details in one line using `|` separator:\n"
+                          + "`/card Full Name | Job Title | Phone | Email or Website | Theme`\n\n"
+                          + "✨ *Example:*\n"
+                          + "`/card Nguyen Truong Thinh | CEO & Founder | 0909 123 456 | angelai.vn | dark gold luxury`"
+                        : "💳 *THIẾT KẾ DANH THIẾP AI CAO CẤP (15.000đ/mẫu)*\n\n"
+                          + "👉 Quý khách vui lòng nhập thông tin theo cú pháp (ngăn cách bởi dấu `|`):\n"
+                          + "`/danhtiep Họ Tên | Chức Vụ | Số Điện Thoại | Email hoặc Địa chỉ | Phong cách nền`\n\n"
+                          + "✨ *Ví dụ mẫu:*\n"
+                          + "`/danhtiep Nguyễn Trường Thịnh | Giám Đốc Điều Hành | 0909 123 456 | angelai.vn | đen vàng sang trọng`";
+                    sendTelegramMessage(token, chatId, guide);
+                    continue;
+                }
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String[] parts = rawInfo.split("\\|");
+                    String cName  = parts.length > 0 ? parts[0].trim() : "Angel AI";
+                    String cTitle = parts.length > 1 ? parts[1].trim() : "";
+                    String cPhone = parts.length > 2 ? parts[2].trim() : "";
+                    String cExtra = parts.length > 3 ? parts[3].trim() : "";
+                    String cTheme = parts.length > 4 ? parts[4].trim() : "luxury dark minimalist gold";
+
+                    sendTelegramMessage(token, chatId, isEnCard
+                        ? "🎨 Designing your luxury AI Business Card, please wait 5-10 seconds..."
+                        : "🎨 Đang thiết kế mẫu Danh thiếp AI sang trọng cho bạn, vui lòng đợi 5-10 giây...");
+
+                    String cardFile = "card_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File outCard = PostcardMaker.createBusinessCard(cTheme, cName, cTitle, cPhone, cExtra, cardFile);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, outCard, isEnCard
+                        ? "✨ Here is your custom AI Business Card!"
+                        : "✨ Danh thiếp AI thiết kế riêng của bạn đã hoàn thành!");
+                    outCard.delete();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    sendTelegramMessage(token, chatId, (isEnCard ? "❌ Error creating Business Card: " : "❌ Lỗi khi tạo Danh thiếp: ") + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+
+            if (lowerCmd.equals("/thiep") || lowerCmd.equals("/postcard") || lowerCmd.equals("/mau")) {
             TEMPLATE_STEP_STATE.remove(chatId);
             String menu = String.join(System.lineSeparator(),
                 "🎨 *DỊCH VỤ THIẾT KẾ THIỆP CHÚC MỪNG (20 MẪU CÓ SẴN)*",
@@ -1437,7 +1484,7 @@ if (chatId.equals(ADMIN_ID)) {
             }
             if (rawText.trim().equalsIgnoreCase("/vi")) {
                 EN_USERS.remove(chatId);
-                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /danhtiep : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
