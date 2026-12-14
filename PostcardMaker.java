@@ -568,88 +568,29 @@ public class PostcardMaker {
     }
 
     public static java.io.File createFromTemplate(int templateId, String text, String outputFileName) throws Exception {
-        ensureSingleTemplate(templateId);
-
-        java.io.File templateFile = new java.io.File("templates/" + templateId + ".jpg");
-        if (!templateFile.exists()) {
-            throw new Exception("Chưa có file ảnh mẫu số " + templateId);
-        }
-
-        BufferedImage image = ImageIO.read(templateFile);
-        int width = image.getWidth();
-        int height = image.getHeight();
-
-        Graphics2D g2d = image.createGraphics();
-        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-
-        Color[] palette = new Color[] {
-            new Color(190, 24, 93),   // 1. Sinh nhat
-            new Color(183, 28, 28),   // 2. Nam moi
-            new Color(27, 94, 32),    // 3. Suc khoe
-            new Color(173, 20, 87),   // 4. Dam cuoi
-            new Color(216, 67, 21),   // 5. Cam on
-            new Color(55, 71, 79),    // 6. Chia buon
-            new Color(191, 54, 12),   // 7. Khai truong
-            new Color(156, 39, 176),  // 8. 8/3 - 20/10
-            new Color(13, 71, 161),   // 9. Meo, cho
-            new Color(106, 27, 154),  // 10. Hoa
-            new Color(136, 14, 79),   // 11. Ky niem ngay cuoi
-            new Color(26, 35, 126),   // 12. Tot nghiep
-            new Color(230, 81, 0),    // 13. Tan gia
-            new Color(0, 96, 100),    // 14. Day thang
-            new Color(27, 94, 32),    // 15. Nha giao 20/11
-            new Color(183, 28, 28),   // 16. Giang sinh
-            new Color(216, 67, 21),   // 17. Trung thu
-            new Color(74, 20, 140),   // 18. Xin loi
-            new Color(194, 24, 91),   // 19. To tinh
-            new Color(1, 87, 155)     // 20. Chao ngay moi
+        String[] prompts = {
+            "Luxury aesthetic watercolor birthday celebration, pastel balloons, cake, golden bokeh lights, 8k",
+            "Vietnamese Lunar New Year Tet, blooming yellow apricot blossoms and pink peach flowers, red lanterns, golden sparkles",
+            "Peaceful wellness nature, fresh green lotus leaves, morning dew drops, soft golden sunlight rays, serene aesthetic",
+            "Romantic luxury wedding, white and blush pink roses, golden rings, soft silk drapery, dreamy watercolor",
+            "Elegant thank you floral, warm golden sunlight, wildflowers and eucalyptus leaves, soft aesthetic",
+            "Solemn minimalist sympathy condolence, white lilies and gentle rain droplets on soft silver grey watercolor",
+            "Grand opening celebration, vibrant red and gold luxury festive golden confetti, blooming peonies",
+            "International Womens Day celebration, lush pastel pink peonies, roses and butterflies watercolor, romantic glow",
+            "Adorable cute kawaii cat and puppy playing together, soft pastel clouds, warm cozy watercolor illustration",
+            "Artistic botanical floral garden, blooming cherry blossoms, lavender and wildflowers watercolor art",
+            "Romantic wedding anniversary, starry twilight sky, glowing fairy lights, red roses, dreamy aesthetic",
+            "Inspiring graduation celebration, blue and gold watercolor sky, golden confetti, laurel wreath, bright hopeful",
+            "Warm housewarming celebration, cozy sunlit garden cottage, blooming sunflowers and green vines watercolor",
+            "Sweet baby milestone celebration, cute pastel teddy bear, soft clouds, stars and crescent moon watercolor",
+            "Vietnamese Teachers Day gratitude, delicate red and pink carnations, golden sparkles, warm watercolor",
+            "Cozy magical Christmas, decorated pine tree, red berries, golden bells, soft falling snow and warm bokeh",
+            "Enchanting Mid-Autumn Festival, glowing full moon, traditional colorful lanterns, starry night blue and gold",
+            "Gentle heartfelt apology, soft pastel blue forget-me-not flowers, delicate watercolor wash, peaceful calming",
+            "Passionate romantic love confession, floating glowing hearts, pink sunset clouds, soft rose petals",
+            "Dreamy good night and good morning, starry crescent moon and pastel sunrise clouds, serene watercolor"
         };
-        Color textColor = (templateId >= 1 && templateId <= palette.length) ? palette[templateId - 1] : new Color(35, 35, 45);
-        int fontStyle = (templateId == 4 || templateId == 8 || templateId == 10 || templateId == 11 || templateId == 19)
-                        ? (Font.BOLD | Font.ITALIC) : Font.BOLD;
-        String fontName = (templateId % 2 == 0) ? "DejaVu Serif" : "DejaVu Sans";
-
-        int fontSize = Math.max(34, width / 17);
-        Font font = new Font(fontName, fontStyle, fontSize);
-        g2d.setFont(font);
-        FontMetrics fm = g2d.getFontMetrics();
-
-        int maxTextWidth = (int) (width * 0.68);
-        List<String> lines = new ArrayList<>();
-        String[] words = text.split("\\s+");
-        StringBuilder currentLine = new StringBuilder();
-        for (String word : words) {
-            if (fm.stringWidth(currentLine + " " + word) <= maxTextWidth) {
-                if (currentLine.length() > 0) currentLine.append(" ");
-                currentLine.append(word);
-            } else {
-                if (currentLine.length() > 0) lines.add(currentLine.toString());
-                currentLine = new StringBuilder(word);
-            }
-        }
-        if (currentLine.length() > 0) lines.add(currentLine.toString());
-
-        int lineHeight = (int) (fm.getHeight() * 1.15);
-        int totalTextHeight = lines.size() * lineHeight;
-        int startY = (height - totalTextHeight) / 2 + fm.getAscent();
-
-        for (int i = 0; i < lines.size(); i++) {
-            String line = lines.get(i);
-            int textWidth = fm.stringWidth(line);
-            int x = (width - textWidth) / 2;
-            int y = startY + (i * lineHeight);
-
-            g2d.setColor(new Color(0, 0, 0, 35));
-            g2d.drawString(line, x + 2, y + 2);
-
-            g2d.setColor(textColor);
-            g2d.drawString(line, x, y);
-        }
-
-        g2d.dispose();
-        java.io.File output = new java.io.File(outputFileName);
-        ImageIO.write(image, "jpg", output);
-        return output;
+        int idx = (templateId >= 1 && templateId <= 20) ? (templateId - 1) : 0;
+        return createPostcard(prompts[idx], text, outputFileName);
     }
 }
