@@ -132,7 +132,7 @@ public class PostcardMaker {
         String[][] dict = {
             {"thiên sứ", "celestial angel with glowing wings"}, {"ác ma", "dark terrifying demon with horns and glowing eyes"},
             {"ác quỷ", "fearsome demon lord with dark wings and fire"}, {"ma vương", "dark demon king on throne"},
-            {"tiên nữ", "wide full-body cinematic shot of an ethereal fantasy goddess wearing glowing golden celestial robes, radiant aura, epic temple background, no text, no watermark"}, {"tiên", "ethereal fairy goddess"}, {"cây súng", "futuristic sci-fi laser blaster prop, studio lighting"}, {"khẩu súng", "sleek cyberpunk plasma rifle prop"}, {"súng", "futuristic sci-fi blaster weapon, detailed concept art"}, {"thiên thần", "celestial angel with glowing feathered wings"}, {"thiên sứ", "celestial seraph angel with glowing wings"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"bao lì xì", "luxury Lunar New Year money envelope packaging mockup"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
+            {"tiên nữ", "wide full-body cinematic shot from afar of a radiant fantasy goddess of light standing in a grand celestial temple, wearing flowing luminous white and gold silk robes, glowing golden wings and halo, dramatic volumetric light rays, epic fantasy art, 8k, no text, no watermark"}, {"tiên", "ethereal fairy goddess"}, {"cây súng", "futuristic sci-fi laser blaster prop, studio lighting"}, {"khẩu súng", "sleek cyberpunk plasma rifle prop"}, {"súng", "futuristic sci-fi blaster weapon, detailed concept art"}, {"thiên thần", "celestial angel with glowing feathered wings"}, {"thiên sứ", "celestial seraph angel with glowing wings"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"bao lì xì", "luxury Lunar New Year money envelope packaging mockup"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
             {"phượng hoàng", "glowing phoenix bird made of fire"}, {"chiến binh", "armored warrior"},
             {"công chúa", "beautiful royal princess"}, {"hoàng tử", "handsome royal prince"}
         };
@@ -189,7 +189,7 @@ public class PostcardMaker {
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
                 String cfUrl = "https://" + "api." + "cloudflare.com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-                String jsonBody = "{\"prompt\": \"" + enPrompt.replace("\"", "") + "\", \"steps\": 8, \"width\": 1280, \"height\": 768}";
+                String jsonBody = "{\"prompt\": \"" + enPrompt.replace("\"", "") + "\", \"steps\": 8}";
                 HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(cfUrl))
                     .header("Authorization", "Bearer " + cfToken)
