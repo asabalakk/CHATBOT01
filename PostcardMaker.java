@@ -136,7 +136,7 @@ public class PostcardMaker {
         }
         try {
             String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
-            String url = "https://translated.net" + encoded + "&langpair=vi|en";
+            String url = "https://api.mymemory.translated.net/get?q=" + encoded + "&langpair=vi|en";
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("User-Agent", "Mozilla/5.0")
