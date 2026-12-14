@@ -357,6 +357,34 @@ public class PostcardMaker {
         if (img == null) {
             throw new Exception("May chu AI dang qua tai, vui long thu lai sau 10 giay!");
         }
+        // 1. Cat bo 48px mep duoi de xoa sach watermark nguon du phong (neu co)
+        if (img.getHeight() > 200) {
+            img = img.getSubimage(0, 0, img.getWidth(), img.getHeight() - 48);
+        }
+
+        // 2. Dong dau thuong hieu ANGEL AI tinh te o goc duoi ben phai
+        Graphics2D gMark = img.createGraphics();
+        gMark.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        gMark.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        Font markFont = new Font("DejaVu Sans", Font.BOLD, Math.max(16, img.getWidth() / 55));
+        gMark.setFont(markFont);
+        FontMetrics fmMark = gMark.getFontMetrics();
+        String brandText = "ANGEL AI";
+        int padX = 14, padY = 8;
+        int boxW = fmMark.stringWidth(brandText) + padX * 2;
+        int boxH = fmMark.getHeight() + padY;
+        int bx = img.getWidth() - boxW - 18;
+        int by = img.getHeight() - boxH - 18;
+
+        gMark.setColor(new Color(15, 23, 42, 165));
+        gMark.fillRoundRect(bx, by, boxW, boxH, 16, 16);
+        gMark.setColor(new Color(253, 203, 110, 210));
+        gMark.setStroke(new BasicStroke(1.5f));
+        gMark.drawRoundRect(bx, by, boxW, boxH, 16, 16);
+        gMark.setColor(Color.WHITE);
+        gMark.drawString(brandText, bx + padX, by + fmMark.getAscent() + (padY / 2));
+        gMark.dispose();
+
         java.io.File out = new java.io.File(outputFileName);
         ImageIO.write(img, "png", out);
         return out;
