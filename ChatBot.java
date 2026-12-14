@@ -1194,15 +1194,25 @@ String lowerCmd = rawText.toLowerCase();
                 if (lowerCmd.startsWith("/taoanh")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
-                    String prompt = rawText.substring(7).trim();
+                    boolean isEnRaw = rawText.toLowerCase().startsWith("/taoanh_en");
+                    String prompt = isEnRaw ? rawText.substring(10).trim() : rawText.substring(7).trim();
                     if (prompt.isEmpty()) {
-                        sendTelegramMessage(token, chatId, "🎨 Cú pháp vẽ ảnh AI:\n/taoanh [mô tả bức ảnh]\nVí dụ: /taoanh Hoang hon tren bai bien Vung Tau cuc chill");
+                        String menu = "🎨 *CHỌN CHẾ ĐỘ VẼ ẢNH AI (ANH / VIỆT)*\n\n"
+                                    + "🇻🇳 *1. Bản Tiếng Việt (Tự động dịch):*\n"
+                                    + "`/taoanh nữ thần ánh sáng trên bầu trời vàng`\n\n"
+                                    + "🇬🇧 *2. Bản Tiếng Anh (Chuẩn gốc siêu nét):*\n"
+                                    + "`/taoanh_en goddess of light, golden halo, glowing wings`\n\n"
+                                    + "✨ *Mẫu VIP có sẵn (Chạm để copy):*\n"
+                                    + "• `/taoanh_en luxury perfume bottle on water, studio light`\n"
+                                    + "• `/taoanh_en cyberpunk futuristic sports car in neon rain`";
+                        sendTelegramMessage(token, chatId, menu);
                         continue;
                     }
+                    if (isEnRaw) prompt = "[RAW_EN]" + prompt;
                     sendTelegramMessage(token, chatId, "🎨 AI đang vẽ ảnh theo yêu cầu của bạn, vui lòng đợi 5-10 giây...");
                     String fName = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
-                    PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt + "\n🎨 AI hiểu là: " + PostcardMaker.translateViToEn(prompt));
+                    PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt.replace("[RAW_EN]", "") + "\n🎨 AI hiểu là: " + PostcardMaker.translateViToEn(prompt));
                     imgFile.delete(); FREE_EDITS.put(chatId, "IMG|3|" + prompt); sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho ảnh này! Gõ /sua <chi tiết cần sửa> (VD: /sua thêm ánh sáng vàng rực rỡ) để AI vẽ lại ngay.");
                 } catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
@@ -1594,7 +1604,8 @@ return sb.toString();
             try {
                 String lower = rawCmd.trim().toLowerCase();
                 if (lower.startsWith("/taoanh")) {
-                    String prompt = rawCmd.substring(7).trim();
+                    boolean isEnOrder = lower.startsWith("/taoanh_en");
+                    String prompt = isEnOrder ? "[RAW_EN]" + rawCmd.substring(10).trim() : rawCmd.substring(7).trim();
                     String fName = "paid_ai_" + orderCode + ".png";
                     java.io.File f = PostcardMaker.createPureAiImage(prompt, fName);
                     PostcardMaker.sendTelegramPhoto(token, customerId, f, "✨ Tác phẩm AI hoàn chỉnh của đơn #" + orderCode + " (" + prompt + ")");

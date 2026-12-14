@@ -128,6 +128,7 @@ public class PostcardMaker {
     }
 
     public static String translateViToEn(String text) {
+        if (text != null && text.startsWith("[RAW_EN]")) return text.substring(8).trim() + ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k, no text, no watermark";
         if (text == null || text.trim().isEmpty()) return "";
         String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
         String extra = ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k";
