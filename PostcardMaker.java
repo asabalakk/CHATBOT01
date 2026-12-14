@@ -304,20 +304,21 @@ public class PostcardMaker {
             bgPrompt = promptText.substring(8).trim();
         } else if (promptText != null && !promptText.trim().isEmpty()) {
             try {
-                String analyzerPrompt = "Phan tich yeu cau ve anh cua khach Viet Nam va tra ve DUNG 2 dong sau (khong giai thich them):\n"
-                        + "BG_EN: <dich phan mo ta canh vat, nhan vat, phong cach sang tieng Anh chi tiet de ve tranh AI, luon them ', no text, no letters, no watermark' o cuoi>\n"
-                        + "VI_TEXT: <giu nguyen 100% phan chu/loi chuc/ten rieng tieng Viet khach muon ghi len anh; neu khach khong yeu cau ghi chu len anh thi ghi dung tu NONE>\n\n"
-                        + "Yeu cau khach: " + promptText;
+                String analyzerPrompt = "Analyze this Vietnamese image request and output ONLY 2 lines in plain text (no markdown, no bold stars):\n"
+                        + "BG_EN: <translate ONLY the visual scene/subject into rich descriptive English for AI image generation, ending with ', no text, no letters, no watermark'>\n"
+                        + "VI_TEXT: <if the user explicitly asks to write/overlay text on the image (e.g., 'ghi chữ...', 'viết chữ...', 'chữ...', or text in quotes), output that exact Vietnamese text; otherwise output NONE>\n\n"
+                        + "User request: " + promptText;
                 String parsed = ChatBot.askGemini(analyzerPrompt, null);
                 if (parsed != null) {
                     for (String line : parsed.split("\n")) {
-                        String trimLine = line.trim();
-                        if (trimLine.startsWith("BG_EN:")) {
-                            bgPrompt = trimLine.substring(6).trim();
-                        } else if (trimLine.startsWith("VI_TEXT:")) {
-                            String extracted = trimLine.substring(8).trim();
-                            if (!extracted.equalsIgnoreCase("NONE") && !extracted.equalsIgnoreCase("KHONG_CO")) {
-                                viOverlayText = extracted.replaceAll("^[\\\"]|[\\\"]$", "").trim();
+                        String cleanLine = line.replace("*", "").trim();
+                        if (cleanLine.startsWith("BG_EN:")) {
+                            String enVal = cleanLine.substring(6).trim();
+                            if (!enVal.isEmpty()) bgPrompt = enVal;
+                        } else if (cleanLine.startsWith("VI_TEXT:")) {
+                            String viVal = cleanLine.substring(8).trim();
+                            if (!viVal.equalsIgnoreCase("NONE") && !viVal.equalsIgnoreCase("KHONG_CO") && !viVal.isEmpty()) {
+                                viOverlayText = viVal.replaceAll("^[\\\"]|[\\\"]$", "").trim();
                             }
                         }
                     }
@@ -354,7 +355,6 @@ public class PostcardMaker {
             int boxX = (w - boxW) / 2;
             int boxY = h - boxH - (int)(h * 0.05);
 
-            // Nen bang kinh mo sang trong o phan duoi anh
             g.setColor(new Color(15, 23, 42, 185));
             g.fillRoundRect(boxX, boxY, boxW, boxH, 30, 30);
 
