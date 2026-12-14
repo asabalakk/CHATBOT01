@@ -343,7 +343,7 @@ public class PostcardMaker {
 
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
         if (img == null) {
-            String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + ", wearing modest full clothing, fully dressed, safe for work, highly detailed, 8k masterpiece";
+            String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + "" + (enPrompt.contains("no people") ? "" : ", wearing modest full clothing, fully dressed") + ", safe for work, highly detailed, 8k masterpiece";
             String[] models = {"flux", "flux-realism", "turbo"};
             for (int i = 0; i < models.length; i++) {
                 try {
