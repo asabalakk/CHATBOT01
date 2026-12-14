@@ -1303,6 +1303,16 @@ sendTelegramMessage(token, chatId, editTip);
                     String[] parts = content.split("\\|", 2);
                     bgTheme = parts[0].trim();
                     wish = parts[1].trim();
+                } else {
+                    try {
+                        String aiPrompt = "Analyze this postcard request: '" + content + "'. Reply in strictly ONE line with format: English visual background description | Short catchy postcard text/greeting in the SAME language as the user request (max 12 words). No extra text.";
+                        String aiRes = askGemini(aiPrompt);
+                        if (aiRes != null && aiRes.contains("|")) {
+                            String[] aiParts = aiRes.split("\\|", 2);
+                            bgTheme = aiParts[0].trim();
+                            wish = aiParts[1].trim().replace("\"", "");
+                        }
+                    } catch (Exception ignored) {}
                 }
                     String wish = parts[1].trim();
                     sendTelegramMessage(token, chatId, "⏳ Đang vẽ ảnh nền nghệ thuật và thiết kế Postcard cho bạn, vui lòng đợi 5-10 giây...");
