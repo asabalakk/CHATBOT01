@@ -154,6 +154,7 @@ public class ChatBot {
             sendTelegramMessage(token, ADMIN_ID, "🔗 VIRAL REFERRAL: Khách [" + inviterId + "] mời thành công [" + buyerId + "] mua đơn #" + orderCode + " -> Đã tự thưởng +1 lượt thiết kế 24h!");
         }
     }
+    private static final java.util.Map<String, Integer> TEMPLATE_STEP_STATE = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Set<String> USED_BILLS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     static {
         try {
@@ -1335,7 +1336,50 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
 } else if (lowerCmd.startsWith("/đặtvip") || lowerCmd.startsWith("/đặt vip")) {
     rawText = "/datvip " + (rawText.contains(" ") ? rawText.substring(rawText.lastIndexOf(" ") + 1) : "1");
 }
-if (rawText.trim().equalsIgnoreCase("/spamlog") && chatId.equals(ADMIN_ID)) {
+
+        // --- LUONG TAO THIEP 2 BUOC TU 10 MAU PHOI ---
+        String cleanInput = rawText.trim();
+        if (lowerCmd.equals("/thiep") || lowerCmd.equals("/postcard") || lowerCmd.equals("/mau")) {
+            TEMPLATE_STEP_STATE.remove(chatId);
+            String menu = "🎨 *CHỌN MẪU THIỆP (Bấm số từ 1 đến 10):*\n\n" +
+                          "1. Chúc mừng sinh nhật\n" +
+                          "2. Chúc mừng năm mới\n" +
+                          "3. Chúc sức khỏe\n" +
+                          "4. Chúc mừng đám cưới\n" +
+                          "5. Cảm ơn\n" +
+                          "6. Chia buồn\n" +
+                          "7. Chúc mừng khai trương\n" +
+                          "8. Chúc mừng 8/3, 20/10\n" +
+                          "9. Postcard con mèo, con chó\n" +
+                          "10. Postcard hoa\n\n" +
+                          "👉 *Cô/Anh/Chị nhắn số (ví dụ: 1) để chọn mẫu nhé!*";
+            sendTelegramMessage(token, chatId, menu);
+            continue;
+        }
+
+        if (!TEMPLATE_STEP_STATE.containsKey(chatId) && cleanInput.matches("^(10|[1-9])$")) {
+            int chosen = Integer.parseInt(cleanInput);
+            TEMPLATE_STEP_STATE.put(chatId, chosen);
+            sendTelegramMessage(token, chatId, "✅ Đã chọn *mẫu số " + chosen + "*.\n✍️ Cô/Anh/Chị muốn ghi chữ gì lên thiệp ạ?");
+            continue;
+        }
+
+        if (TEMPLATE_STEP_STATE.containsKey(chatId) && !cleanInput.startsWith("/")) {
+            int tplId = TEMPLATE_STEP_STATE.remove(chatId);
+            sendTelegramMessage(token, chatId, "⏳ Đang viết chữ lên mẫu số " + tplId + ", đợi em một xíu...");
+            try {
+                String outName = "tpl_" + chatId + "_" + System.currentTimeMillis() + ".jpg";
+                java.io.File card = PostcardMaker.createFromTemplate(tplId, cleanInput, outName);
+                PostcardMaker.sendTelegramPhoto(token, chatId, card, "🎉 Thiệp của Cô/Anh/Chị đây ạ! Gõ /thiep để làm mẫu khác.");
+                card.delete();
+            } catch (Exception e) {
+                sendTelegramMessage(token, chatId, "❌ Lỗi tạo thiệp: " + e.getMessage());
+            }
+            continue;
+        }
+        // --- KET THUC LUONG 2 BUOC ---
+
+        if (rawText.trim().equalsIgnoreCase("/spamlog") && chatId.equals(ADMIN_ID)) {
     if (SPAM_LOGS.isEmpty()) {
         sendTelegramMessage(token, chatId, "✅ Hệ thống sạch sẽ, chưa ghi nhận khách nào spam!");
     } else {
