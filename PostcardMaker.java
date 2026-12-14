@@ -159,27 +159,25 @@ public class PostcardMaker {
                 }
             }
         } catch (Exception e) { System.err.println("[GEMINI EX]: " + e.getMessage()); }
-        for (String[] kv : dict) {
-            text = text.replace(kv[0], kv[1]).replace(kv[0].toUpperCase(), kv[1]);
-            String cap = kv[0].substring(0, 1).toUpperCase() + kv[0].substring(1);
-            text = text.replace(cap, kv[1]);
-        }
         try {
-            String url = "https://" + "translate." + "googleapis.com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + URLEncoder.encode(text, StandardCharsets.UTF_8);
-            HttpRequest req = HttpRequest.newBuilder().uri(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build();
-            HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
-            if (resp.statusCode() == 200) {
-                String b = resp.body();
-                java.util.regex.Matcher mt = java.util.regex.Pattern.compile("\\[\\[\\[\\\"([^\\\"]+)\\\"").matcher(b); if (mt.find()) return mt.group(1); int st = -999;
-                if (st != -1) {
-                    st += 4;
-                    int en = b.indexOf("\"", st);
-                    if (en > st) return b.substring(st, en);
+            String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
+            String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
+            String mmUrl = "https://translated.net" + encoded + "&langpair=vi|en";
+            HttpRequest mmReq = HttpRequest.newBuilder().uri(URI.create(mmUrl)).timeout(Duration.ofSeconds(10)).GET().build();
+            HttpResponse<String> mmResp = CLIENT.send(mmReq, HttpResponse.BodyHandlers.ofString());
+            if (mmResp.statusCode() == 200) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"translatedText\":\\s*\"((?:\\\\.|[^\\\"])*)\"").matcher(mmResp.body());
+                if (m.find()) {
+                    String en = m.group(1).replace("\\\"", "\"").trim();
+                    if (!en.isEmpty() && !en.toLowerCase().contains("mymemory")) {
+                        String finalPrompt = en + ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k, no text, no watermark";
+                        System.out.println("[MYMEMORY TRANSLATED]: " + finalPrompt);
+                        return finalPrompt;
+                    }
                 }
             }
-        } catch (Exception ignored) {}
-        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
-            .replaceAll("\\p{InCombiningDiacriticalMarks}+", "").replace("đ", "d").replace("Đ", "D");
+        } catch (Exception e) { System.err.println("[MYMEMORY EX]: " + e.getMessage()); }
+        return text + ", cinematic wide shot, highly detailed, masterpiece, 8k, no text, no watermark";
     }
 
     public static BufferedImage generateAiBackground(String promptText) {
