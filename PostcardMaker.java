@@ -33,6 +33,31 @@ public class PostcardMaker {
         String cleanPrompt = bgPrompt.replaceAll("[\\r\\n\"\\']", " ").replaceAll("\\s+", " ").trim();
         if (cleanPrompt.length() > 140) cleanPrompt = cleanPrompt.substring(0, 140);
         bgImage = generateAiBackground(cleanPrompt);
+        if (bgImage == null) {
+            try {
+                String kw = URLEncoder.encode(cleanPrompt, StandardCharsets.UTF_8);
+                HttpRequest req = HttpRequest.newBuilder()
+                        .uri(URI.create("https://pollinations.ai" + kw + "?width=1024&height=768&nologo=true"))
+                        .timeout(Duration.ofSeconds(15))
+                        .GET().build();
+                HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
+                if (resp.statusCode() == 200 && resp.body() != null && resp.body().length > 1000) {
+                    bgImage = ImageIO.read(new ByteArrayInputStream(resp.body()));
+                }
+            } catch (Exception ignored) {}
+        }
+        if (bgImage == null) {
+            try {
+                HttpRequest req2 = HttpRequest.newBuilder()
+                        .uri(URI.create("https://picsum.photos"))
+                        .timeout(Duration.ofSeconds(10))
+                        .GET().build();
+                HttpResponse<byte[]> resp2 = CLIENT.send(req2, HttpResponse.BodyHandlers.ofByteArray());
+                if (resp2.statusCode() == 200) {
+                    bgImage = ImageIO.read(new ByteArrayInputStream(resp2.body()));
+                }
+            } catch (Exception ignored) {}
+        }
 
         // 2. Tạo khung vẽ Postcard
         BufferedImage postcard = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
