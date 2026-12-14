@@ -162,7 +162,7 @@ public class PostcardMaker {
         try {
             String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
             String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
-            String mmUrl = "https://translated.net" + encoded + "&langpair=vi|en";
+            String mmUrl = "https://api.mymemory.translated.net/get?q=" + encoded + "&langpair=vi|en";
             HttpRequest mmReq = HttpRequest.newBuilder().uri(URI.create(mmUrl)).timeout(Duration.ofSeconds(10)).GET().build();
             HttpResponse<String> mmResp = CLIENT.send(mmReq, HttpResponse.BodyHandlers.ofString());
             if (mmResp.statusCode() == 200) {
