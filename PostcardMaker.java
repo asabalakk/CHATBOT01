@@ -499,145 +499,71 @@ public class PostcardMaker {
     
 
 
+    
+
+
     public static void ensureSingleTemplate(int id) {
         System.setProperty("java.awt.headless", "true");
         java.io.File dir = new java.io.File("templates");
         if (!dir.exists()) dir.mkdirs();
         java.io.File f = new java.io.File("templates/" + id + ".jpg");
+        if (f.exists() && f.length() > 5000) return;
 
-        java.awt.Color[][] themes = {
-            {new java.awt.Color(255, 223, 186), new java.awt.Color(255, 179, 186), new java.awt.Color(214, 48, 49)},
-            {new java.awt.Color(214, 48, 49),   new java.awt.Color(253, 203, 110), new java.awt.Color(214, 48, 49)},
-            {new java.awt.Color(129, 236, 236), new java.awt.Color(85, 239, 196),  new java.awt.Color(0, 148, 50)},
-            {new java.awt.Color(255, 240, 245), new java.awt.Color(255, 182, 193), new java.awt.Color(232, 67, 147)},
-            {new java.awt.Color(255, 250, 205), new java.awt.Color(255, 228, 181), new java.awt.Color(225, 112, 85)},
-            {new java.awt.Color(223, 230, 233), new java.awt.Color(178, 190, 195), new java.awt.Color(45, 52, 54)},
-            {new java.awt.Color(255, 118, 117), new java.awt.Color(253, 203, 110), new java.awt.Color(214, 48, 49)},
-            {new java.awt.Color(253, 121, 168), new java.awt.Color(255, 234, 167), new java.awt.Color(214, 48, 49)},
-            {new java.awt.Color(255, 234, 167), new java.awt.Color(250, 177, 160), new java.awt.Color(211, 84, 0)},
-            {new java.awt.Color(224, 247, 250), new java.awt.Color(248, 187, 208), new java.awt.Color(173, 20, 87)},
-            {new java.awt.Color(248, 165, 194), new java.awt.Color(247, 143, 179), new java.awt.Color(196, 69, 105)},
-            {new java.awt.Color(116, 185, 255), new java.awt.Color(162, 155, 254), new java.awt.Color(9, 132, 227)},
-            {new java.awt.Color(255, 234, 167), new java.awt.Color(129, 236, 236), new java.awt.Color(0, 148, 50)},
-            {new java.awt.Color(255, 221, 225), new java.awt.Color(238, 156, 167), new java.awt.Color(214, 48, 49)},
-            {new java.awt.Color(162, 155, 254), new java.awt.Color(253, 121, 168), new java.awt.Color(108, 92, 231)},
-            {new java.awt.Color(214, 48, 49),   new java.awt.Color(0, 148, 50),    new java.awt.Color(214, 48, 49)},
-            {new java.awt.Color(25, 42, 86),    new java.awt.Color(251, 197, 49),  new java.awt.Color(225, 177, 44)},
-            {new java.awt.Color(223, 249, 251), new java.awt.Color(199, 236, 238), new java.awt.Color(34, 166, 179)},
-            {new java.awt.Color(255, 107, 129), new java.awt.Color(255, 165, 2),   new java.awt.Color(232, 67, 147)},
-            {new java.awt.Color(130, 204, 221), new java.awt.Color(250, 211, 144), new java.awt.Color(10, 61, 98)}
-        };
-        String[] headers = {
-            "HAPPY BIRTHDAY", "CHÚC MỪNG NĂM MỚI", "CHÚC SỨC KHỎE", "HAPPY WEDDING",
-            "XIN CHÂN THÀNH CẢM ƠN", "THÀNH KÍNH PHÂN ƯU", "KHAI TRƯƠNG HỒNG PHÁT", "CHÚC MỪNG NGÀY PHỤ NỮ",
-            "GỬI NGƯỜI BẠN NHỎ ĐÁNG YÊU", "THƯƠNG TẶNG BẠN", "KỶ NIỆM NGÀY CƯỚI", "CHÚC MỪNG TỐT NGHIỆP",
-            "MỪNG TÂN GIA NHÀ MỚI", "MỪNG ĐẦY THÁNG / THÔI NÔI", "TRI ÂN THẦY CÔ 20/11", "MERRY CHRISTMAS",
-            "VUI TẾT TRUNG THU", "LỜI XIN LỖI CHÂN THÀNH", "GỬI NGƯỜI THƯƠNG", "CHÀO NGÀY MỚI TỐT LÀNH"
+        String[] prompts = {
+            "Luxury aesthetic watercolor birthday greeting card background, pastel balloons, delicate floral border, golden bokeh lights, soft cream center space, no text, no letters, 8k",
+            "Vietnamese Lunar New Year Tet greeting card background, blooming yellow apricot blossoms and pink peach flowers, red silk lanterns, golden sparkles, clean center, no text, no letters",
+            "Peaceful wellness greeting card background, fresh green lotus leaves, morning dew drops, soft sunlight rays, serene pastel aesthetic, clean center space, no text, no letters",
+            "Romantic luxury wedding greeting card background, white and blush pink roses, golden rings motif on border, soft silk drapery, dreamy watercolor, clean center, no text, no letters",
+            "Elegant thank you greeting card background, warm golden sunlight, wildflowers and eucalyptus leaves frame, soft cream paper texture, clean center space, no text, no letters",
+            "Solemn minimalist sympathy condolence card background, white lilies and gentle rain droplets on soft silver grey watercolor, peaceful, clean center space, no text, no letters",
+            "Grand opening celebration card background, vibrant red and gold luxury background, festive golden confetti, auspicious peonies frame, clean center space, no text, no letters",
+            "International Womens Day greeting card background, lush pastel pink peonies, roses and butterflies watercolor border, soft romantic glow, clean center space, no text, no letters",
+            "Adorable cute kawaii cat and puppy illustration greeting card background, soft pastel clouds, paw prints border, warm cozy watercolor art, clean center space, no text, no letters",
+            "Artistic botanical floral greeting card background, blooming cherry blossoms, lavender and wildflowers frame on soft cream watercolor paper, clean center space, no text, no letters",
+            "Romantic wedding anniversary card background, starry twilight sky, glowing fairy lights, red roses border, dreamy watercolor aesthetic, clean center space, no text, no letters",
+            "Inspiring graduation greeting card background, blue and gold watercolor sky, subtle confetti, laurel wreath border, bright hopeful atmosphere, clean center space, no text, no letters",
+            "Warm housewarming greeting card background, cozy sunlit garden cottage border, blooming sunflowers and green vines watercolor, clean center space, no text, no letters",
+            "Sweet baby milestone celebration card background, cute pastel teddy bear, soft clouds, stars and moon watercolor border, gentle cream center, no text, no letters",
+            "Vietnamese Teachers Day greeting card background, delicate red and pink carnations, subtle golden sparkles, warm nostalgic watercolor border, clean center space, no text, no letters",
+            "Cozy magical Christmas greeting card background, pine branches, red berries, golden bells and soft falling snow border, warm bokeh lights, clean center space, no text, no letters",
+            "Enchanting Mid-Autumn Festival greeting card background, glowing full moon, traditional colorful lanterns, starry night blue and gold watercolor, clean center space, no text, no letters",
+            "Gentle heartfelt apology card background, soft pastel blue forget-me-not flowers, delicate watercolor wash, peaceful calming aesthetic, clean center space, no text, no letters",
+            "Passionate romantic love confession card background, floating glowing hearts, pink sunset clouds, soft rose petals border, dreamy aesthetic, clean center space, no text, no letters",
+            "Dreamy good morning and good night greeting card background, pastel sunrise and starry crescent moon blend, soft clouds, serene watercolor, clean center space, no text, no letters"
         };
 
         int idx = (id >= 1 && id <= 20) ? (id - 1) : 0;
         try {
-            int w = 800, h = 800;
-            java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
-            java.awt.Graphics2D g = img.createGraphics();
+            java.awt.image.BufferedImage bg = generateAiBackground(prompts[idx]);
+            int w = bg.getWidth();
+            int h = bg.getHeight();
+            java.awt.Graphics2D g = bg.createGraphics();
             g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
 
-            java.awt.Color[] c = themes[idx];
-            g.setPaint(new java.awt.GradientPaint(0, 0, c[0], w, h, c[1]));
-            g.fillRect(0, 0, w, h);
+            // Lop khung kinh mo trang thanh lich o giua de chu luon ro net
+            int marginX = (int)(w * 0.12);
+            int marginY = (int)(h * 0.16);
+            g.setColor(new java.awt.Color(255, 255, 255, 195));
+            g.fillRoundRect(marginX, marginY, w - marginX * 2, h - marginY * 2, 40, 40);
 
-            g.setColor(new java.awt.Color(255, 255, 255, 215));
-            g.fillRoundRect(45, 45, w - 90, h - 90, 45, 45);
-            g.setColor(c[2]);
-            g.setStroke(new java.awt.BasicStroke(5));
-            g.drawRoundRect(58, 58, w - 116, h - 116, 35, 35);
-
-            int cx = w / 2, cy = 155;
-            if (id == 9) {
-                g.setColor(new java.awt.Color(243, 156, 18));
-                g.fillPolygon(new int[]{cx - 85, cx - 75, cx - 50}, new int[]{cy - 15, cy - 45, cy - 22}, 3);
-                g.fillPolygon(new int[]{cx - 15, cx - 25, cx - 50}, new int[]{cy - 15, cy - 45, cy - 22}, 3);
-                g.fillOval(cx - 85, cy - 25, 70, 55);
-                g.setColor(java.awt.Color.WHITE);
-                g.fillOval(cx - 68, cy - 8, 10, 10);
-                g.fillOval(cx - 42, cy - 8, 10, 10);
-                g.setColor(java.awt.Color.DARK_GRAY);
-                g.fillOval(cx - 65, cy - 6, 5, 5);
-                g.fillOval(cx - 39, cy - 6, 5, 5);
-                g.setColor(java.awt.Color.PINK);
-                g.fillOval(cx - 54, cy + 5, 8, 6);
-
-                g.setColor(new java.awt.Color(160, 100, 60));
-                g.fillOval(cx + 15, cy - 25, 70, 55);
-                g.fillOval(cx + 5, cy - 20, 20, 42);
-                g.fillOval(cx + 75, cy - 20, 20, 42);
-                g.setColor(java.awt.Color.WHITE);
-                g.fillOval(cx + 32, cy - 8, 10, 10);
-                g.fillOval(cx + 58, cy - 8, 10, 10);
-                g.setColor(java.awt.Color.BLACK);
-                g.fillOval(cx + 35, cy - 6, 5, 5);
-                g.fillOval(cx + 61, cy - 6, 5, 5);
-                g.fillOval(cx + 45, cy + 4, 10, 8);
-            } else if (id == 4 || id == 11 || id == 18 || id == 19) {
-                g.setColor(new java.awt.Color(232, 67, 147));
-                g.fillOval(cx - 32, cy - 25, 34, 34);
-                g.fillOval(cx - 2, cy - 25, 34, 34);
-                g.fillPolygon(new int[]{cx - 32, cx + 32, cx}, new int[]{cy - 5, cy - 5, cy + 32}, 3);
-            } else if (id == 1 || id == 14) {
-                g.setColor(new java.awt.Color(255, 118, 117));
-                g.fillRoundRect(cx - 45, cy - 5, 90, 35, 10, 10);
-                g.setColor(new java.awt.Color(253, 203, 110));
-                g.fillRoundRect(cx - 30, cy - 28, 60, 25, 8, 8);
-                g.setColor(java.awt.Color.WHITE);
-                g.fillRect(cx - 3, cy - 45, 6, 17);
-                g.setColor(java.awt.Color.ORANGE);
-                g.fillOval(cx - 5, cy - 56, 10, 13);
-            } else if (id == 2 || id == 7 || id == 8 || id == 10 || id == 15) {
-                g.setColor(c[2]);
-                for (int a = 0; a < 5; a++) {
-                    double rad = Math.toRadians(a * 72);
-                    int px = cx + (int)(Math.cos(rad) * 22) - 16;
-                    int py = cy + (int)(Math.sin(rad) * 22) - 16;
-                    g.fillOval(px, py, 32, 32);
-                }
-                g.setColor(new java.awt.Color(253, 203, 110));
-                g.fillOval(cx - 14, cy - 14, 28, 28);
-            } else if (id == 16) {
-                g.setColor(new java.awt.Color(0, 148, 50));
-                g.fillPolygon(new int[]{cx, cx - 35, cx + 35}, new int[]{cy - 40, cy - 5, cy - 5}, 3);
-                g.fillPolygon(new int[]{cx, cx - 45, cx + 45}, new int[]{cy - 20, cy + 20, cy + 20}, 3);
-                g.setColor(new java.awt.Color(121, 85, 72));
-                g.fillRect(cx - 8, cy + 20, 16, 16);
-                g.setColor(java.awt.Color.ORANGE);
-                g.fillOval(cx - 8, cy - 48, 16, 16);
-            } else if (id == 17 || id == 20) {
-                g.setColor(new java.awt.Color(253, 203, 110));
-                g.fillOval(cx - 30, cy - 30, 60, 60);
-            } else if (id == 12 || id == 13) {
-                g.setColor(c[2]);
-                g.fillPolygon(new int[]{cx, cx - 45, cx + 45}, new int[]{cy - 35, cy, cy}, 3);
-                g.fillRect(cx - 30, cy, 60, 32);
-            } else {
-                g.setColor(c[2]);
-                g.fillOval(cx - 26, cy - 26, 26, 26);
-                g.fillOval(cx, cy - 26, 26, 26);
-                g.fillOval(cx - 26, cy, 26, 26);
-                g.fillOval(cx, cy, 26, 26);
-            }
-
-            g.setColor(c[2]);
-            g.setFont(new java.awt.Font("DejaVu Sans", java.awt.Font.BOLD, 24));
-            java.awt.FontMetrics fmH = g.getFontMetrics();
-            String hText = headers[idx];
-            g.drawString(hText, (w - fmH.stringWidth(hText)) / 2, cy + 72);
-
-            g.setStroke(new java.awt.BasicStroke(2));
-            g.drawLine(cx - 120, h - 120, cx + 120, h - 120);
+            g.setColor(new java.awt.Color(212, 175, 55, 180));
+            g.setStroke(new java.awt.BasicStroke(3));
+            g.drawRoundRect(marginX + 8, marginY + 8, w - (marginX + 8) * 2, h - (marginY + 8) * 2, 32, 32);
 
             g.dispose();
-            javax.imageio.ImageIO.write(img, "jpg", f);
+            javax.imageio.ImageIO.write(bg, "jpg", f);
+            System.out.println("AI da ve xong mau so " + id);
         } catch (Throwable e) {
             e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("gen_all")) {
+            for (int i = 1; i <= 20; i++) {
+                System.out.println("Dang goi AI ve mau " + i + "/20...");
+                ensureSingleTemplate(i);
+            }
         }
     }
 
