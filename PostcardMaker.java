@@ -297,7 +297,35 @@ public class PostcardMaker {
     }
 
     public static java.io.File createPureAiImage(String promptText, String outputFileName) throws Exception {
-        BufferedImage img = generateAiBackground(promptText);
+        String bgPrompt = promptText;
+        String viOverlayText = "";
+
+        if (promptText != null && promptText.startsWith("[RAW_EN]")) {
+            bgPrompt = promptText.substring(8).trim();
+        } else if (promptText != null && !promptText.trim().isEmpty()) {
+            try {
+                String analyzerPrompt = "Phan tich yeu cau ve anh cua khach Viet Nam va tra ve DUNG 2 dong sau (khong giai thich them):\n"
+                        + "BG_EN: <dich phan mo ta canh vat, nhan vat, phong cach sang tieng Anh chi tiet de ve tranh AI, luon them ', no text, no letters, no watermark' o cuoi>\n"
+                        + "VI_TEXT: <giu nguyen 100% phan chu/loi chuc/ten rieng tieng Viet khach muon ghi len anh; neu khach khong yeu cau ghi chu len anh thi ghi dung tu NONE>\n\n"
+                        + "Yeu cau khach: " + promptText;
+                String parsed = ChatBot.askGemini(analyzerPrompt, null);
+                if (parsed != null) {
+                    for (String line : parsed.split("\n")) {
+                        String trimLine = line.trim();
+                        if (trimLine.startsWith("BG_EN:")) {
+                            bgPrompt = trimLine.substring(6).trim();
+                        } else if (trimLine.startsWith("VI_TEXT:")) {
+                            String extracted = trimLine.substring(8).trim();
+                            if (!extracted.equalsIgnoreCase("NONE") && !extracted.equalsIgnoreCase("KHONG_CO")) {
+                                viOverlayText = extracted.replaceAll("^[\\\"]|[\\\"]$", "").trim();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
+        BufferedImage img = generateAiBackground(bgPrompt);
         if (img == null) {
             img = new BufferedImage(1024, 768, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = img.createGraphics();
@@ -305,6 +333,47 @@ public class PostcardMaker {
             g.fillRect(0, 0, 1024, 768);
             g.dispose();
         }
+
+        if (!viOverlayText.isEmpty()) {
+            int w = img.getWidth();
+            int h = img.getHeight();
+            Graphics2D g = img.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int fontSize = Math.max(28, w / 24);
+            Font font = new Font("DejaVu Sans", Font.BOLD, fontSize);
+            g.setFont(font);
+            FontMetrics fm = g.getFontMetrics();
+
+            int maxTextW = (int)(w * 0.80);
+            java.util.List<String> lines = wrapBannerText(viOverlayText, fm, maxTextW);
+            int lineH = fm.getHeight();
+            int boxH = lines.size() * lineH + 36;
+            int boxW = (int)(w * 0.88);
+            int boxX = (w - boxW) / 2;
+            int boxY = h - boxH - (int)(h * 0.05);
+
+            // Nen bang kinh mo sang trong o phan duoi anh
+            g.setColor(new Color(15, 23, 42, 185));
+            g.fillRoundRect(boxX, boxY, boxW, boxH, 30, 30);
+
+            g.setColor(new Color(253, 203, 110, 210));
+            g.setStroke(new BasicStroke(2.5f));
+            g.drawRoundRect(boxX + 3, boxY + 3, boxW - 6, boxH - 6, 26, 26);
+
+            int currY = boxY + 22 + fm.getAscent();
+            for (String line : lines) {
+                int tx = (w - fm.stringWidth(line)) / 2;
+                g.setColor(new Color(0, 0, 0, 180));
+                g.drawString(line, tx + 2, currY + 2);
+                g.setColor(Color.WHITE);
+                g.drawString(line, tx, currY);
+                currY += lineH;
+            }
+            g.dispose();
+        }
+
         java.io.File out = new java.io.File(outputFileName);
         ImageIO.write(img, "png", out);
         return out;
