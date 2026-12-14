@@ -1381,12 +1381,18 @@ sendTelegramMessage(token, ADMIN_ID, sb.toString());
 continue;
 }
 if (rawText.startsWith("/start muavip") || rawText.equalsIgnoreCase("/muavip")) {
-    String msg = "👑 BẢNG GIÁ NÂNG CẤP VIP (CHAT & TẠO ẢNH KHÔNG GIỚI HẠN)\n\n"
-               + "🔹 Gói VIP 24 Giờ: 15.000đ (Gõ /datvip 1)\n"
-               + "🔹 Gói VIP 7 Ngày: 50.000đ (Gõ /datvip 7)\n"
-               + "🔹 Gói VIP 30 Ngày: 150.000đ (Gõ /datvip 30)\n\n"
-               + "👉 Chọn gói muốn mua bằng cách gõ lệnh tương ứng (VD: /datvip 1) để nhận mã QR thanh toán và lấy mã kích hoạt tự động!";
-    sendTelegramMessage(token, chatId, msg);
+    String msg = EN_USERS.contains(chatId)
+                           ? "👑 VIP UPGRADE PRICING (UNLIMITED CHAT & AI ART)\n\n"
+                             + "🔹 24-Hour VIP Pass: 15,000 VND (Type /datvip 1)\n"
+                             + "🔹 7-Day VIP Pass: 50,000 VND (Type /datvip 7)\n"
+                             + "🔹 30-Day VIP Pass: 150,000 VND (Type /datvip 30)\n\n"
+                             + "👉 Choose a package by typing the corresponding command (e.g. /datvip 1) to receive your payment QR code and instant auto-activation!"
+                           : "👑 BẢNG GIÁ NÂNG CẤP VIP (CHAT & TẠO ẢNH KHÔNG GIỚI HẠN)\n\n"
+                             + "🔹 Gói VIP 24 Giờ: 15.000đ (Gõ /datvip 1)\n"
+                             + "🔹 Gói VIP 7 Ngày: 50.000đ (Gõ /datvip 7)\n"
+                             + "🔹 Gói VIP 30 Ngày: 150.000đ (Gõ /datvip 30)\n\n"
+                             + "👉 Chọn gói muốn mua bằng cách gõ lệnh tương ứng (VD: /datvip 1) để nhận mã QR thanh toán và lấy mã kích hoạt tự động!";
+                sendTelegramMessage(token, chatId, msg);
     continue;
 }
 if (rawText.trim().equalsIgnoreCase("/hopdong") || rawText.trim().equalsIgnoreCase("/dieukhoan")) {
@@ -1465,12 +1471,21 @@ if (rawText.trim().equalsIgnoreCase("/datvip")) {
     String acc = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "";
                 String bName = System.getenv("BANK_NAME") != null ? System.getenv("BANK_NAME") : "";
                 String qrUrl = "https://" + "img." + "vietqr.io/image/MB-" + acc + "-compact2.png?amount=" + tien + "&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + maDon;
-                String msg = "✅ ĐÃ TẠO ĐƠN MUA " + tenGoi.toUpperCase() + "\n"
-                    + "• Mã đơn hàng: " + maDon + "\n"
-                    + "• Số tiền: " + tien + "đ\n"
-                    + "• Nội dung CK bắt buộc: " + maDon + "\n"
-                    + (bName.isEmpty() ? "" : "• Chủ TK: " + bName + "\n")
-                    + "\n📸 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động kiểm duyệt 4 tiêu chí và CẤP QUYỀN VIP NGAY LẬP TỨC sau 3 giây!\n\n🔥 ƯU ĐÃI NÂNG CẤP: Mua 3 gói VIP 24h tặng thêm 1 gói (4 ngày chỉ 45.000đ) — Gõ /datvip 3 để nhận ưu đãi ngay!\n⚠️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
+                String msg = EN_USERS.contains(chatId)
+                           ? "👑 VIP ORDER CREATED: " + tenGoi.toUpperCase() + "\n"
+                             + "• Order ID: " + maDon + "\n"
+                             + "• Amount: " + tien + " VND\n"
+                             + "• Required Transfer Memo: " + maDon + "\n"
+                             + (bName.isEmpty() ? "" : "• Account Holder: " + bName + "\n")
+                             + "\n📲 INSTRUCTIONS: Simply scan the QR code above to pay, then SEND A SCREENSHOT OF THE RECEIPT directly into this chat. Our AI Accountant will auto-approve against 4 criteria and ACTIVATE YOUR VIP IMMEDIATELY in 3 seconds!\n\n"
+                             + "🎁 UPGRADE BONUS: Buy 3 x 24h VIP passes and get 1 FREE (4 days for only 45,000 VND) – Type /datvip 3 to claim!\n⚠️ Note: By paying, you agree to our Service Contract (/hopdong)."
+                           : "👑 ĐÃ TẠO ĐƠN MUA " + tenGoi.toUpperCase() + "\n"
+                             + "• Mã đơn hàng: " + maDon + "\n"
+                             + "• Số tiền: " + tien + "đ\n"
+                             + "• Nội dung CK bắt buộc: " + maDon + "\n"
+                             + (bName.isEmpty() ? "" : "• Chủ TK: " + bName + "\n")
+                             + "\n📲 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động kiểm duyệt 4 tiêu chí và CẤP QUYỀN VIP NGAY LẬP TỨC sau 3 giây!\n\n"
+                             + "🎁 ƯU ĐÃI NÂNG CẤP: Mua 3 gói VIP 24h tặng thêm 1 gói (4 ngày chỉ 45.000đ) – Gõ /datvip 3 để nhận ưu đãi ngay!\n⚠️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
                 sendTelegramPhoto(token, chatId, qrUrl, msg);
                 continue;
 }
