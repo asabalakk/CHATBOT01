@@ -1294,12 +1294,16 @@ sendTelegramMessage(token, chatId, editTip);
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     String content = rawText.substring(9).trim();
-                    if (!content.contains("|")) {
+                    if (content.isEmpty()) {
                         sendTelegramMessage(token, chatId, "🎨 Cú pháp tạo Postcard:\n/postcard Chủ đề hình nền | Lời chúc của bạn\n\nVí dụ: /postcard Hoàng hôn Đà Lạt | Chúc bạn một ngày bình yên!");
                         continue;
-                    }
+                String bgTheme = content;
+                String wish = "";
+                if (content.contains("|")) {
                     String[] parts = content.split("\\|", 2);
-                    String bgTheme = parts[0].trim();
+                    bgTheme = parts[0].trim();
+                    wish = parts[1].trim();
+                }
                     String wish = parts[1].trim();
                     sendTelegramMessage(token, chatId, "⏳ Đang vẽ ảnh nền nghệ thuật và thiết kế Postcard cho bạn, vui lòng đợi 5-10 giây...");
                     String fileName = "postcard_" + chatId + "_" + System.currentTimeMillis() + ".png";
