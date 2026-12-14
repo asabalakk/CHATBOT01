@@ -1297,12 +1297,40 @@ if (rawText.trim().startsWith("/start")) {
                     }
                 }
 if (chatId.equals(ADMIN_ID)) {
-sendTelegramMessage(token, chatId, getFullAdminMenu());
-} else {
-sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (15.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 15.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
-}
-continue;
-}
+                    sendTelegramMessage(token, chatId, getFullAdminMenu());
+                } else {
+                    String welcomeDual = "🌟 *WELCOME TO ANGEL AI KING BOT* 🌟\n"
+                                       + "👋 *CHÀO MỪNG BẠN ĐẾN VỚI HỆ THỐNG DỊCH VỤ AI*\n\n"
+                                       + "🌐 *Please select your language / Vui lòng chọn ngôn ngữ:*\n\n"
+                                       + "🇻🇳 *Tiếng Việt:* Bấm 👉 /vi\n"
+                                       + "🇬🇧 *English:* Click 👉 /en\n\n"
+                                       + "🎨 *Quick AI Art / Vẽ ảnh nhanh:*\n"
+                                       + "• 🇻🇳 `/taoanh nữ thần ánh sáng`\n"
+                                       + "• 🇬🇧 `/taoanh_en goddess of light`";
+                    sendTelegramMessage(token, chatId, welcomeDual);
+                }
+                continue;
+            }
+            if (rawText.trim().equalsIgnoreCase("/vi")) {
+                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (15.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 15.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+                continue;
+            }
+            if (rawText.trim().equalsIgnoreCase("/en")) {
+                String enMenu = "🇬🇧 *ANGEL AI KING - 24/7 AUTOMATED AI SERVICES*\n\n"
+                              + "🎨 *1. AI ART & DESIGN (FREE FOR VIP):*\n"
+                              + "• `/taoanh_en <prompt>` : Generate 8K AI Art (e.g. `/taoanh_en goddess of light, golden wings`)\n"
+                              + "• `/sua <edit details>` : Free AI image editing (up to 3 times)\n\n"
+                              + "✍️ *2. AI CONTENT & SEO COPYWRITING:*\n"
+                              + "• `/datbai <topic>` : Standard Ad/Social Post (30,000 VND)\n"
+                              + "• `/datseo <topic>` : Full SEO Article & TikTok Script (80,000 VND)\n\n"
+                              + "💎 *3. UNLIMITED VIP PACKAGES (UNLIMITED CHAT & AI ART):*\n"
+                              + "• `/muavip` : View VIP pricing (from 15,000 VND/day)\n"
+                              + "• `/datvip 1` : Instant VIP activation via Auto-QR\n\n"
+                              + "🆘 *Support:* Type `/hotro` to contact Admin directly.\n"
+                              + "🇻🇳 Switch to Vietnamese: /vi";
+                sendTelegramMessage(token, chatId, enMenu);
+                continue;
+            }
 if (rawText.trim().equals("/donhang") && chatId.equals(ADMIN_ID)) {
 if (PENDING_ORDERS.isEmpty()) {
 sendTelegramMessage(token, ADMIN_ID, "📭 Hiện không có đơn hàng nào đang chờ thanh toán.");
