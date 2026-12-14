@@ -29,19 +29,20 @@ public class PostcardMaker {
         int height = 768;
         BufferedImage bgImage = null;
 
-        // Làm sạch prompt để đảm bảo API vẽ ảnh AI luôn nhận diện chuẩn 100%
         String cleanPrompt = bgPrompt.replaceAll("[\\r\\n\"\\']", " ").replaceAll("\\s+", " ").trim();
-        if (cleanPrompt.length() > 140) cleanPrompt = cleanPrompt.substring(0, 140);
-        bgImage = generateAiBackground(cleanPrompt);
+        if (cleanPrompt.length() > 120) cleanPrompt = cleanPrompt.substring(0, 120);
+
+        // 1. Tải tranh minh họa nghệ thuật (AI chính + dự phòng Pollinations & Picsum)
+        bgImage = generateAiBackground(cleanPrompt + ", watercolor illustration art, vibrant, no text");
         if (bgImage == null) {
             try {
-                String kw = URLEncoder.encode(cleanPrompt, StandardCharsets.UTF_8);
+                String kw = URLEncoder.encode(cleanPrompt + ", watercolor scenic illustration, no text", StandardCharsets.UTF_8).replace("+", "%20");
                 HttpRequest req = HttpRequest.newBuilder()
-                        .uri(URI.create("https://pollinations.ai" + kw + "?width=1024&height=768&nologo=true"))
-                        .timeout(Duration.ofSeconds(15))
+                        .uri(URI.create("https://pollinations.ai" + kw + "?width=880&height=360&nologo=true"))
+                        .timeout(Duration.ofSeconds(18))
                         .GET().build();
                 HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
-                if (resp.statusCode() == 200 && resp.body() != null && resp.body().length > 1000) {
+                if (resp.statusCode() == 200 && resp.body() != null && resp.body().length > 1500) {
                     bgImage = ImageIO.read(new ByteArrayInputStream(resp.body()));
                 }
             } catch (Exception ignored) {}
@@ -53,45 +54,122 @@ public class PostcardMaker {
                         .timeout(Duration.ofSeconds(10))
                         .GET().build();
                 HttpResponse<byte[]> resp2 = CLIENT.send(req2, HttpResponse.BodyHandlers.ofByteArray());
-                if (resp2.statusCode() == 200) {
+                if (resp2.statusCode() == 200 && resp2.body() != null && resp2.body().length > 1500) {
                     bgImage = ImageIO.read(new ByteArrayInputStream(resp2.body()));
                 }
             } catch (Exception ignored) {}
         }
 
-        // 2. Tạo khung vẽ Postcard
+        // 2. Tạo nền giấy kem mỹ thuật Vintage chuẩn Bưu thiếp
         BufferedImage postcard = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = postcard.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
-        if (bgImage != null) {
-            g2d.drawImage(bgImage, 0, 0, width, height, null);
-        } else {
-            // Nền Gradient nghệ thuật dự phòng
-            GradientPaint gp = new GradientPaint(0, 0, new Color(28, 40, 51), width, height, new Color(30, 58, 138));
-            g2d.setPaint(gp);
-            g2d.fillRect(0, 0, width, height);
+        GradientPaint paperGp = new GradientPaint(0, 0, new Color(248, 243, 233), width, height, new Color(236, 226, 208));
+        g2d.setPaint(paperGp);
+        g2d.fillRect(0, 0, width, height);
+
+        // Khung viền cổ điển mảnh mai
+        g2d.setColor(new Color(180, 160, 130, 140));
+        g2d.setStroke(new BasicStroke(2));
+        g2d.drawRect(22, 22, width - 44, height - 44);
+
+        // 3. Tiêu đề POSTCARD & Con tem AIR MAIL góc phải trên
+        g2d.setColor(new Color(55, 65, 81));
+        g2d.setFont(new Font("DejaVu Serif", Font.BOLD, 42));
+        g2d.drawString("POSTCARD", 385, 78);
+
+        g2d.setColor(new Color(107, 114, 128));
+        g2d.setFont(new Font("DejaVu Sans", Font.PLAIN, 15));
+        g2d.drawString("G R E E T I N G S   F R O M   A N G E L   A I", 355, 102);
+
+        // Vẽ con tem góc phải
+        g2d.setColor(new Color(242, 210, 185));
+        g2d.fillRect(885, 38, 86, 96);
+        g2d.setColor(new Color(180, 110, 85));
+        g2d.setStroke(new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0, new float[]{4}, 0));
+        g2d.drawRect(885, 38, 86, 96);
+        g2d.setStroke(new BasicStroke(1.5f));
+        g2d.drawRect(891, 44, 74, 84);
+        g2d.setFont(new Font("DejaVu Sans", Font.BOLD, 11));
+        g2d.drawString("AIR MAIL", 902, 62);
+        g2d.setFont(new Font("DejaVu Serif", Font.BOLD, 20));
+        g2d.drawString("VIP", 908, 92);
+        g2d.setFont(new Font("DejaVu Sans", Font.PLAIN, 10));
+        g2d.drawString("POSTAGE", 903, 118);
+
+        // Dấu mộc bưu điện lượn sóng bên cạnh tem
+        g2d.setColor(new Color(120, 113, 108, 160));
+        for (int w = 0; w < 4; w++) {
+            int wy = 65 + w * 11;
+            g2d.drawArc(800, wy - 4, 25, 8, 0, 180);
+            g2d.drawArc(825, wy - 4, 25, 8, 180, 180);
+            g2d.drawArc(850, wy - 4, 25, 8, 0, 180);
         }
 
-        // 3. Lớp nền mờ làm nổi bật chữ
-        g2d.setColor(new Color(0, 0, 0, 115));
-        g2d.fillRoundRect(80, 120, width - 160, height - 240, 40, 40);
-
-        // 4. Khung viền trắng
-        g2d.setColor(new Color(255, 255, 255, 225));
-        g2d.setStroke(new BasicStroke(6));
-        g2d.drawRoundRect(40, 40, width - 80, height - 80, 30, 30);
-
-        // 5. Lời chúc tiếng Việt căn giữa
-        g2d.setFont(new Font("DejaVu Serif", Font.BOLD, 38));
+        // 4. Khung tranh minh họa nghệ thuật ở giữa (880 x 355)
+        int imgX = 72, imgY = 148, imgW = 880, imgH = 355;
         g2d.setColor(Color.WHITE);
-        drawWrappedText(g2d, wishText, width / 2, height / 2 - 30, width - 240, 54);
+        g2d.fillRect(imgX - 6, imgY - 6, imgW + 12, imgH + 12);
+        g2d.setColor(new Color(195, 180, 155));
+        g2d.drawRect(imgX - 6, imgY - 6, imgW + 12, imgH + 12);
 
-        // 6. Chữ ký thương hiệu
-        g2d.setFont(new Font("DejaVu Sans", Font.ITALIC, 22));
-        g2d.setColor(new Color(255, 255, 255, 190));
-        g2d.drawString("POSTCARD • ANGEL AI STUDIO", width - 380, height - 65);
+        if (bgImage != null) {
+            double targetRatio = (double) imgW / imgH;
+            double imgRatio = (double) bgImage.getWidth() / bgImage.getHeight();
+            int sx = 0, sy = 0, sw = bgImage.getWidth(), sh = bgImage.getHeight();
+            if (imgRatio > targetRatio) {
+                sw = (int) (bgImage.getHeight() * targetRatio);
+                sx = (bgImage.getWidth() - sw) / 2;
+            } else {
+                sh = (int) (bgImage.getWidth() / targetRatio);
+                sy = (bgImage.getHeight() - sh) / 2;
+            }
+            g2d.drawImage(bgImage, imgX, imgY, imgX + imgW, imgY + imgH, sx, sy, sx + sw, sy + sh, null);
+        } else {
+            GradientPaint fallbackArt = new GradientPaint(imgX, imgY, new Color(214, 234, 248), imgX + imgW, imgY + imgH, new Color(250, 219, 216));
+            g2d.setPaint(fallbackArt);
+            g2d.fillRect(imgX, imgY, imgW, imgH);
+        }
+
+        // 5. Khu vực lời nhắn bên trái & TO / FROM bên phải ở phía dưới
+        int botY = 528;
+        // Khung lời nhắn trái
+        g2d.setColor(new Color(175, 158, 132));
+        g2d.setStroke(new BasicStroke(1.5f));
+        g2d.drawRect(72, botY, 470, 185);
+
+        g2d.setColor(new Color(100, 116, 139));
+        g2d.setFont(new Font("DejaVu Sans", Font.BOLD, 13));
+        g2d.drawString("A LITTLE NOTE FOR YOU", 90, botY + 26);
+
+        g2d.setColor(new Color(45, 55, 72));
+        g2d.setFont(new Font("DejaVu Serif", Font.PLAIN, 21));
+        String finalWish = (wishText == null || wishText.trim().isEmpty())
+                ? "Kính chúc Quý khách sức khỏe, bình an và thành công rực rỡ!"
+                : wishText.trim();
+        drawWrappedText(g2d, finalWish, 72 + 235, botY + 95, 430, 30);
+
+        // Khu vực TO / FROM bên phải
+        int rightX = 575;
+        g2d.setColor(new Color(75, 85, 99));
+        g2d.setFont(new Font("DejaVu Sans", Font.BOLD, 18));
+        g2d.drawString("TO:", rightX, botY + 35);
+        g2d.drawString("FROM:", rightX, botY + 135);
+
+        g2d.setColor(new Color(156, 163, 175));
+        g2d.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0, new float[]{5}, 0));
+        g2d.drawLine(rightX + 45, botY + 35, 950, botY + 35);
+        g2d.drawLine(rightX, botY + 75, 950, botY + 75);
+        g2d.drawLine(rightX + 72, botY + 135, 950, botY + 135);
+        g2d.drawLine(rightX, botY + 175, 950, botY + 175);
+
+        // Dòng chân trang nhỏ
+        g2d.setColor(new Color(120, 113, 108));
+        g2d.setFont(new Font("DejaVu Sans", Font.PLAIN, 12));
+        g2d.drawString("•  made with love   •   angel ai studio   •   keep exploring  •", 355, 736);
 
         g2d.dispose();
 
