@@ -231,13 +231,26 @@ public class PostcardMaker {
     }
 
     public static String translateViToEn(String text) {
-        if (text != null && text.startsWith("[RAW_EN]")) return text.substring(8).trim() + ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k, no text, no watermark";
+        if (text != null && text.startsWith("[RAW_EN]")) {
+            return text.substring(8).trim() + ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k, no text, no watermark";
+        }
         if (text == null || text.trim().isEmpty()) return "";
         String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
         String extra = ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k";
         if (!cleanVi.contains("\"") && !cleanVi.toLowerCase().contains("chữ")) {
             extra += ", no text, no watermark";
         }
+
+        try {
+            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
+            if (gemEn != null) {
+                gemEn = gemEn.replace("\"", "").replace("*", "").replace("\\n", " ").trim();
+                if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 300) {
+                    return gemEn + extra;
+                }
+            }
+        } catch (Exception ignored) {}
+
         try {
             String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
             String url = "https" + "://translate.googleapis." + "com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + encoded;
@@ -246,9 +259,12 @@ public class PostcardMaker {
                     .header("User-Agent", "Mozilla/5.0")
                     .timeout(Duration.ofSeconds(10))
                     .GET().build();
-            HttpResponse<String> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() == 200) {
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"translatedText\":\s*\"((?:\\\\.|[^\\\\\"])*)\"").matcher(res.body());
+            HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 200) {
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\[\\[\\[\"([^\"]+)\"").matcher(resp.body());
+                if (!m.find()) {
+                    m = java.util.regex.Pattern.compile("\\[\\[\\[\"([^\"]+)\"").matcher(resp.body());
+                }
                 if (m.find()) {
                     String tr = m.group(1).replace("\\\"", "\"").trim();
                     if (!tr.isEmpty() && !tr.equalsIgnoreCase(cleanVi)) {
