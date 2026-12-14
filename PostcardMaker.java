@@ -338,7 +338,7 @@ public class PostcardMaker {
     // LUONG 2: XU LY RIENG CHO LENH /TAOANH (ANH THUAN TUY)
     // ==========================================
     public static java.io.File createPureAiImage(String rawUserPrompt, String outputFileName) throws Exception {
-        String enPrompt = translateViToEn(rawUserPrompt);
+        String enPrompt = PromptRouter.buildEnPrompt(rawUserPrompt, translateViToEn(rawUserPrompt));
         BufferedImage img = callCloudflareFlux(enPrompt);
 
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
