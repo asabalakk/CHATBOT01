@@ -1297,6 +1297,7 @@ sendTelegramMessage(token, chatId, editTip);
                     if (content.isEmpty()) {
                         sendTelegramMessage(token, chatId, "🎨 Cú pháp tạo Postcard:\n/postcard Chủ đề hình nền | Lời chúc của bạn\n\nVí dụ: /postcard Hoàng hôn Đà Lạt | Chúc bạn một ngày bình yên!");
                         continue;
+                }
                 String bgTheme = content;
                 String wish = "";
                 if (content.contains("|")) {
@@ -1306,7 +1307,7 @@ sendTelegramMessage(token, chatId, editTip);
                 } else {
                     try {
                         String aiPrompt = "You are a creative designer for artistic, commercial advertising, and corporate business postcards. Analyze this request: '" + content + "'. Create a unique, non-repetitive concept tailored to the industry/occasion. Reply in strictly ONE line with format: Detailed English visual background prompt (no text in image) | Compelling headline/greeting/slogan in the SAME language as the request (max 14 words). No extra text.";
-                        String aiRes = askGemini(aiPrompt);
+                        String aiRes = askGemini(chatId, aiPrompt);
                         if (aiRes != null && aiRes.contains("|")) {
                             String[] aiParts = aiRes.split("\\|", 2);
                             bgTheme = aiParts[0].trim();
@@ -1314,7 +1315,6 @@ sendTelegramMessage(token, chatId, editTip);
                         }
                     } catch (Exception ignored) {}
                 }
-                    String wish = parts[1].trim();
                     sendTelegramMessage(token, chatId, "⏳ Đang vẽ ảnh nền nghệ thuật và thiết kế Postcard cho bạn, vui lòng đợi 5-10 giây...");
                     String fileName = "postcard_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File card = PostcardMaker.createPostcard(bgTheme, wish, fileName);
