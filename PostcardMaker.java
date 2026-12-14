@@ -29,8 +29,10 @@ public class PostcardMaker {
         int height = 768;
         BufferedImage bgImage = null;
 
-        // 1. Tải ảnh nền AI thật qua Hugging Face Router (kèm dự phòng Picsum)
-        bgImage = generateAiBackground(bgPrompt);
+        // Làm sạch prompt để đảm bảo API vẽ ảnh AI luôn nhận diện chuẩn 100%
+        String cleanPrompt = bgPrompt.replaceAll("[\\r\\n\"\\']", " ").replaceAll("\\s+", " ").trim();
+        if (cleanPrompt.length() > 140) cleanPrompt = cleanPrompt.substring(0, 140);
+        bgImage = generateAiBackground(cleanPrompt);
 
         // 2. Tạo khung vẽ Postcard
         BufferedImage postcard = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
@@ -42,7 +44,7 @@ public class PostcardMaker {
             g2d.drawImage(bgImage, 0, 0, width, height, null);
         } else {
             // Nền Gradient nghệ thuật dự phòng
-            GradientPaint gp = new GradientPaint(0, 0, new Color(28, 40, 51), width, height, new Color(211, 84, 0));
+            GradientPaint gp = new GradientPaint(0, 0, new Color(28, 40, 51), width, height, new Color(30, 58, 138));
             g2d.setPaint(gp);
             g2d.fillRect(0, 0, width, height);
         }
