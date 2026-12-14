@@ -344,13 +344,13 @@ public class PostcardMaker {
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
         if (img == null) {
             String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + ", wearing modest full clothing, fully dressed, safe for work, highly detailed, 8k masterpiece";
-            String[] models = {"flux", "flux", "flux"};
+            String[] models = {"flux", "flux-realism", "turbo"};
             for (int i = 0; i < models.length; i++) {
                 try {
-                    if (i > 0) Thread.sleep(2500);
+                    if (i > 0) Thread.sleep(4000);
                     String pUrl = "https://" + "image.pollinations." + "ai/prompt/"
                             + java.net.URLEncoder.encode(shortEn, java.nio.charset.StandardCharsets.UTF_8)
-                            + "?width=768&height=768&model=" + models[i] + "&nologo=true&seed=" + ((System.currentTimeMillis() + i * 137) % 99999);
+                            + "?width=768&height=768&model=" + models[i] + "&nologo=true&safe=true&private=true&seed=" + ((System.currentTimeMillis() + i * 137) % 99999);
                     HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(45)).GET().build();
                     HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
                     if (res.statusCode() == 200 && res.body() != null && res.body().length > 2000) {
