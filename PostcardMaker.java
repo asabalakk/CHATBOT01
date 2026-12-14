@@ -162,21 +162,21 @@ public class PostcardMaker {
         try {
             String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
             String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
-            String mmUrl = "https://api.mymemory.translated.net/get?q=" + encoded + "&langpair=vi|en";
-            HttpRequest mmReq = HttpRequest.newBuilder().uri(URI.create(mmUrl)).timeout(Duration.ofSeconds(10)).GET().build();
+            String gtUrl = "https://translate.googleapis." + "com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + encoded;
+            HttpRequest mmReq = HttpRequest.newBuilder().uri(URI.create(gtUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(10)).GET().build();
             HttpResponse<String> mmResp = CLIENT.send(mmReq, HttpResponse.BodyHandlers.ofString());
             if (mmResp.statusCode() == 200) {
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"translatedText\":\\s*\"((?:\\\\.|[^\\\"])*)\"").matcher(mmResp.body());
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\[\\[\\[\"((?:\\\\.|[^\\\"])*)\"").matcher(mmResp.body());
                 if (m.find()) {
                     String en = m.group(1).replace("\\\"", "\"").trim();
-                    if (!en.isEmpty() && !en.toLowerCase().contains("mymemory")) {
+                    if (!en.isEmpty()) {
                         String finalPrompt = en + ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k, no text, no watermark";
-                        System.out.println("[MYMEMORY TRANSLATED]: " + finalPrompt);
+                        System.out.println("[GOOGLE TRANSLATED]: " + finalPrompt);
                         return finalPrompt;
                     }
                 }
             }
-        } catch (Exception e) { System.err.println("[MYMEMORY EX]: " + e.getMessage()); }
+        } catch (Exception e) { System.err.println("[GT EX]: " + e.getMessage()); }
         return text + ", cinematic wide shot, highly detailed, masterpiece, 8k, no text, no watermark";
     }
 
