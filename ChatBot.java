@@ -17,6 +17,7 @@ public class ChatBot {
     private static final java.util.Map<String, Integer> FRAUD_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> SIGNED_CONTRACTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<String> EN_USERS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     private static final java.util.Map<String, String> PENDING_CONTRACT_CMD = new java.util.concurrent.ConcurrentHashMap<>();
     static {
         try {
@@ -42,15 +43,25 @@ public class ChatBot {
         if (userId.equals(ADMIN_ID) || SIGNED_CONTRACTS.containsKey(userId)) return true;
         if (pendingCmd != null && !pendingCmd.isEmpty()) PENDING_CONTRACT_CMD.put(userId, pendingCmd);
         try {
-            String msg = "📜 XÁC NHẬN HỢP ĐỒNG DỊCH VỤ TRƯỚC KHI THANH TOÁN\n"
-                + "━━━━━━━━━━━━━━━━━━━━━━\n"
-                + "• Sản phẩm số kích hoạt ngay sau khi thanh toán, KHÔNG hoàn tiền dưới mọi hình thức.\n"
-                + "• Hỗ trợ chỉnh sửa miễn phí tối đa 03 lần trong 24h (đối với thiết kế & viết bài).\n"
-                + "• Kế toán AI duyệt tự động khi đủ 4 tiêu chí (Thành công + Đúng tiền + Đúng STK + Đúng mã DHxxxx trong 24h).\n"
-                + "• Xem toàn văn 6 điều khoản chi tiết tại /hopdong và /hopdongvip.\n\n"
-                + "👇 Quý khách vui lòng bấm nút xác nhận bên dưới để mở khóa mã QR thanh toán:";
+            boolean isEnUser = EN_USERS.contains(userId) || (pendingCmd != null && pendingCmd.toLowerCase().startsWith("/taoanh_en"));
+            if (pendingCmd != null && pendingCmd.toLowerCase().startsWith("/taoanh_en")) EN_USERS.add(userId);
+            String msg = isEnUser
+                       ? "📜 SERVICE CONTRACT CONFIRMATION BEFORE PAYMENT\n"
+                         + "━━━━━━━━━━━━━━━━━━━━\n"
+                         + "• Digital products are activated immediately after payment, NO refunds under any circumstances.\n"
+                         + "• Free editing support up to 03 times within 24h (for design & copywriting).\n"
+                         + "• AI Accountant auto-approves when 4 criteria are met (Success + Exact Amount + Right Account + Order Code DHxxxx within 24h).\n"
+                         + "• View full 6 detailed clauses at /hopdong and /hopdongvip.\n\n"
+                         + "👇 Please click the confirmation button below to unlock the payment QR code:"
+                       : "📜 XÁC NHẬN HỢP ĐỒNG DỊCH VỤ TRƯỚC KHI THANH TOÁN\n"
+                         + "━━━━━━━━━━━━━━━━━━━━\n"
+                         + "• Sản phẩm số kích hoạt ngay sau khi thanh toán, KHÔNG hoàn tiền dưới mọi hình thức.\n"
+                         + "• Hỗ trợ chỉnh sửa miễn phí tối đa 03 lần trong 24h (đối với thiết kế & viết bài).\n"
+                         + "• Kế toán AI duyệt tự động khi đủ 4 tiêu chí (Thành công + Đúng tiền + Đúng STK + Đúng mã DHxxxx trong 24h).\n"
+                         + "• Xem toàn văn 6 điều khoản chi tiết tại /hopdong và /hopdongvip.\n\n"
+                         + "👇 Quý khách vui lòng bấm nút xác nhận bên dưới để mở khóa mã QR thanh toán:";
             String escMsg = msg.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
-            String json = "{\"chat_id\":" + userId + ",\"text\":\"" + escMsg + "\",\"reply_markup\":{\"inline_keyboard\":[[{\"text\":\"✅ Tôi đã đọc và đồng ý hợp đồng\",\"callback_data\":\"SIGN_CONTRACT\"}]]}}";
+            String json = "{\"chat_id\":" + userId + ",\"text\":\"" + escMsg + "\",\"reply_markup\":{\"inline_keyboard\":[[{\"text\":\"" + (isEnUser ? "✅ I have read and agree to the terms" : "✅ Tôi đã đọc và đồng ý hợp đồng") + "\",\"callback_data\":\"SIGN_CONTRACT\"}]]}}";
             String url = "https://" + "api." + "telegram.org/bot" + token + "/sendMessage";
             CLIENT.send(HttpRequest.newBuilder().uri(URI.create(url)).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json)).build(), HttpResponse.BodyHandlers.ofString());
         } catch (Exception ignored) {}
@@ -983,7 +994,7 @@ String[] updates = body.split("\\{\"update_id\":");
                                     sendTelegramMessage(token, ADMIN_ID, "✍️ KHÁCH ĐÃ KÝ HỢP ĐỒNG: ID [" + uId + "] lúc " + tsNow);
                                     String savedCmd = PENDING_CONTRACT_CMD.remove(uId);
                                     if (savedCmd != null && !savedCmd.isEmpty()) {
-                                        sendTelegramMessage(token, uId, "✅ ĐÃ XÁC NHẬN HỢP ĐỒNG (" + tsNow + ")! Đang xuất mã QR thanh toán cho yêu cầu của bạn...");
+                                        sendTelegramMessage(token, uId, EN_USERS.contains(uId) ? "✅ CONTRACT CONFIRMED (" + tsNow + ")! Generating QR payment code for your request..." : "✅ ĐÃ XÁC NHẬN HỢP ĐỒNG (" + tsNow + ")! Đang xuất mã QR thanh toán cho yêu cầu của bạn...");
                                         chatId = uId;
                                         rawText = savedCmd;
                                     } else {
@@ -1112,14 +1123,22 @@ String lowerCmd = rawText.toLowerCase();
                     String accD = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "";
                     String bNameD = System.getenv("BANK_NAME") != null ? System.getenv("BANK_NAME") : "";
                     String qrUrlD = "https://" + "img." + "vietqr.io/image/MB-" + accD + "-compact2.png?amount=" + price + "&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + maDon;
-                    String payMsg = "🎨 ĐÃ TẠO ĐƠN " + serviceName + "\n"
-                        + "• Mã đơn hàng: " + maDon + "\n"
-                        + "• Phí thiết kế: " + price + "đ\n"
-                        + "• Nội dung CK bắt buộc: " + maDon + "\n"
-                        + (bNameD.isEmpty() ? "" : "• Chủ TK: " + bNameD + "\n")
-                        + "\n📸 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động duyệt và XUẤT ẢNH GỐC NGAY LẬP TỨC sau 3 giây!\n"
-                        + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!\n⚖️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý Hợp đồng dịch vụ chi tiết tại /hopdong (Không hoàn tiền, hỗ trợ sửa 3 lần miễn phí trong 24h).";
-                    sendTelegramPhoto(token, chatId, qrUrlD, payMsg);
+                    String payMsg = EN_USERS.contains(chatId)
+                                ? "🎨 AI ART & DESIGN ORDER CREATED\n"
+                                  + "• Order ID: " + maDon + "\n"
+                                  + "• Design Fee: " + price + " VND\n"
+                                  + "• Required Transfer Memo: " + maDon + "\n"
+                                  + (bNameD.isEmpty() ? "" : "• Account Holder: " + bNameD + "\n")
+                                  + "\n📲 INSTRUCTIONS: Simply scan the QR code above to pay, then SEND A SCREENSHOT OF THE RECEIPT directly into this chat. Our AI Accountant will auto-approve and DELIVER YOUR ORIGINAL ARTWORK IMMEDIATELY in 3 seconds!\n"
+                                  + "💡 Money-saving tip: Type /muavip (only 15,000 VND/24h) for UNLIMITED AI art & banners!\n⚖️ Note: By paying, you agree to our Service Contract at /hopdong (No refunds, up to 3 free edits within 24h)."
+                                : "🎨 ĐÃ TẠO ĐƠN " + serviceName + "\n"
+                                  + "• Mã đơn hàng: " + maDon + "\n"
+                                  + "• Phí thiết kế: " + price + "đ\n"
+                                  + "• Nội dung CK bắt buộc: " + maDon + "\n"
+                                  + (bNameD.isEmpty() ? "" : "• Chủ TK: " + bNameD + "\n")
+                                  + "\n📲 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động duyệt và XUẤT ẢNH GỐC NGAY LẬP TỨC sau 3 giây!\n"
+                                  + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!\n⚖️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý Hợp đồng dịch vụ chi tiết tại /hopdong (Không hoàn tiền, hỗ trợ sửa 3 lần miễn phí trong 24h).";
+                        sendTelegramPhoto(token, chatId, qrUrlD, payMsg);
                     sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN THIẾT KẾ MỚI: " + maDon + " (" + price + "đ) từ khách " + chatId + "\nYêu cầu: " + rawText + "\n👉 Duyệt nhanh: /duyet " + maDon);
                     continue;
                 }
@@ -1208,13 +1227,20 @@ String lowerCmd = rawText.toLowerCase();
                         sendTelegramMessage(token, chatId, menu);
                         continue;
                     }
-                    if (isEnRaw) prompt = "[RAW_EN]" + prompt;
-                    sendTelegramMessage(token, chatId, "🎨 AI đang vẽ ảnh theo yêu cầu của bạn, vui lòng đợi 5-10 giây...");
+                    if (isEnRaw) { prompt = "[RAW_EN]" + prompt; EN_USERS.add(chatId); }
+                    sendTelegramMessage(token, chatId, EN_USERS.contains(chatId) ? "🎨 AI is generating your artwork, please wait 5-10 seconds..." : "🎨 AI đang vẽ ảnh theo yêu cầu của bạn, vui lòng đợi 5-10 giây...");
                     String fName = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
-                    PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Ảnh AI hoàn thành theo mô tả: " + prompt.replace("[RAW_EN]", "") + "\n🎨 AI hiểu là: " + PostcardMaker.translateViToEn(prompt));
-                    imgFile.delete(); FREE_EDITS.put(chatId, "IMG|3|" + prompt); sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho ảnh này! Gõ /sua <chi tiết cần sửa> (VD: /sua thêm ánh sáng vàng rực rỡ) để AI vẽ lại ngay.");
-                } catch (Exception e) { e.printStackTrace();
+                    String capText = EN_USERS.contains(chatId)
+                            ? "✨ AI Artwork completed for: " + prompt.replace("[RAW_EN]", "") + "\n🎨 AI Prompt: " + PostcardMaker.translateViToEn(prompt)
+                            : "✨ Ảnh AI hoàn thành theo mô tả: " + prompt.replace("[RAW_EN]", "") + "\n🎨 AI hiểu là: " + PostcardMaker.translateViToEn(prompt);
+PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, capText);
+imgFile.delete(); FREE_EDITS.put(chatId, "IMG|3|" + prompt);
+String editTip = EN_USERS.contains(chatId)
+? "✨ You have 3 free edits for this image! Type /sua  (e.g. /sua add bright golden glow) to regenerate immediately."
+: "✨ Bạn có 3 lần chỉnh sửa miễn phí cho ảnh này! Gõ /sua <chi tiết cần sửa> (VD: /sua thêm ánh sáng vàng rực rỡ) để AI vẽ lại ngay.";
+sendTelegramMessage(token, chatId, editTip);
+} catch (Exception e) { e.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
                 } finally {
                     ACTIVE_CUSTOMERS.decrementAndGet();
@@ -1312,10 +1338,12 @@ if (chatId.equals(ADMIN_ID)) {
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/vi")) {
+                EN_USERS.remove(chatId);
                 sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (15.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 15.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
+                EN_USERS.add(chatId);
                 String enMenu = "🤖 WELCOME TO 24/7 AUTOMATED AI CONTENT & ART SERVICE!\n\n"
                               + "📌 PRICING & HOW TO ORDER CONTENT:\n"
                               + "1️⃣ Standard Package (30,000 VND): Facebook Ads copy, Shopee product description.\n"
@@ -1362,6 +1390,29 @@ if (rawText.startsWith("/start muavip") || rawText.equalsIgnoreCase("/muavip")) 
     continue;
 }
 if (rawText.trim().equalsIgnoreCase("/hopdong") || rawText.trim().equalsIgnoreCase("/dieukhoan")) {
+                if (EN_USERS.contains(chatId)) {
+                    String enContract = "📜 DETAILED SERVICE CONTRACT & TERMS - ANGEL_AI_KING_BOT\n"
+                                      + "━━━━━━━━━━━━━━━━━━━━\n"
+                                      + "CLAUSE 1. SCOPE OF APPLICATION:\n"
+                                      + "• This contract applies to 100% of services on the system: Standard Copywriting (/datbai), SEO Articles (/datseo), AI Art (/taoanh_en), Pro Banners (/banner), Postcards (/postcard), and VIP Memberships (/datvip).\n\n"
+                                      + "CLAUSE 2. PAYMENT & AUTOMATIC ORDER APPROVAL:\n"
+                                      + "• The system generates a dynamic QR code with order ID DHxxxx. Our AI Accountant approves within 3-10 seconds when 4 criteria are met: (1) Successful transaction + (2) Exact amount + (3) Right bank account + (4) Exact memo DHxxxx within 24h.\n"
+                                      + "• Wrong account, wrong amount, or missing DHxxxx memo will not be auto-approved.\n\n"
+                                      + "CLAUSE 3. NO REFUND POLICY:\n"
+                                      + "• All services are digital products generated and activated by AI immediately upon payment. We DO NOT issue refunds under any circumstances once an order is activated or delivered.\n\n"
+                                      + "CLAUSE 4. WARRANTY & PRODUCT EDITS:\n"
+                                      + "• Design (/taoanh_en, /banner, /postcard) & Writing (/datbai, /datseo): Free editing support up to 02 times within 24h of delivery if it does not match the initial description. After 24h or for new requirements, a new order fee applies.\n"
+                                      + "• VIP Service (/datvip): Timer runs continuously from the moment of successful activation.\n\n"
+                                      + "CLAUSE 5. ANTI-FRAUD & SANCTIONS:\n"
+                                      + "• Fake receipts, reused invoices, or system spamming are strictly prohibited. Violations result in automatic rejection, 15-minute bill lock, and permanent ban on the 3rd offense.\n\n"
+                                      + "CLAUSE 6. SUPPORT & REWARDS:\n"
+                                      + "• Need help/complaints? Please type /hotro to contact Admin directly.\n"
+                                      + "• Refer 1 friend to complete an order and get 1 FREE Pro Design/AI Art turn (24h) – Type /moi for your link.\n\n"
+                                      + "⚠️ FINAL CHECK: Double-check EXACT AMOUNT + RIGHT ACCOUNT + ORDER ID DHxxxx before transferring.\n"
+                                      + "👑 VIP buyers please also review the VIP Privilege Contract at: /hopdongvip";
+                    sendTelegramMessage(token, chatId, enContract);
+                    continue;
+                }
     String contractText = "📜 HỢP ĐỒNG & ĐIỀU KHOẢN DỊCH VỤ CHI TIẾT - ANGEL_AI_KING_BOT\n"
                 + "━━━━━━━━━━━━━━━━━━━━━━\n"
                 + "ĐIỀU 1. PHẠM VI ÁP DỤNG:\n"
