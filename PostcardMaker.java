@@ -491,4 +491,64 @@ public class PostcardMaker {
         ImageIO.write(card, "png", out);
         return out;
     }
+
+    public static java.io.File createFromTemplate(int templateId, String text, String outputFileName) throws Exception {
+        java.io.File templateFile = new java.io.File("templates/" + templateId + ".jpg");
+        if (!templateFile.exists()) {
+            templateFile = new java.io.File("templates/" + templateId + ".png");
+        }
+        if (!templateFile.exists()) {
+            throw new Exception("Chưa có file ảnh mẫu số " + templateId + " trong thư mục templates/");
+        }
+
+        BufferedImage image = ImageIO.read(templateFile);
+        int width = image.getWidth();
+        int height = image.getHeight();
+
+        Graphics2D g2d = image.createGraphics();
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+
+        int fontSize = Math.max(32, width / 16);
+        Font font = new Font("DejaVu Sans", Font.BOLD, fontSize);
+        g2d.setFont(font);
+        FontMetrics fm = g2d.getFontMetrics();
+
+        int maxTextWidth = (int) (width * 0.82);
+        List<String> lines = new ArrayList<>();
+        String[] words = text.split("\\s+");
+        StringBuilder currentLine = new StringBuilder();
+        for (String word : words) {
+            if (fm.stringWidth(currentLine + " " + word) <= maxTextWidth) {
+                if (currentLine.length() > 0) currentLine.append(" ");
+                currentLine.append(word);
+            } else {
+                if (currentLine.length() > 0) lines.add(currentLine.toString());
+                currentLine = new StringBuilder(word);
+            }
+        }
+        if (currentLine.length() > 0) lines.add(currentLine.toString());
+
+        int lineHeight = fm.getHeight();
+        int totalTextHeight = lines.size() * lineHeight;
+        int startY = (height - totalTextHeight) / 2 + fm.getAscent();
+
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            int textWidth = fm.stringWidth(line);
+            int x = (width - textWidth) / 2;
+            int y = startY + (i * lineHeight);
+
+            g2d.setColor(new Color(0, 0, 0, 175));
+            g2d.drawString(line, x + 3, y + 3);
+
+            g2d.setColor(Color.WHITE);
+            g2d.drawString(line, x, y);
+        }
+
+        g2d.dispose();
+        java.io.File output = new java.io.File(outputFileName);
+        ImageIO.write(image, "jpg", output);
+        return output;
+    }
 }
