@@ -207,12 +207,7 @@ public class PostcardMaker {
                     }
                 }
             }
-            String fallbackUrl = "https://picsum.photos/seed/" + System.currentTimeMillis() + "/1200/628";
-            HttpRequest reqFb = HttpRequest.newBuilder().uri(URI.create(fallbackUrl)).GET().build();
-            HttpResponse<byte[]> respFb = CLIENT.send(reqFb, HttpResponse.BodyHandlers.ofByteArray());
-            if (respFb.statusCode() == 200 && respFb.body().length > 1000) {
-                return ImageIO.read(new ByteArrayInputStream(respFb.body()));
-            }
+            System.err.println("[CLOUDFLARE AI ERROR]: Khong the tao anh AI tu Cloudflare.");
         } catch (Exception e) {
             System.out.println("Loi tai anh: " + e.getMessage());
         }
