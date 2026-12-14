@@ -1316,18 +1316,26 @@ if (chatId.equals(ADMIN_ID)) {
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
-                String enMenu = "🇬🇧 *ANGEL AI KING - 24/7 AUTOMATED AI SERVICES*\n\n"
-                              + "🎨 *1. AI ART & DESIGN (FREE FOR VIP):*\n"
-                              + "• `/taoanh_en <prompt>` : Generate 8K AI Art (e.g. `/taoanh_en goddess of light, golden wings`)\n"
-                              + "• `/sua <edit details>` : Free AI image editing (up to 3 times)\n\n"
-                              + "✍️ *2. AI CONTENT & SEO COPYWRITING:*\n"
-                              + "• `/datbai <topic>` : Standard Ad/Social Post (30,000 VND)\n"
-                              + "• `/datseo <topic>` : Full SEO Article & TikTok Script (80,000 VND)\n\n"
-                              + "💎 *3. UNLIMITED VIP PACKAGES (UNLIMITED CHAT & AI ART):*\n"
-                              + "• `/muavip` : View VIP pricing (from 15,000 VND/day)\n"
-                              + "• `/datvip 1` : Instant VIP activation via Auto-QR\n\n"
-                              + "🆘 *Support:* Type `/hotro` to contact Admin directly.\n"
-                              + "🇻🇳 Switch to Vietnamese: /vi";
+                String enMenu = "🤖 WELCOME TO 24/7 AUTOMATED AI CONTENT & ART SERVICE!\n\n"
+                              + "📌 PRICING & HOW TO ORDER CONTENT:\n"
+                              + "1️⃣ Standard Package (30,000 VND): Facebook Ads copy, Shopee product description.\n"
+                              + "👉 Type: /datbai + your request\n\n"
+                              + "2️⃣ Deep Pro Package (80,000 VND): Long SEO article, TikTok script, B2B Email.\n"
+                              + "👉 Type: /datseo + your request\n\n"
+                              + "🎨 AI DESIGN & ART SERVICES (FREE FOR VIP):\n"
+                              + "• /taoanh_en : Generate 8K AI Art (10,000 VND/image)\n"
+                              + "• /banner : Pro Advertising Banner design (20,000 VND/design)\n"
+                              + "• /postcard : Create artistic greeting Postcard (15,000 VND/card)\n"
+                              + "• /huongdan : View detailed user guide & sample prompts\n"
+                              + "• /hotro : Contact Admin directly for support/complaints\n"
+                              + "• /sua : Free edit on your just-created design (up to 3 times)\n"
+                              + "• /gioithieu : Get referral link to earn +2h VIP\n"
+                              + "• /donhang : Check your pending orders\n\n"
+                              + "💎 UNLIMITED VIP PACKAGES (UNLIMITED CHAT & AI ART):\n"
+                              + "• /muavip : View VIP pricing list (from 15,000 VND/day)\n"
+                              + "• /datvip : Quick VIP registration (e.g. /datvip 1)\n\n"
+                              + "✨ Guarantee: Delivery in 10s - Free 30% preview - Auto-unlock via QR 100%!\n"
+                              + "🇻🇳 Chuyển sang Tiếng Việt: /vi";
                 sendTelegramMessage(token, chatId, enMenu);
                 continue;
             }
