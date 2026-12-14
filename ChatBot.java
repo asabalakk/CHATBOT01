@@ -287,7 +287,7 @@ public class ChatBot {
             } else if (text.equalsIgnoreCase("mua vip") || text.equalsIgnoreCase("/muavip") || text.equalsIgnoreCase("bang gia")) {
                 reply = "👑 BẢNG GIÁ DỊCH VỤ & VIP ANGEL AI:\n"
                       + "• Dùng thử miễn phí: 3 lượt/ngày ngay tại đây\n"
-                      + "• Gói VIP 24h không giới hạn: 15.000đ\n"
+                      + "• Gói VIP 24h không giới hạn: 110.000đ\n"
                       + "• Gói VIP 7 ngày: 50.000đ\n"
                       + "• Gói viết bài lẻ chuẩn SEO: 30k - 80k/bài\n\n"
                       + "👉 Đặt đơn tự động & nhận mã QR thanh toán tại Telegram: https://t.me/ANGEL_AI_KING_BOT";
@@ -640,7 +640,7 @@ async function enterVipCode() {
 
 
         new Thread(() -> {
-            try { Thread.sleep(15000); } catch (Exception e) { e.printStackTrace();}
+            try { Thread.sleep(110000); } catch (Exception e) { e.printStackTrace();}
             while (true) {
                 try {
                     scanFreelanceJobs(System.getenv("TELEGRAM_BOT_TOKEN"), true);
@@ -803,7 +803,7 @@ async function enterVipCode() {
                 + "{\"command\":\"datbai\",\"description\":\"Viết bài quảng cáo / Fanpage (30.000đ)\"},"
                 + "{\"command\":\"datseo\",\"description\":\"Viết bài chuẩn SEO / Kịch bản (80.000đ)\"},"
                 + "{\"command\":\"banner\",\"description\":\"Thiết kế Banner quảng cáo (20.000đ)\"},"
-                + "{\"command\":\"postcard\",\"description\":\"Tạo thiệp chúc mừng Postcard (15.000đ)\"},"
+                + "{\"command\":\"postcard\",\"description\":\"Tạo thiệp chúc mừng Postcard (110.000đ)\"},"
                 + "{\"command\":\"sua\",\"description\":\"Chỉnh sửa miễn phí sản phẩm vừa tạo (3 lần)\"},"
                 + "{\"command\":\"muavip\",\"description\":\"Xem bảng giá & nâng cấp gói VIP\"},"
                 + "{\"command\":\"gioithieu\",\"description\":\"Lấy link mời bạn bè nhận +2h VIP\"},"
@@ -1076,7 +1076,7 @@ String lowerCmd = rawText.toLowerCase();
                     + "📢 *2. Thiết kế biển quảng cáo (/banner - 20.000đ/mẫu | Free VIP)*\n"
                     + "• Cú pháp: /banner nền | tiêu đề | ưu đãi | liên hệ\n"
                     + "• Ví dụ: /banner Quán cà phê hiện đại | CAFE PHỐ | Giảm 30% menu | 0909.123.456 - Tây Ninh\n\n"
-                    + "💌 *3. Tạo thiệp Postcard (/postcard - 5.000đ/thiệp | Free VIP)*\n"
+                    + "💌 *3. Tạo thiệp Postcard (/postcard - 10.000đ/thiệp | Free VIP)*\n"
                     + "• Cú pháp: /postcard chủ đề nền | lời chúc\n"
                     + "• Cách tạo thiệp nhanh 20 mẫu: Gõ /thiep (hoặc /postcard) -> Nhắn số từ 1 đến 20 -> Nhập lời chúc. Ví dụ: /thiep Hoàng hôn biển chill | Chúc bạn buổi tối bình yên!\n\n"
                     + "✍️ *4. Dịch vụ viết bài & Thanh toán*\n"
@@ -1101,13 +1101,13 @@ String lowerCmd = rawText.toLowerCase();
                 if (!isVipOrAdmin) {
                     String serviceName = "VẼ ẢNH AI NGHỆ THUẬT";
                     String price = "10000";
-                    if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "15000"; }
+                    if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "110000"; }
                     else if (lowerCmd.startsWith("/banner")) { serviceName = "THIẾT KẾ BIỂN QUẢNG CÁO PRO"; price = "20000"; }
 
                     if (rawText.trim().equalsIgnoreCase("/taoanh") || rawText.trim().equalsIgnoreCase("/banner") || rawText.trim().equalsIgnoreCase("/postcard")) {
                         sendTelegramMessage(token, chatId, "💎 DỊCH VỤ " + serviceName + " (" + price + "đ/lượt)\n\n"
                             + "👉 Để đặt lẻ: Gõ lệnh kèm nội dung (VD: /taoanh Thiên thần cánh trắng)\n"
-                            + "🔥 Hoặc nâng cấp gói VIP chỉ từ 15.000đ để TẠO ẢNH KHÔNG GIỚI HẠN! Gõ /muavip để xem bảng giá.");
+                            + "🔥 Hoặc nâng cấp gói VIP chỉ từ 110.000đ để TẠO ẢNH KHÔNG GIỚI HẠN! Gõ /muavip để xem bảng giá.");
                         continue;
                     }
 
@@ -1138,7 +1138,7 @@ String lowerCmd = rawText.toLowerCase();
                                   + "• Nội dung CK bắt buộc: " + maDon + "\n"
                                   + (bNameD.isEmpty() ? "" : "• Chủ TK: " + bNameD + "\n")
                                   + "\n📲 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động duyệt và XUẤT ẢNH GỐC NGAY LẬP TỨC sau 3 giây!\n"
-                                  + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 15.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!\n⚖️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý Hợp đồng dịch vụ chi tiết tại /hopdong (Không hoàn tiền, hỗ trợ sửa 3 lần miễn phí trong 24h).";
+                                  + "💡 Mẹo tiết kiệm: Gõ /muavip (chỉ 110.000đ/24h) để vẽ ảnh & làm banner KHÔNG GIỚI HẠN!\n⚖️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý Hợp đồng dịch vụ chi tiết tại /hopdong (Không hoàn tiền, hỗ trợ sửa 3 lần miễn phí trong 24h).";
                         sendTelegramPhoto(token, chatId, qrUrlD, payMsg);
                     sendTelegramMessage(token, ADMIN_ID, "🔔 ĐƠN THIẾT KẾ MỚI: " + maDon + " (" + price + "đ) từ khách " + chatId + "\nYêu cầu: " + rawText + "\n👉 Duyệt nhanh: /duyet " + maDon);
                     continue;
@@ -1343,7 +1343,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             TEMPLATE_STEP_STATE.remove(chatId);
             String menu = String.join(System.lineSeparator(),
                 "🎨 *DỊCH VỤ THIẾT KẾ THIỆP CHÚC MỪNG (20 MẪU CÓ SẴN)*",
-                "💎 *Bảng giá:* Miễn phí 3 thiệp đầu • Thành viên VIP: Không giới hạn (Chỉ 5.000đ/thiệp lẻ ngoài gói)",
+                "💎 *Bảng giá:* Miễn phí 3 thiệp đầu • Thành viên VIP: Không giới hạn (Chỉ 10.000đ/thiệp lẻ ngoài gói)",
                 "📌 *Cách làm 2 bước:* Nhắn số mẫu (1-20) ➔ Nhắn lời chúc ➔ Nhận ảnh ngay!",
                 "",
                 "📋 *DANH SÁCH 20 MẪU THIỆP:*",
@@ -1437,7 +1437,7 @@ if (chatId.equals(ADMIN_ID)) {
             }
             if (rawText.trim().equalsIgnoreCase("/vi")) {
                 EN_USERS.remove(chatId);
-                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (5.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 15.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
@@ -1486,7 +1486,7 @@ if (rawText.startsWith("/start muavip") || rawText.equalsIgnoreCase("/muavip")) 
                              + "🔹 30-Day VIP Pass: 150,000 VND (Type /datvip 30)\n\n"
                              + "👉 Choose a package by typing the corresponding command (e.g. /datvip 1) to receive your payment QR code and instant auto-activation!"
                            : "👑 BẢNG GIÁ NÂNG CẤP VIP (CHAT & TẠO ẢNH KHÔNG GIỚI HẠN)\n\n"
-                             + "🔹 Gói VIP 24 Giờ: 15.000đ (Gõ /datvip 1)\n"
+                             + "🔹 Gói VIP 24 Giờ: 110.000đ (Gõ /datvip 1)\n"
                              + "🔹 Gói VIP 7 Ngày: 50.000đ (Gõ /datvip 7)\n"
                              + "🔹 Gói VIP 30 Ngày: 150.000đ (Gõ /datvip 30)\n\n"
                              + "👉 Chọn gói muốn mua bằng cách gõ lệnh tương ứng (VD: /datvip 1) để nhận mã QR thanh toán và lấy mã kích hoạt tự động!";
@@ -1549,17 +1549,17 @@ if (!chatId.equals(ADMIN_ID) && (rawText.startsWith("/datbai") || rawText.starts
     LAST_ORDER_TIME.put(chatId, nowOrder);
 }
 if (rawText.trim().equalsIgnoreCase("/datvip")) {
-                sendTelegramMessage(token, chatId, "👑 Vui lòng chọn số ngày gói VIP muốn đăng ký:\n• /datvip 1 (15.000đ / 24h)\n• /datvip 3 (45.000đ / 4 ngày - Mua 3 tặng 1)\n• /datvip 7 (50.000đ / 7 ngày)\n• /datvip 30 (150.000đ / 30 ngày)");
+                sendTelegramMessage(token, chatId, "👑 Vui lòng chọn số ngày gói VIP muốn đăng ký:\n• /datvip 1 (110.000đ / 24h)\n• /datvip 3 (410.000đ / 4 ngày - Mua 3 tặng 1)\n• /datvip 7 (50.000đ / 7 ngày)\n• /datvip 30 (150.000đ / 30 ngày)");
                 continue;
             }
             if (rawText.startsWith("/datvip")) {
     String goi = rawText.replace("/datvip", "").trim();
-    String tien = "15000";
+    String tien = "110000";
     String tenGoi = "VIP 24 Giờ";
     int soGio = 24;
-    if ("3".equals(goi)) { tien = "45000"; tenGoi = "VIP 3 Ngày (TẶNG THÊM 1 NGÀY = 4 NGÀY)"; soGio = 96; }
-    else if ("7".equals(goi)) { tien = "50000"; tenGoi = "VIP 7 Ngày"; soGio = 168; }
-    else if ("30".equals(goi)) { tien = "150000"; tenGoi = "VIP 30 Ngày"; soGio = 720; }
+    if ("3".equals(goi)) { tien = "410000"; tenGoi = "VIP 3 Ngày (TẶNG THÊM 1 NGÀY = 4 NGÀY)"; soGio = 96; }
+    else if ("7".equals(goi)) { tien = "100000"; tenGoi = "VIP 7 Ngày"; soGio = 168; }
+    else if ("30".equals(goi)) { tien = "1100000"; tenGoi = "VIP 30 Ngày"; soGio = 720; }
 
     if (!ensureContractSigned(token, chatId, rawText)) { continue; }
                 String maDon = "DH" + (10000 + new java.util.Random().nextInt(90000));
@@ -1583,7 +1583,7 @@ if (rawText.trim().equalsIgnoreCase("/datvip")) {
                              + "• Nội dung CK bắt buộc: " + maDon + "\n"
                              + (bName.isEmpty() ? "" : "• Chủ TK: " + bName + "\n")
                              + "\n📲 HƯỚNG DẪN: Quý khách chỉ cần quét mã QR trên để thanh toán, sau đó CHỤP HÌNH BIÊN LAI gửi thẳng vào khung chat này. AI Kế toán sẽ tự động kiểm duyệt 4 tiêu chí và CẤP QUYỀN VIP NGAY LẬP TỨC sau 3 giây!\n\n"
-                             + "🎁 ƯU ĐÃI NÂNG CẤP: Mua 3 gói VIP 24h tặng thêm 1 gói (4 ngày chỉ 45.000đ) – Gõ /datvip 3 để nhận ưu đãi ngay!\n⚠️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
+                             + "🎁 ƯU ĐÃI NÂNG CẤP: Mua 3 gói VIP 24h tặng thêm 1 gói (4 ngày chỉ 410.000đ) – Gõ /datvip 3 để nhận ưu đãi ngay!\n⚠️ Lưu ý: Việc thanh toán đồng nghĩa Quý khách đã đồng ý điều khoản dịch vụ (/hopdong).";
                 sendTelegramPhoto(token, chatId, qrUrl, msg);
                 continue;
 }
