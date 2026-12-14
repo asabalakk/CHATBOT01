@@ -492,7 +492,58 @@ public class PostcardMaker {
         return out;
     }
 
+
+    public static void ensureTemplatesExist() {
+        java.io.File dir = new java.io.File("templates");
+        if (!dir.exists()) dir.mkdirs();
+        java.awt.Color[][] themes = {
+            {new java.awt.Color(255, 223, 186), new java.awt.Color(255, 179, 186), new java.awt.Color(214, 48, 49)},
+            {new java.awt.Color(214, 48, 49),   new java.awt.Color(253, 203, 110), new java.awt.Color(255, 234, 167)},
+            {new java.awt.Color(129, 236, 236), new java.awt.Color(85, 239, 196),  new java.awt.Color(0, 184, 148)},
+            {new java.awt.Color(255, 240, 245), new java.awt.Color(255, 182, 193), new java.awt.Color(232, 67, 147)},
+            {new java.awt.Color(255, 250, 205), new java.awt.Color(255, 228, 181), new java.awt.Color(225, 112, 85)},
+            {new java.awt.Color(223, 230, 233), new java.awt.Color(178, 190, 195), new java.awt.Color(45, 52, 54)},
+            {new java.awt.Color(255, 118, 117), new java.awt.Color(253, 203, 110), new java.awt.Color(214, 48, 49)},
+            {new java.awt.Color(253, 121, 168), new java.awt.Color(255, 234, 167), new java.awt.Color(214, 48, 49)},
+            {new java.awt.Color(255, 234, 167), new java.awt.Color(250, 177, 160), new java.awt.Color(225, 112, 85)},
+            {new java.awt.Color(224, 247, 250), new java.awt.Color(248, 187, 208), new java.awt.Color(173, 20, 87)},
+            {new java.awt.Color(248, 165, 194), new java.awt.Color(247, 143, 179), new java.awt.Color(196, 69, 105)},
+            {new java.awt.Color(116, 185, 255), new java.awt.Color(162, 155, 254), new java.awt.Color(9, 132, 227)},
+            {new java.awt.Color(255, 234, 167), new java.awt.Color(129, 236, 236), new java.awt.Color(0, 184, 148)},
+            {new java.awt.Color(255, 221, 225), new java.awt.Color(238, 156, 167), new java.awt.Color(214, 48, 49)},
+            {new java.awt.Color(162, 155, 254), new java.awt.Color(253, 121, 168), new java.awt.Color(108, 92, 231)},
+            {new java.awt.Color(214, 48, 49),   new java.awt.Color(0, 148, 50),    new java.awt.Color(255, 234, 167)},
+            {new java.awt.Color(25, 42, 86),    new java.awt.Color(251, 197, 49),  new java.awt.Color(255, 242, 0)},
+            {new java.awt.Color(223, 249, 251), new java.awt.Color(199, 236, 238), new java.awt.Color(34, 166, 179)},
+            {new java.awt.Color(255, 107, 129), new java.awt.Color(255, 165, 2),   new java.awt.Color(255, 255, 255)},
+            {new java.awt.Color(130, 204, 221), new java.awt.Color(250, 211, 144), new java.awt.Color(10, 61, 98)}
+        };
+        for (int i = 1; i <= 20; i++) {
+            java.io.File f = new java.io.File("templates/" + i + ".jpg");
+            if (!f.exists()) {
+                try {
+                    int w = 1080, h = 1080;
+                    java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+                    java.awt.Graphics2D g = img.createGraphics();
+                    g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                    java.awt.Color[] c = themes[i - 1];
+                    g.setPaint(new java.awt.GradientPaint(0, 0, c[0], w, h, c[1]));
+                    g.fillRect(0, 0, w, h);
+                    g.setColor(new java.awt.Color(255, 255, 255, 190));
+                    g.fillRoundRect(70, 70, w - 140, h - 140, 50, 50);
+                    g.setColor(c[2]);
+                    g.setStroke(new java.awt.BasicStroke(8));
+                    g.drawRoundRect(85, 85, w - 170, h - 170, 40, 40);
+                    g.dispose();
+                    javax.imageio.ImageIO.write(img, "jpg", f);
+                } catch (Exception ignored) {}
+            }
+        }
+    }
+
     public static java.io.File createFromTemplate(int templateId, String text, String outputFileName) throws Exception {
+        ensureTemplatesExist();
+
         java.io.File templateFile = new java.io.File("templates/" + templateId + ".jpg");
         if (!templateFile.exists()) {
             throw new Exception("Chưa có file ảnh mẫu số " + templateId);
