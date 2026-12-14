@@ -236,13 +236,13 @@ public class PostcardMaker {
         }
         if (text == null || text.trim().isEmpty()) return "";
         String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
-        String extra = ", medium shot, crisp detailed faces, symmetrical clear eyes, intricate facial features, wearing modest elegant attire, cinematic lighting, masterpiece, 8k, safe for work";
+        String extra = ", crisp details, studio cinematic lighting, masterpiece, 8k, safe for work";
         if (!cleanVi.contains("\"") && !cleanVi.toLowerCase().contains("chữ")) {
             extra += ", no text, no watermark";
         }
 
         try {
-            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation. If a person or character is depicted, ALWAYS describe modest, elegant, fully-clothed attire (never sheer, revealing, or NSFW) and sharp facial features. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
+            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation. ONLY if the prompt describes a human or humanoid character, include medium portrait framing, crisp symmetrical faces, clear eyes, and modest elegant fully-clothed attire (never NSFW). If it describes an object, animal, or scenery, focus purely on that subject with zero humans. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
             if (gemEn != null) {
                 gemEn = gemEn.replace("\"", "").replace("*", "").replace("\\n", " ").trim();
                 if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 300) {
