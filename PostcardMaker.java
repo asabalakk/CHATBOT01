@@ -242,7 +242,7 @@ public class PostcardMaker {
         }
 
         try {
-            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation. ONLY if the prompt describes a human or humanoid character, include medium portrait framing, crisp symmetrical faces, clear eyes, and modest elegant fully-clothed attire (never NSFW). If it describes an object, animal, or scenery, focus purely on that subject with zero humans. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
+            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation (translate Vietnamese idioms accurately by meaning, e.g., 'vàng ròng' = 'pure 24k solid gold', not 'golden dragon'). ONLY if the prompt describes a human or humanoid character, include medium portrait framing, crisp symmetrical faces, clear eyes, and modest elegant fully-clothed attire (never NSFW). If it describes an object, animal, or scenery, focus purely on that subject with zero humans. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
             if (gemEn != null) {
                 gemEn = gemEn.replace("\"", "").replace("*", "").replace("\\n", " ").trim();
                 if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 300) {
@@ -366,7 +366,7 @@ public class PostcardMaker {
         Graphics2D gMark = img.createGraphics();
         gMark.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         gMark.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        Font markFont = new Font("DejaVu Sans", Font.BOLD, Math.max(16, img.getWidth() / 55));
+        Font markFont = new Font("DejaVu Sans", Font.BOLD, 22);
         gMark.setFont(markFont);
         FontMetrics fmMark = gMark.getFontMetrics();
         String brandText = "ANGEL AI";
