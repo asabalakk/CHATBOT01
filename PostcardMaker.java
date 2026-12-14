@@ -75,7 +75,7 @@ public class PostcardMaker {
         // 3. Tiêu đề POSTCARD & Con tem AIR MAIL góc phải trên
         g2d.setColor(new Color(55, 65, 81));
         g2d.setFont(new Font("DejaVu Serif", Font.BOLD, 42));
-        g2d.drawString("POSTCARD", 385, 78);
+        g2d.drawString("POSTCARD", 385, 90);
 
         g2d.setColor(new Color(107, 114, 128));
         g2d.setFont(new Font("DejaVu Sans", Font.PLAIN, 15));
@@ -591,6 +591,7 @@ public class PostcardMaker {
             "Dreamy good night and good morning, starry crescent moon and pastel sunrise clouds, serene watercolor"
         };
         int idx = (templateId >= 1 && templateId <= 20) ? (templateId - 1) : 0;
-        return createPostcard(prompts[idx], text, outputFileName);
+        String cleanText = (text != null && (text.trim().equalsIgnoreCase("không") || text.trim().equalsIgnoreCase("khong") || text.trim().equals("0"))) ? "" : text;
+        return createPostcard(prompts[idx], cleanText, outputFileName);
     }
 }
