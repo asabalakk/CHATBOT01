@@ -240,7 +240,7 @@ public class PostcardMaker {
         }
         try {
             String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
-            String url = "https://api.mymemory.translated.net/get?q=" + encoded + "&langpair=vi|en";
+            String url = "https" + "://translate.googleapis." + "com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + encoded;
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("User-Agent", "Mozilla/5.0")
@@ -296,6 +296,21 @@ public class PostcardMaker {
         return null;
     }
 
+    public static String translateViToEnFallback(String viText) {
+        try {
+            String url = "https" + "://translate.googleapis." + "com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + java.net.URLEncoder.encode(viText, java.nio.charset.StandardCharsets.UTF_8);
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder().uri(java.net.URI.create(url)).GET().build();
+            java.net.http.HttpResponse<String> res = java.net.http.HttpClient.newHttpClient().send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            String body = res.body();
+            int firstQuote = body.indexOf("\"");
+            int secondQuote = body.indexOf("\"", firstQuote + 1);
+            if (firstQuote != -1 && secondQuote > firstQuote) {
+                return body.substring(firstQuote + 1, secondQuote);
+            }
+        } catch (Exception ignored) {}
+        return viText;
+    }
+
     public static java.io.File createPureAiImage(String promptText, String outputFileName) throws Exception {
         String bgPrompt = promptText;
         String viOverlayText = "";
@@ -303,18 +318,23 @@ public class PostcardMaker {
         if (promptText != null && promptText.startsWith("[RAW_EN]")) {
             bgPrompt = promptText.substring(8).trim();
         } else if (promptText != null && !promptText.trim().isEmpty()) {
+            boolean geminiOk = false;
             try {
-                String analyzerPrompt = "Analyze this Vietnamese image request and output ONLY 2 lines in plain text (no markdown, no bold stars):\n"
+                String analyzerPrompt = "Analyze this Vietnamese image request and output ONLY 2 lines in plain text (no markdown):\n"
                         + "BG_EN: <translate ONLY the visual scene/subject into rich descriptive English for AI image generation, ending with ', no text, no letters, no watermark'>\n"
-                        + "VI_TEXT: <if the user explicitly asks to write/overlay text on the image (e.g., 'ghi chữ...', 'viết chữ...', 'chữ...', or text in quotes), output that exact Vietnamese text; otherwise output NONE>\n\n"
+                        + "VI_TEXT: <if the user explicitly asks to write/overlay text on the image (e.g. 'ghi chữ...', 'viết chữ...', 'chữ...', or text in quotes), output that exact Vietnamese text; otherwise output NONE>\n\n"
                         + "User request: " + promptText;
                 String parsed = ChatBot.askGemini(analyzerPrompt, null);
-                if (parsed != null) {
+                if (parsed != null && parsed.contains("BG_EN:")) {
+                    parsed = parsed.replace("\\n", "\n");
                     for (String line : parsed.split("\n")) {
                         String cleanLine = line.replace("*", "").trim();
                         if (cleanLine.startsWith("BG_EN:")) {
                             String enVal = cleanLine.substring(6).trim();
-                            if (!enVal.isEmpty()) bgPrompt = enVal;
+                            if (!enVal.isEmpty()) {
+                                bgPrompt = enVal;
+                                geminiOk = true;
+                            }
                         } else if (cleanLine.startsWith("VI_TEXT:")) {
                             String viVal = cleanLine.substring(8).trim();
                             if (!viVal.equalsIgnoreCase("NONE") && !viVal.equalsIgnoreCase("KHONG_CO") && !viVal.isEmpty()) {
@@ -324,6 +344,17 @@ public class PostcardMaker {
                     }
                 }
             } catch (Exception ignored) {}
+
+            // Lop du phong neu Gemini chua tach duoc: tu tach bang regex va dich qua Google Translate
+            if (!geminiOk) {
+                String scenePart = promptText;
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)(?:ghi +chữ|viết +chữ|in +chữ|thêm +chữ|chữ) *[:-]? *(.+)$").matcher(promptText.trim());
+                if (m.find()) {
+                    viOverlayText = m.group(1).trim();
+                    scenePart = promptText.substring(0, m.start()).trim();
+                }
+                bgPrompt = translateViToEnFallback(scenePart) + ", highly detailed, aesthetic art, no text, no letters";
+            }
         }
 
         BufferedImage img = generateAiBackground(bgPrompt);
