@@ -163,6 +163,19 @@ public class PostcardMaker {
             String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
             String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
             String gtUrl = "https://translate.googleapis." + "com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + encoded;
+            try {
+                HttpRequest gtReq = HttpRequest.newBuilder().uri(URI.create(gtUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(10)).GET().build();
+                HttpResponse<String> gtRes = CLIENT.send(gtReq, HttpResponse.BodyHandlers.ofString());
+                if (gtRes.statusCode() == 200) {
+                    String b = gtRes.body();
+                    int p1 = b.indexOf("\"");
+                    int p2 = b.indexOf("\"", p1 + 1);
+                    if (p1 != -1 && p2 > p1) {
+                        String tr = b.substring(p1 + 1, p2).trim();
+                        if (!tr.isEmpty()) return tr + ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k, no text, no watermark";
+                    }
+                }
+            } catch (Exception ignored) {}
             HttpRequest mmReq = HttpRequest.newBuilder().uri(URI.create(gtUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(10)).GET().build();
             HttpResponse<String> mmResp = CLIENT.send(mmReq, HttpResponse.BodyHandlers.ofString());
             if (mmResp.statusCode() == 200) {
