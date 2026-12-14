@@ -172,7 +172,11 @@ public class PostcardMaker {
                     int p2 = b.indexOf("\"", p1 + 1);
                     if (p1 != -1 && p2 > p1) {
                         String tr = b.substring(p1 + 1, p2).trim();
-                        if (!tr.isEmpty()) return tr + ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k, no text, no watermark";
+                        if (!tr.isEmpty()) {
+                            String extra = ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k";
+                            if (!cleanVi.contains("\"") && !cleanVi.toLowerCase().contains("chữ")) extra += ", no text, no watermark";
+                            return tr + extra;
+                        }
                     }
                 }
             } catch (Exception ignored) {}
@@ -195,7 +199,7 @@ public class PostcardMaker {
 
     public static BufferedImage generateAiBackground(String promptText) {
         try {
-            String enPrompt = translateViToEn(promptText); System.out.println("EN_PROMPT: " + enPrompt);
+            String enPrompt = translateViToEn(promptText); promptText = enPrompt; System.out.println("EN_PROMPT: " + enPrompt);
             String cfAcc = System.getenv("CF_ACCOUNT_ID");
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
