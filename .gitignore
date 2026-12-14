@@ -3,3 +3,13 @@
 .local/
 .gitconfig
 *.class
+run.sh
+*.class
+*.log
+.cache/
+*.javan
+.bashrc
+*.class
+*.log
+.cache/
+*.javan

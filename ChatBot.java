@@ -1247,7 +1247,29 @@ sendTelegramMessage(token, chatId, editTip);
                 }
                 continue;
             }
-            if (lowerCmd.startsWith("/banner")) {
+            if (lowerCmd.startsWith("/danhthiep")) {
+            ACTIVE_CUSTOMERS.incrementAndGet();
+            try {
+                String content = rawText.substring(10).trim();
+                String[] p = content.split("\\|");
+                if (p.length < 3) {
+                    sendTelegramMessage(token, chatId, "📇 Cú pháp tạo danh thiếp:\n/danhthiep Chủ đề nền | Họ Tên | Chức vụ | SĐT | Email hoặc Địa chỉ (tùy chọn)\n\nVí dụ:\n/danhthiep Nền đen sang trọng | Quốc Phong | Tư Vấn Bất Động Sản | 0902673359 | Tây Ninh");
+                    continue;
+                }
+                sendTelegramMessage(token, chatId, "⏳ Đang thiết kế danh thiếp chuyên nghiệp cho bạn...");
+                String fName = "card_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                String extraInfo = p.length > 4 ? p[4].trim() : "";
+                java.io.File cFile = PostcardMaker.createBusinessCard(p[0].trim(), p[1].trim(), p[2].trim(), p[3].trim(), extraInfo, fName);
+                PostcardMaker.sendTelegramPhoto(token, chatId, cFile, "✨ Danh thiếp của " + p[1].trim() + " đã thiết kế xong!");
+                cFile.delete();
+            } catch (Exception e) {
+                sendTelegramMessage(token, chatId, "❌ Lỗi khi tạo danh thiếp: " + e.getMessage());
+            } finally {
+                ACTIVE_CUSTOMERS.decrementAndGet();
+            }
+            continue;
+        }
+        if (lowerCmd.startsWith("/banner")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     String content = rawText.substring(7).trim();

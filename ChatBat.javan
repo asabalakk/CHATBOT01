@@ -1,0 +1,12 @@
+if (messageText.startsWith("/job ")) {
+    // Giữ nguyên logic xử lý viết bài freelance và lưu file vào /sdcard/Download/
+    String prompt = messageText.substring(5).trim();
+    handleJobCommand(chatId, prompt);
+} else if (!messageText.startsWith("/")) {
+    // Luồng chat thường: Cho phép AI trò chuyện tự nhiên
+    handleNormalChat(chatId, messageText);
+kill -f java
+javac TenFileBotCuaBan.java
+java TenFileBotCuaBan
+}
+

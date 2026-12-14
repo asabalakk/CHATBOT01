@@ -313,4 +313,79 @@ public class PostcardMaker {
         ImageIO.write(banner, "png", out);
         return out;
     }
+
+    public static java.io.File createBusinessCard(String theme, String name, String title, String phone, String extra, String outputFileName) throws Exception {
+        int width = 1050, height = 600;
+        String bgPrompt = (theme == null || theme.trim().isEmpty())
+                ? "luxury dark minimalist business card background, subtle gold lines"
+                : theme + ", luxury minimalist business card background";
+        BufferedImage bg = generateAiBackground(bgPrompt);
+        BufferedImage card = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = card.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+
+        if (bg != null) {
+            double targetRatio = (double) width / height;
+            double imgRatio = (double) bg.getWidth() / bg.getHeight();
+            int sx = 0, sy = 0, sw = bg.getWidth(), sh = bg.getHeight();
+            if (imgRatio > targetRatio) {
+                sw = (int) (bg.getHeight() * targetRatio);
+                sx = (bg.getWidth() - sw) / 2;
+            } else {
+                sh = (int) (bg.getWidth() / targetRatio);
+                sy = (bg.getHeight() - sh) / 2;
+            }
+            g.drawImage(bg, 0, 0, width, height, sx, sy, sx + sw, sy + sh, null);
+        } else {
+            g.setPaint(new GradientPaint(0, 0, new Color(15, 23, 42), width, height, new Color(30, 58, 138)));
+            g.fillRect(0, 0, width, height);
+        }
+
+        // Phủ lớp gradient đậm giúp chữ nổi bật sang trọng
+        g.setPaint(new GradientPaint(0, 0, new Color(10, 15, 28, 235), width, height, new Color(15, 23, 42, 195)));
+        g.fillRect(0, 0, width, height);
+
+        // Khung viền kép vàng sang trọng
+        g.setColor(new Color(250, 204, 21, 210));
+        g.setStroke(new BasicStroke(4));
+        g.drawRect(24, 24, width - 48, height - 48);
+        g.setStroke(new BasicStroke(1));
+        g.drawRect(34, 34, width - 68, height - 68);
+
+        // Thanh nhấn vàng bên trái tên
+        g.setColor(new Color(250, 204, 21));
+        g.fillRect(75, 115, 10, 145);
+
+        // Tên cá nhân / Thương hiệu
+        g.setColor(new Color(250, 204, 21));
+        g.setFont(new Font("SansSerif", Font.BOLD, 52));
+        g.drawString(name.toUpperCase(), 110, 175);
+
+        // Chức danh / Lĩnh vực
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("SansSerif", Font.PLAIN, 30));
+        g.drawString(title, 110, 235);
+
+        // Đường kẻ phân cách tinh tế
+        g.setColor(new Color(250, 204, 21, 140));
+        g.fillRect(75, 330, width - 150, 2);
+
+        // Số điện thoại & Thông tin liên hệ
+        g.setColor(new Color(253, 224, 71));
+        g.setFont(new Font("SansSerif", Font.BOLD, 28));
+        g.drawString("HOTLINE: " + phone, 75, 405);
+
+        if (extra != null && !extra.trim().isEmpty()) {
+            g.setColor(new Color(226, 232, 240));
+            g.setFont(new Font("SansSerif", Font.PLAIN, 24));
+            g.drawString(extra, 75, 465);
+        }
+
+        g.dispose();
+        java.io.File out = new java.io.File(outputFileName);
+        ImageIO.write(card, "png", out);
+        return out;
+    }
 }
