@@ -765,7 +765,7 @@ async function enterVipCode() {
         cmds.put("/day", "Dạy quy tắc & kiến thức mới cho AI");
         cmds.put("/hopdong", "Xem điều khoản dịch vụ & miễn trừ trách nhiệm");
         cmds.put("/themlenh", "Thêm lệnh mới vào menu (/themlenh /lenh | mô tả)");
-                cmds.put("/postcard", "Tạo nhanh thiệp Postcard nghệ thuật kèm lời chúc tiếng Việt");
+                cmds.put("/postcard", "Tạo thiệp chúc mừng nhanh 2 bước từ 20 mẫu họa tiết có sẵn (hoặc /thiep)");
                 cmds.put("/taoanh", "AI vẽ ảnh nghệ thuật theo mô tả (/taoanh mô tả)");
                 cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)\n• /danhthiep : Thiết kế danh thiếp (/danhthiep nền | họ tên | chức vụ | SĐT | địa chỉ)");
                 cmds.put("/huongdan", "Xem cẩm nang hướng dẫn sử dụng chi tiết kèm ví dụ mẫu");
@@ -1078,7 +1078,7 @@ String lowerCmd = rawText.toLowerCase();
                     + "• Ví dụ: /banner Quán cà phê hiện đại | CAFE PHỐ | Giảm 30% menu | 0909.123.456 - Tây Ninh\n\n"
                     + "💌 *3. Tạo thiệp Postcard (/postcard - 15.000đ/thiệp | Free VIP)*\n"
                     + "• Cú pháp: /postcard chủ đề nền | lời chúc\n"
-                    + "• Ví dụ: /postcard Hoàng hôn biển chill | Chúc bạn buổi tối bình yên!\n\n"
+                    + "• Cách tạo thiệp nhanh 20 mẫu: Gõ /thiep (hoặc /postcard) -> Nhắn số từ 1 đến 20 -> Nhập lời chúc. Ví dụ: /thiep Hoàng hôn biển chill | Chúc bạn buổi tối bình yên!\n\n"
                     + "✍️ *4. Dịch vụ viết bài & Thanh toán*\n"
                     + "• /datbai (Gói 30k) | /datseo (Gói chuẩn SEO 80k)\n"
                     + "• /qr : Lấy mã QR thanh toán (Quý khách chuyển khoản xong vui lòng chụp hình gửi lại cho chúng tôi để duyệt đơn).";
@@ -1342,7 +1342,11 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
         if (lowerCmd.equals("/thiep") || lowerCmd.equals("/postcard") || lowerCmd.equals("/mau")) {
             TEMPLATE_STEP_STATE.remove(chatId);
             String menu = String.join(System.lineSeparator(),
-                "🎨 *CHỌN MẪU THIỆP (Nhắn số từ 1 đến 20):*",
+                "🎨 *DỊCH VỤ THIẾT KẾ THIỆP CHÚC MỪNG (20 MẪU CÓ SẴN)*",
+                "💎 *Bảng giá:* Miễn phí 3 thiệp đầu • Thành viên VIP: Không giới hạn (Chỉ 5.000đ/thiệp lẻ ngoài gói)",
+                "📌 *Cách làm 2 bước:* Nhắn số mẫu (1-20) ➔ Nhắn lời chúc ➔ Nhận ảnh ngay!",
+                "",
+                "📋 *DANH SÁCH 20 MẪU THIỆP:*",
                 "",
                 "1. Chúc mừng sinh nhật",
                 "2. Chúc mừng năm mới",
