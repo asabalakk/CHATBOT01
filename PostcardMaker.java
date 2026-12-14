@@ -493,9 +493,16 @@ public class PostcardMaker {
     }
 
 
-    public static void ensureTemplatesExist() {
+    
+
+
+    public static void ensureSingleTemplate(int id) {
+        System.setProperty("java.awt.headless", "true");
         java.io.File dir = new java.io.File("templates");
         if (!dir.exists()) dir.mkdirs();
+        java.io.File f = new java.io.File("templates/" + id + ".jpg");
+        if (f.exists() && f.length() > 0) return;
+
         java.awt.Color[][] themes = {
             {new java.awt.Color(255, 223, 186), new java.awt.Color(255, 179, 186), new java.awt.Color(214, 48, 49)},
             {new java.awt.Color(214, 48, 49),   new java.awt.Color(253, 203, 110), new java.awt.Color(255, 234, 167)},
@@ -518,31 +525,28 @@ public class PostcardMaker {
             {new java.awt.Color(255, 107, 129), new java.awt.Color(255, 165, 2),   new java.awt.Color(255, 255, 255)},
             {new java.awt.Color(130, 204, 221), new java.awt.Color(250, 211, 144), new java.awt.Color(10, 61, 98)}
         };
-        for (int i = 1; i <= 20; i++) {
-            java.io.File f = new java.io.File("templates/" + i + ".jpg");
-            if (!f.exists()) {
-                try {
-                    int w = 1080, h = 1080;
-                    java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
-                    java.awt.Graphics2D g = img.createGraphics();
-                    g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-                    java.awt.Color[] c = themes[i - 1];
-                    g.setPaint(new java.awt.GradientPaint(0, 0, c[0], w, h, c[1]));
-                    g.fillRect(0, 0, w, h);
-                    g.setColor(new java.awt.Color(255, 255, 255, 190));
-                    g.fillRoundRect(70, 70, w - 140, h - 140, 50, 50);
-                    g.setColor(c[2]);
-                    g.setStroke(new java.awt.BasicStroke(8));
-                    g.drawRoundRect(85, 85, w - 170, h - 170, 40, 40);
-                    g.dispose();
-                    javax.imageio.ImageIO.write(img, "jpg", f);
-                } catch (Exception ignored) {}
-            }
+        int idx = (id >= 1 && id <= 20) ? (id - 1) : 0;
+        try {
+            int w = 800, h = 800;
+            java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = img.createGraphics();
+            java.awt.Color[] c = themes[idx];
+            g.setPaint(new java.awt.GradientPaint(0, 0, c[0], w, h, c[1]));
+            g.fillRect(0, 0, w, h);
+            g.setColor(new java.awt.Color(255, 255, 255, 200));
+            g.fillRoundRect(50, 50, w - 100, h - 100, 40, 40);
+            g.setColor(c[2]);
+            g.setStroke(new java.awt.BasicStroke(6));
+            g.drawRoundRect(62, 62, w - 124, h - 124, 30, 30);
+            g.dispose();
+            javax.imageio.ImageIO.write(img, "jpg", f);
+        } catch (Throwable e) {
+            e.printStackTrace();
         }
     }
 
     public static java.io.File createFromTemplate(int templateId, String text, String outputFileName) throws Exception {
-        ensureTemplatesExist();
+        ensureSingleTemplate(templateId);
 
         java.io.File templateFile = new java.io.File("templates/" + templateId + ".jpg");
         if (!templateFile.exists()) {
