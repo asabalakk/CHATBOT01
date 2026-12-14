@@ -236,13 +236,13 @@ public class PostcardMaker {
         }
         if (text == null || text.trim().isEmpty()) return "";
         String cleanVi = text.replaceAll("(?i)^(cho tôi|vẽ cho tôi|tạo ảnh|vẽ giúp|vẽ)\\s+", "").trim();
-        String extra = ", cinematic wide shot, epic lighting, highly detailed, masterpiece, 8k";
+        String extra = ", wearing modest elegant attire, sharp facial features, crisp details, cinematic lighting, masterpiece, 8k, safe for work";
         if (!cleanVi.contains("\"") && !cleanVi.toLowerCase().contains("chữ")) {
             extra += ", no text, no watermark";
         }
 
         try {
-            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
+            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation. If a person or character is depicted, ALWAYS describe modest, elegant, fully-clothed attire (never sheer, revealing, or NSFW) and sharp facial features. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
             if (gemEn != null) {
                 gemEn = gemEn.replace("\"", "").replace("*", "").replace("\\n", " ").trim();
                 if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 300) {
@@ -308,7 +308,7 @@ public class PostcardMaker {
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
                 String cfUrl = "https" + "://api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
                 String safeEn = enPrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
-                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"steps\": 4}";
+                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"steps\": 8}";
                 HttpRequest req = HttpRequest.newBuilder()
                         .uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
