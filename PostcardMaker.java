@@ -341,16 +341,22 @@ public class PostcardMaker {
         String enPrompt = translateViToEn(rawUserPrompt);
         BufferedImage img = callCloudflareFlux(enPrompt);
 
-        // Du phong neu Cloudflare het quota trong ngay
+        // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
         if (img == null) {
-            String cleanEn = enPrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
-            String pUrl = "https" + "://image.pollinations." + "ai/prompt/"
-                    + java.net.URLEncoder.encode(cleanEn, java.nio.charset.StandardCharsets.UTF_8)
-                    + "?width=1024&height=1024&nologo=true";
-            HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).timeout(Duration.ofSeconds(35)).GET().build();
-            HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
-            if (res.statusCode() == 200 && res.body() != null && res.body().length > 1000) {
-                img = ImageIO.read(new ByteArrayInputStream(res.body()));
+            String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + ", highly detailed, 8k masterpiece";
+            String[] models = {"flux", "turbo"};
+            for (String mName : models) {
+                try {
+                    String pUrl = "https" + "://image.pollinations." + "ai/prompt/"
+                            + java.net.URLEncoder.encode(shortEn, java.nio.charset.StandardCharsets.UTF_8)
+                            + "?width=1024&height=1024&model=" + mName + "&nologo=true&seed=" + (System.currentTimeMillis() % 99999);
+                    HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(40)).GET().build();
+                    HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
+                    if (res.statusCode() == 200 && res.body() != null && res.body().length > 2000) {
+                        img = ImageIO.read(new ByteArrayInputStream(res.body()));
+                        if (img != null) break;
+                    }
+                } catch (Exception ignored) {}
             }
         }
 
