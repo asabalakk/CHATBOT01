@@ -296,115 +296,11 @@ public class PostcardMaker {
         return null;
     }
 
-    public static String translateViToEnFallback(String viText) {
-        try {
-            String url = "https" + "://translate.googleapis." + "com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + java.net.URLEncoder.encode(viText, java.nio.charset.StandardCharsets.UTF_8);
-            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder().uri(java.net.URI.create(url)).GET().build();
-            java.net.http.HttpResponse<String> res = java.net.http.HttpClient.newHttpClient().send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
-            String body = res.body();
-            int firstQuote = body.indexOf("\"");
-            int secondQuote = body.indexOf("\"", firstQuote + 1);
-            if (firstQuote != -1 && secondQuote > firstQuote) {
-                return body.substring(firstQuote + 1, secondQuote);
-            }
-        } catch (Exception ignored) {}
-        return viText;
-    }
-
     public static java.io.File createPureAiImage(String promptText, String outputFileName) throws Exception {
-        String bgPrompt = promptText;
-        String viOverlayText = "";
-
-        if (promptText != null && promptText.startsWith("[RAW_EN]")) {
-            bgPrompt = promptText.substring(8).trim();
-        } else if (promptText != null && !promptText.trim().isEmpty()) {
-            boolean geminiOk = false;
-            try {
-                String analyzerPrompt = "Analyze this Vietnamese image request and output ONLY 2 lines in plain text (no markdown):\n"
-                        + "BG_EN: <translate ONLY the visual scene/subject into rich descriptive English for AI image generation, ending with ', no text, no letters, no watermark'>\n"
-                        + "VI_TEXT: <if the user explicitly asks to write/overlay text on the image (e.g. 'ghi chữ...', 'viết chữ...', 'chữ...', or text in quotes), output that exact Vietnamese text; otherwise output NONE>\n\n"
-                        + "User request: " + promptText;
-                String parsed = ChatBot.askGemini(analyzerPrompt, null);
-                if (parsed != null && parsed.contains("BG_EN:")) {
-                    parsed = parsed.replace("\\n", "\n");
-                    for (String line : parsed.split("\n")) {
-                        String cleanLine = line.replace("*", "").trim();
-                        if (cleanLine.startsWith("BG_EN:")) {
-                            String enVal = cleanLine.substring(6).trim();
-                            if (!enVal.isEmpty()) {
-                                bgPrompt = enVal;
-                                geminiOk = true;
-                            }
-                        } else if (cleanLine.startsWith("VI_TEXT:")) {
-                            String viVal = cleanLine.substring(8).trim();
-                            if (!viVal.equalsIgnoreCase("NONE") && !viVal.equalsIgnoreCase("KHONG_CO") && !viVal.isEmpty()) {
-                                viOverlayText = viVal.replaceAll("^[\\\"]|[\\\"]$", "").trim();
-                            }
-                        }
-                    }
-                }
-            } catch (Exception ignored) {}
-
-            // Lop du phong neu Gemini chua tach duoc: tu tach bang regex va dich qua Google Translate
-            if (!geminiOk) {
-                String scenePart = promptText;
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)(?:ghi +chữ|viết +chữ|in +chữ|thêm +chữ|chữ) *[:-]? *(.+)$").matcher(promptText.trim());
-                if (m.find()) {
-                    viOverlayText = m.group(1).trim();
-                    scenePart = promptText.substring(0, m.start()).trim();
-                }
-                bgPrompt = translateViToEnFallback(scenePart) + ", highly detailed, aesthetic art, no text, no letters";
-            }
-        }
-
-        BufferedImage img = generateAiBackground(bgPrompt);
+        BufferedImage img = generateAiBackground(promptText);
         if (img == null) {
-            img = new BufferedImage(1024, 768, BufferedImage.TYPE_INT_RGB);
-            Graphics2D g = img.createGraphics();
-            g.setPaint(new GradientPaint(0, 0, new Color(30, 41, 59), 1024, 768, new Color(15, 23, 42)));
-            g.fillRect(0, 0, 1024, 768);
-            g.dispose();
+            throw new Exception("Khong the ket noi may chu AI ve anh luc nay.");
         }
-
-        if (!viOverlayText.isEmpty()) {
-            int w = img.getWidth();
-            int h = img.getHeight();
-            Graphics2D g = img.createGraphics();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-
-            int fontSize = Math.max(28, w / 24);
-            Font font = new Font("DejaVu Sans", Font.BOLD, fontSize);
-            g.setFont(font);
-            FontMetrics fm = g.getFontMetrics();
-
-            int maxTextW = (int)(w * 0.80);
-            java.util.List<String> lines = wrapBannerText(viOverlayText, fm, maxTextW);
-            int lineH = fm.getHeight();
-            int boxH = lines.size() * lineH + 36;
-            int boxW = (int)(w * 0.88);
-            int boxX = (w - boxW) / 2;
-            int boxY = h - boxH - (int)(h * 0.05);
-
-            g.setColor(new Color(15, 23, 42, 185));
-            g.fillRoundRect(boxX, boxY, boxW, boxH, 30, 30);
-
-            g.setColor(new Color(253, 203, 110, 210));
-            g.setStroke(new BasicStroke(2.5f));
-            g.drawRoundRect(boxX + 3, boxY + 3, boxW - 6, boxH - 6, 26, 26);
-
-            int currY = boxY + 22 + fm.getAscent();
-            for (String line : lines) {
-                int tx = (w - fm.stringWidth(line)) / 2;
-                g.setColor(new Color(0, 0, 0, 180));
-                g.drawString(line, tx + 2, currY + 2);
-                g.setColor(Color.WHITE);
-                g.drawString(line, tx, currY);
-                currY += lineH;
-            }
-            g.dispose();
-        }
-
         java.io.File out = new java.io.File(outputFileName);
         ImageIO.write(img, "png", out);
         return out;
