@@ -1305,7 +1305,7 @@ sendTelegramMessage(token, chatId, editTip);
                     wish = parts[1].trim();
                 } else {
                     try {
-                        String aiPrompt = "Analyze this postcard request: '" + content + "'. Reply in strictly ONE line with format: English visual background description | Short catchy postcard text/greeting in the SAME language as the user request (max 12 words). No extra text.";
+                        String aiPrompt = "You are a creative designer for artistic, commercial advertising, and corporate business postcards. Analyze this request: '" + content + "'. Create a unique, non-repetitive concept tailored to the industry/occasion. Reply in strictly ONE line with format: Detailed English visual background prompt (no text in image) | Compelling headline/greeting/slogan in the SAME language as the request (max 14 words). No extra text.";
                         String aiRes = askGemini(aiPrompt);
                         if (aiRes != null && aiRes.contains("|")) {
                             String[] aiParts = aiRes.split("\\|", 2);
