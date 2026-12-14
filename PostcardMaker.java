@@ -132,32 +132,38 @@ public class PostcardMaker {
         String[][] dict = {
             {"thiên sứ", "celestial angel with glowing wings"}, {"ác ma", "dark terrifying demon with horns and glowing eyes"},
             {"ác quỷ", "fearsome demon lord with dark wings and fire"}, {"ma vương", "dark demon king on throne"},
-            {"tiên nữ", "ethereal fairy goddess in magical forest"}, {"tiên", "ethereal fairy goddess"}, {"cây súng", "futuristic sci-fi laser blaster prop, studio lighting"}, {"khẩu súng", "sleek cyberpunk plasma rifle prop"}, {"súng", "futuristic sci-fi blaster weapon, detailed concept art"}, {"thiên thần", "celestial angel with glowing feathered wings"}, {"thiên sứ", "celestial seraph angel with glowing wings"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"bao lì xì", "luxury Lunar New Year money envelope packaging mockup"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
+            {"tiên nữ", "wide full-body cinematic shot of an ethereal fantasy goddess wearing glowing golden celestial robes, radiant aura, epic temple background, no text, no watermark"}, {"tiên", "ethereal fairy goddess"}, {"cây súng", "futuristic sci-fi laser blaster prop, studio lighting"}, {"khẩu súng", "sleek cyberpunk plasma rifle prop"}, {"súng", "futuristic sci-fi blaster weapon, detailed concept art"}, {"thiên thần", "celestial angel with glowing feathered wings"}, {"thiên sứ", "celestial seraph angel with glowing wings"}, {"ly cafe", "a single glass cup of iced coffee on a table, close-up product photography"}, {"bao lì xì", "luxury Lunar New Year money envelope packaging mockup"}, {"cà phê", "a single cup of hot coffee on a table, close-up"}, {"rồng", "majestic dragon"},
             {"phượng hoàng", "glowing phoenix bird made of fire"}, {"chiến binh", "armored warrior"},
             {"công chúa", "beautiful royal princess"}, {"hoàng tử", "handsome royal prince"}
         };
+        try {
+            String gemKey = System.getenv("GEMINI_API_KEY"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY1"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY2"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY3");
+            if (gemKey != null && !gemKey.isEmpty()) {
+                String gUrl = "https://googleapis.com" + gemKey;
+                String gPrompt = "You are an elite AI Art Director. Convert this Vietnamese request into a vivid English image prompt. Rules: 1) Start with camera framing (e.g. Wide full-body cinematic shot for characters, or Centered studio product shot for single objects). 2) Remove filler words (cho toi, ve, tao anh). 3) For characters/goddesses, describe elaborate glowing fantasy attire, radiant aura, and epic scenery, NOT close-up face. 4) For objects/items without people, enforce: isolated object, no humans. 5) Rephrase weapons/guns into sci-fi energy props. 6) End with: masterpiece, 8k, no text, no watermark. Output ONLY the English prompt. Request: " + text;
+                String cleanPrompt = gPrompt.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", " ");
+                String gBody = "{\"contents\":[{\"parts\":[{\"text\":\"" + cleanPrompt + "\"}]}]}";
+                HttpRequest gReq = HttpRequest.newBuilder().uri(URI.create(gUrl)).header("Content-Type", "application/json").timeout(Duration.ofSeconds(15)).POST(HttpRequest.BodyPublishers.ofString(gBody)).build();
+                HttpResponse<String> gResp = CLIENT.send(gReq, HttpResponse.BodyHandlers.ofString());
+                if (gResp.statusCode() == 200) {
+                    java.util.regex.Matcher gm = java.util.regex.Pattern.compile("\"text\":\\s*\"((?:\\\\.|[^\\\"])*)\"").matcher(gResp.body());
+                    if (gm.find()) {
+                        String res = gm.group(1).replace("\\n", " ").replace("\\\"", "\"").trim();
+                        if (!res.isEmpty()) {
+                            System.out.println("[ART DIRECTOR PROMPT]: " + res);
+                            return res;
+                        }
+                    }
+                } else {
+                    System.err.println("[GEMINI ERROR]: " + gResp.statusCode() + " - " + gResp.body());
+                }
+            }
+        } catch (Exception e) { System.err.println("[GEMINI EX]: " + e.getMessage()); }
         for (String[] kv : dict) {
             text = text.replace(kv[0], kv[1]).replace(kv[0].toUpperCase(), kv[1]);
             String cap = kv[0].substring(0, 1).toUpperCase() + kv[0].substring(1);
             text = text.replace(cap, kv[1]);
         }
-        try {
-            String gemKey = System.getenv("GEMINI_API_KEY"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY1"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY2"); if (gemKey == null || gemKey.isEmpty()) gemKey = System.getenv("GEMINI_API_KEY3");
-            if (gemKey != null && !gemKey.isEmpty()) {
-                String gUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + gemKey;
-                String gPrompt = "You are an elite AI Art Director. Transform the user Vietnamese text into a rich, structured English image generation prompt. Follow these steps silently: 1) Strip conversational words (cho toi, ve, tao anh). 2) Determine the core subject and exact cultural/artistic style (e.g. nu than anh sang = ethereal fantasy goddess of light with glowing golden aura and flowing celestial robes, NOT traditional court attire). 3) For objects/items without people, enforce: isolated single object, centered composition, no humans, studio product photography. 4) For characters/beings, enforce: dynamic medium-wide shot, expressive pose, cinematic volumetric lighting, detailed background. 5) Rephrase sensitive words (guns/weapons) into futuristic sci-fi energy props. 6) Always append: ultra-detailed, 8k resolution, masterpiece, no text, no watermark, no logo. Output ONLY the final English prompt. Input: " + text;
-                String gBody = "{\"contents\":[{\"parts\":[{\"text\":\"" + gPrompt.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}]}]}";
-                HttpRequest gReq = HttpRequest.newBuilder().uri(URI.create(gUrl)).header("Content-Type", "application/json").timeout(Duration.ofSeconds(15)).POST(HttpRequest.BodyPublishers.ofString(gBody)).build();
-                HttpResponse<String> gResp = CLIENT.send(gReq, HttpResponse.BodyHandlers.ofString());
-                if (gResp.statusCode() == 200) {
-                    java.util.regex.Matcher gm = java.util.regex.Pattern.compile("\"text\":\\s*\"((?:\\\\.|[^\"])*)\"").matcher(gResp.body());
-                    if (gm.find()) {
-                        String res = gm.group(1).replace("\\n", " ").replace("\\\"", "\"").trim();
-                        if (!res.isEmpty()) return res;
-                    }
-                }
-            }
-        } catch (Exception ignored) {}
         try {
             String url = "https://" + "translate." + "googleapis.com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + URLEncoder.encode(text, StandardCharsets.UTF_8);
             HttpRequest req = HttpRequest.newBuilder().uri(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build();
