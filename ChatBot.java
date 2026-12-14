@@ -1341,23 +1341,37 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
         String cleanInput = rawText.trim();
         if (lowerCmd.equals("/thiep") || lowerCmd.equals("/postcard") || lowerCmd.equals("/mau")) {
             TEMPLATE_STEP_STATE.remove(chatId);
-            String menu = "🎨 *CHỌN MẪU THIỆP (Bấm số từ 1 đến 10):*\n\n" +
-                          "1. Chúc mừng sinh nhật\n" +
-                          "2. Chúc mừng năm mới\n" +
-                          "3. Chúc sức khỏe\n" +
-                          "4. Chúc mừng đám cưới\n" +
-                          "5. Cảm ơn\n" +
-                          "6. Chia buồn\n" +
-                          "7. Chúc mừng khai trương\n" +
-                          "8. Chúc mừng 8/3, 20/10\n" +
-                          "9. Postcard con mèo, con chó\n" +
-                          "10. Postcard hoa\n\n" +
-                          "👉 *Cô/Anh/Chị nhắn số (ví dụ: 1) để chọn mẫu nhé!*";
+            String menu = String.join(System.lineSeparator(),
+                "🎨 *CHỌN MẪU THIỆP (Nhắn số từ 1 đến 20):*",
+                "",
+                "1. Chúc mừng sinh nhật",
+                "2. Chúc mừng năm mới",
+                "3. Chúc sức khỏe",
+                "4. Chúc mừng đám cưới",
+                "5. Cảm ơn",
+                "6. Chia buồn",
+                "7. Chúc mừng khai trương",
+                "8. Chúc mừng 8/3, 20/10",
+                "9. Postcard con mèo, con chó",
+                "10. Postcard hoa",
+                "11. Kỷ niệm ngày cưới",
+                "12. Chúc mừng tốt nghiệp",
+                "13. Chúc mừng tân gia",
+                "14. Đầy tháng / Thôi nôi",
+                "15. Chúc mừng 20/11",
+                "16. Chúc mừng Giáng sinh",
+                "17. Chúc mừng Trung thu",
+                "18. Thiệp xin lỗi / Làm hòa",
+                "19. Thiệp tỏ tình / Yêu thương",
+                "20. Chào ngày mới / Ngủ ngon",
+                "",
+                "👉 *Cô/Anh/Chị nhắn số (ví dụ: 15) để chọn mẫu nhé!*"
+            );
             sendTelegramMessage(token, chatId, menu);
             continue;
         }
 
-        if (!TEMPLATE_STEP_STATE.containsKey(chatId) && cleanInput.matches("^(10|[1-9])$")) {
+        if (!TEMPLATE_STEP_STATE.containsKey(chatId) && cleanInput.matches("^(20|1[0-9]|[1-9])$")) {
             int chosen = Integer.parseInt(cleanInput);
             TEMPLATE_STEP_STATE.put(chatId, chosen);
             sendTelegramMessage(token, chatId, "✅ Đã chọn *mẫu số " + chosen + "*.\n✍️ Cô/Anh/Chị muốn ghi chữ gì lên thiệp ạ?");

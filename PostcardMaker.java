@@ -107,7 +107,7 @@ public class PostcardMaker {
 
         // 4. Khung tranh minh họa nghệ thuật ở giữa (880 x 355)
         int imgX = 72, imgY = 148, imgW = 880, imgH = 355;
-        g2d.setColor(Color.WHITE);
+        g2d.setColor(new Color(35, 35, 45));
         g2d.fillRect(imgX - 6, imgY - 6, imgW + 12, imgH + 12);
         g2d.setColor(new Color(195, 180, 155));
         g2d.drawRect(imgX - 6, imgY - 6, imgW + 12, imgH + 12);
@@ -539,10 +539,10 @@ public class PostcardMaker {
             int x = (width - textWidth) / 2;
             int y = startY + (i * lineHeight);
 
-            g2d.setColor(new Color(0, 0, 0, 175));
+            g2d.setColor(new Color(255, 255, 255, 200));
             g2d.drawString(line, x + 3, y + 3);
 
-            g2d.setColor(Color.WHITE);
+            g2d.setColor(new Color(35, 35, 45));
             g2d.drawString(line, x, y);
         }
 
