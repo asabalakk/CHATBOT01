@@ -59,7 +59,7 @@ public class Alarm {
                     String esc = alarmMessage.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
                     String json = "{\"chat_id\":\"" + adminId + "\",\"text\":\"" + esc + "\",\"parse_mode\":\"Markdown\"}";
                     HttpRequest req = HttpRequest.newBuilder()
-                            .uri(URI.create("https://telegram.org" + token + "/sendMessage"))
+                            .uri(URI.create("https://api.telegram.org/bot" + token + "/sendMessage"))
                             .header("Content-Type", "application/json")
                             .POST(HttpRequest.BodyPublishers.ofString(json))
                             .build();
