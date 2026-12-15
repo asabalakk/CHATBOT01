@@ -373,6 +373,15 @@ public class PostcardMaker {
                 }
             }
         }
+        long sharpChatId = 0L;
+        if (outputFileName != null && outputFileName.startsWith("ai_")) {
+            String[] fnParts = outputFileName.split("_");
+            if (fnParts.length >= 2) {
+                try { sharpChatId = Long.parseLong(fnParts[1]); } catch (Exception ignore) {}
+            }
+        }
+        String baseEnPrompt = enPrompt;
+        enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
         BufferedImage img = callCloudflareFlux(enPrompt);
 
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
@@ -400,6 +409,19 @@ public class PostcardMaker {
         }
                 if (img.getHeight() > 200) {
             img = img.getSubimage(0, 0, img.getWidth(), img.getHeight() - 48);
+        }
+        String adminEnv = System.getenv("ADMIN_ID");
+        boolean isBossUser = (adminEnv != null && adminEnv.equals(String.valueOf(sharpChatId)));
+        if (isBossUser && QualitySelector.isAdminAutoRetouch() && AutoRetouch.isBlurry(img)) {
+            System.out.println("[AutoRetouch] Anh hoi mo, tu dong tang net va ve lai 1 lan...");
+            String boostedPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, true);
+            BufferedImage retryImg = callCloudflareFlux(boostedPrompt);
+            if (retryImg != null) {
+                if (retryImg.getHeight() > 200) {
+                    retryImg = retryImg.getSubimage(0, 0, retryImg.getWidth(), retryImg.getHeight() - 48);
+                }
+                img = retryImg;
+            }
         }
         Graphics2D gMark = img.createGraphics();
         gMark.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

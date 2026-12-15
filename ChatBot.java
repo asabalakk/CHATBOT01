@@ -768,6 +768,10 @@ async function enterVipCode() {
         cmds.put("/themlenh", "Thêm lệnh mới vào menu (/themlenh /lenh | mô tả)");
                 cmds.put("/postcard", "Tạo thiệp chúc mừng nhanh 2 bước từ 20 mẫu họa tiết có sẵn (hoặc /thiep)");
                 cmds.put("/taoanh", "AI vẽ ảnh nghệ thuật theo mô tả (/taoanh mô tả)");
+        cmds.put("/net1", "Chỉnh độ nét ảnh Mức 1 (Nét vừa)");
+        cmds.put("/net2", "Chỉnh độ nét ảnh Mức 2 (Nét căng - Mặc định)");
+        cmds.put("/net3", "Chỉnh độ nét ảnh Mức 3 (Siêu nét 8K)");
+        cmds.put("/retouch", "Bật/Tắt tự động làm nét & vẽ lại khi ảnh mờ (Đang: " + (QualitySelector.isAdminAutoRetouch() ? "BẬT" : "TẮT") + ")");
                 cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)\n• /danhthiep : Thiết kế danh thiếp (/danhthiep nền | họ tên | chức vụ | SĐT | địa chỉ)");
                 cmds.put("/huongdan", "Xem cẩm nang hướng dẫn sử dụng chi tiết kèm ví dụ mẫu");
                 cmds.put("/moi", "Lấy link mời bạn bè nhận FREE 1 lượt vẽ ảnh/banner Pro");
@@ -1466,7 +1470,24 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
     }
     continue;
 }
-if (rawText.trim().startsWith("/start")) {
+String trimCmd = rawText.trim().toLowerCase();
+            if (trimCmd.equals("/net1") || trimCmd.equals("/net2") || trimCmd.equals("/net3")) {
+                int lv = trimCmd.equals("/net1") ? 1 : (trimCmd.equals("/net3") ? 3 : 2);
+                long uid = 0L;
+                try { uid = Long.parseLong(chatId); } catch (Exception ignore) {}
+                QualitySelector.setQuality(uid, lv);
+                String replySharp = EN_USERS.contains(chatId)
+                    ? "✅ Image sharpness updated: *" + QualitySelector.getQualityLabelEn(uid) + "*"
+                    : "✅ Đã cập nhật độ nét ảnh: *" + QualitySelector.getQualityLabelVi(uid) + "*";
+                sendTelegramMessage(token, chatId, replySharp);
+                continue;
+            }
+            if (trimCmd.equals("/retouch") && chatId.equals(ADMIN_ID)) {
+                boolean st = QualitySelector.toggleAdminAutoRetouch();
+                sendTelegramMessage(token, chatId, "🛠 Chế độ *Auto-Retouch* (Tự vẽ lại khi ảnh mờ) hiện đang: *" + (st ? "BẬT" : "TẮT") + "*");
+                continue;
+            }
+            if (rawText.trim().startsWith("/start")) {
                 String[] sParts = rawText.trim().split("\\s+");
                 if (sParts.length > 1 && sParts[1].startsWith("ref_")) {
                     String inviter = sParts[1].substring(4).trim();
@@ -1493,7 +1514,7 @@ if (chatId.equals(ADMIN_ID)) {
             }
             if (rawText.trim().equalsIgnoreCase("/vi")) {
                 EN_USERS.remove(chatId);
-                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /danhtiep : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật (10.000đ/ảnh)\n• /net1 | /net2 | /net3 : Chọn độ nét ảnh (Vừa / Căng / Siêu nét 8K)\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /danhtiep : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
@@ -1505,7 +1526,7 @@ if (chatId.equals(ADMIN_ID)) {
                               + "2️⃣ Deep Pro Package (80,000 VND): Long SEO article, TikTok script, B2B Email.\n"
                               + "👉 Type: /datseo + your request\n\n"
                               + "🎨 AI DESIGN & ART SERVICES (FREE FOR VIP):\n"
-                              + "• /taoanh_en : Generate 8K AI Art (10,000 VND/image)\n"
+                              + "• /taoanh_en : Generate 8K AI Art (10,000 VND/image)\n• /net1 | /net2 | /net3 : Select Image Sharpness (Standard / Sharp / 8K Ultra)\n"
                               + "• /banner : Pro Advertising Banner design (20,000 VND/design)\n"
                               + "• /postcard : Create artistic greeting Postcard (15,000 VND/card)\n"
                               + "• /huongdan : View detailed user guide & sample prompts\n"
