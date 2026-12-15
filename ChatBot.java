@@ -18,6 +18,7 @@ public class ChatBot {
     private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> SIGNED_CONTRACTS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Set<String> EN_USERS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static final java.util.Map<String, String> PENDING_SHARP_PROMPT = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> PENDING_CONTRACT_CMD = new java.util.concurrent.ConcurrentHashMap<>();
     static {
         try {
@@ -1241,7 +1242,36 @@ String lowerCmd = rawText.toLowerCase();
                         sendTelegramMessage(token, chatId, menu);
                         continue;
                     }
-                    if (isEnRaw) { prompt = "[RAW_EN]" + prompt; EN_USERS.add(chatId); }
+                    if (isEnRaw) { EN_USERS.add(chatId); }
+            String pLower = prompt.toLowerCase();
+            long uidSharp = 0L;
+            try { uidSharp = Long.parseLong(chatId); } catch (Exception ignore) {}
+
+            boolean hasInlineSharp = false;
+            if (pLower.endsWith(" 1") || pLower.contains("nét vừa") || pLower.contains("net vua") || pLower.contains("standard sharp")) {
+                QualitySelector.setQuality(uidSharp, 1);
+                prompt = prompt.replaceAll("(?i)(\\s+1$|nét vừa|net vua|standard sharp)", "").trim();
+                hasInlineSharp = true;
+            } else if (pLower.endsWith(" 2") || pLower.contains("nét căng") || pLower.contains("net cang") || pLower.contains("high sharp")) {
+                QualitySelector.setQuality(uidSharp, 2);
+                prompt = prompt.replaceAll("(?i)(\\s+2$|nét căng|net cang|high sharp)", "").trim();
+                hasInlineSharp = true;
+            } else if (pLower.endsWith(" 3") || pLower.contains("siêu nét") || pLower.contains("sieu net") || pLower.contains("8k") || pLower.contains("ultra sharp")) {
+                QualitySelector.setQuality(uidSharp, 3);
+                prompt = prompt.replaceAll("(?i)(\\s+3$|siêu nét|sieu net|ultra sharp)", "").trim();
+                hasInlineSharp = true;
+            }
+
+            if (!hasInlineSharp && !PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.contains("__SHARP_READY__")) {
+                PENDING_SHARP_PROMPT.put(chatId, (isEnRaw ? "/taoanh_en __SHARP_READY__ " : "/taoanh __SHARP_READY__ ") + prompt);
+                String askSharpMsg = isEnRaw
+                    ? "✨ *Choose image sharpness for:* _" + prompt + "_\n\nReply with *1*, *2*, or *3*:\n• *1* : Standard Sharp\n• *2* : High Sharp\n• *3* : 8K Ultra Sharp"
+                    : "✨ *Bạn muốn ảnh nét cỡ nào cho:* _" + prompt + "_\n\nGõ *1*, *2* hoặc *3* (hoặc ghi ra) nhé:\n• *1* : Nét vừa\n• *2* : Nét căng\n• *3* : Siêu nét 8K";
+                sendTelegramMessage(token, chatId, askSharpMsg);
+                continue;
+            }
+            prompt = prompt.replace("__SHARP_READY__", "").trim();
+            if (isEnRaw) { prompt = "[RAW_EN]" + prompt; }
                     sendTelegramMessage(token, chatId, EN_USERS.contains(chatId) ? "🎨 AI is generating your artwork, please wait 5-10 seconds..." : "🎨 AI đang vẽ ảnh theo yêu cầu của bạn, vui lòng đợi 5-10 giây...");
                     String fName = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
@@ -1470,7 +1500,25 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
     }
     continue;
 }
-String trimCmd = rawText.trim().toLowerCase();
+if (PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.trim().startsWith("/")) {
+                String ans = rawText.trim().toLowerCase();
+                int chosenLv = 0;
+                if (ans.equals("1") || ans.contains("vừa") || ans.contains("vua") || ans.contains("standard")) chosenLv = 1;
+                else if (ans.equals("2") || ans.contains("căng") || ans.contains("cang") || ans.equals("sharp")) chosenLv = 2;
+                else if (ans.equals("3") || ans.contains("siêu") || ans.contains("sieu") || ans.contains("8k") || ans.contains("ultra")) chosenLv = 3;
+
+                if (chosenLv > 0) {
+                    String savedPrompt = PENDING_SHARP_PROMPT.remove(chatId);
+                    long uid = 0L;
+                    try { uid = Long.parseLong(chatId); } catch (Exception ignore) {}
+                    QualitySelector.setQuality(uid, chosenLv);
+                    rawText = savedPrompt;
+                    lowerCmd = rawText.toLowerCase();
+                } else {
+                    PENDING_SHARP_PROMPT.remove(chatId);
+                }
+            }
+            String trimCmd = rawText.trim().toLowerCase();
             if (trimCmd.equals("/net1") || trimCmd.equals("/net2") || trimCmd.equals("/net3")) {
                 int lv = trimCmd.equals("/net1") ? 1 : (trimCmd.equals("/net3") ? 3 : 2);
                 long uid = 0L;
