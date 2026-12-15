@@ -338,7 +338,41 @@ public class PostcardMaker {
     // LUONG 2: XU LY RIENG CHO LENH /TAOANH (ANH THUAN TUY)
     // ==========================================
     public static java.io.File createPureAiImage(String rawUserPrompt, String outputFileName) throws Exception {
-        String enPrompt = PromptRouter.buildEnPrompt(rawUserPrompt, translateViToEn(rawUserPrompt));
+        String enPrompt;
+        if (rawUserPrompt != null && rawUserPrompt.startsWith("[SLOT_PROMPT]")) {
+            enPrompt = rawUserPrompt.substring(13).trim();
+        } else if (rawUserPrompt != null && rawUserPrompt.startsWith("[EDIT_SESSION:")) {
+            int endIdx = rawUserPrompt.indexOf("]");
+            String targetChatId = rawUserPrompt.substring(14, endIdx);
+            String editReq = rawUserPrompt.substring(endIdx + 1).trim();
+            enPrompt = CustomerFeedbackManager.buildEditedPrompt(targetChatId, editReq);
+        } else {
+            String normVi = VietnameseNormalizer.normalize(rawUserPrompt);
+            enPrompt = PromptRouter.buildEnPrompt(normVi, translateViToEn(normVi));
+            if (enPrompt.contains("wearing modest") || enPrompt.contains("fully dressed")) {
+                enPrompt += ", no deformed face, no extra limbs";
+            }
+            try {
+                java.nio.file.Path dictPath = java.nio.file.Paths.get("tudien_en.txt");
+                if (java.nio.file.Files.exists(dictPath)) {
+                    for (String l : java.nio.file.Files.readAllLines(dictPath, java.nio.charset.StandardCharsets.UTF_8)) {
+                        l = l.trim();
+                        if (l.toLowerCase().startsWith("ne:") && l.contains("=")) {
+                            String[] p = l.substring(3).split("=", 2);
+                            if (normVi.contains(p[0].trim().toLowerCase())) {
+                                enPrompt += ", " + p[1].trim();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+            if (outputFileName != null && outputFileName.startsWith("ai_")) {
+                String[] fnParts = outputFileName.split("_");
+                if (fnParts.length >= 2) {
+                    CustomerFeedbackManager.saveSession(fnParts[1], normVi, enPrompt);
+                }
+            }
+        }
         BufferedImage img = callCloudflareFlux(enPrompt);
 
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay

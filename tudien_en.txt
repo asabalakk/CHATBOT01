@@ -1,0 +1,18 @@
+# --- DỊCH CỤM TỪ CHUYÊN NGÀNH (Việt đã chuẩn hóa = Tiếng Anh) ---
+mắt thánh=holy eye in golden circle
+thiên thần=small angels, soft glow
+xung quanh=around
+không tia laser=no laser beams
+không có tia laser=no laser beams
+bỏ tia laser=no laser beams
+cầm kiếm=holding a glowing sword
+cô gái=beautiful young woman
+chàng trai=handsome young man
+kim tự tháp=pyramid
+
+# --- TỪ ĐIỂN NÉ LỖI (NE:<từ khóa chủ đề>=<câu cấm tiếng Anh>) ---
+NE:mắt thánh=no pyramid, no triangle, no sharp edges
+NE:thiên thần=no deformed face, no extra limbs, no extra wings
+bỏ tia laser đi=remove laser beams
+giống kim tự tháp=avoid pyramid shape
+đuôi mắt chọc=soft eye corners, no sharp points

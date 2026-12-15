@@ -1,0 +1,17 @@
+[VE_ANH]
+Mắt thánh chuẩn: Vẽ mắt thánh trong vòng tròn hào quang vàng, 12 thiên thần nhỏ xung quanh, thần thái hiền hòa, tuyệt đối cấm tia laser và cấm hình kim tự tháp tam giác.
+Bố cục vòng tròn: Luôn cân đối hài hòa, ánh sáng dịu nhẹ thiêng liêng, không để góc nhọn hay đuôi mắt chọc sắc.
+
+[BAN_HANG]
+Khách hỏi giá: Dạ 50k 1 ảnh, anh chị lấy 2 ảnh em giảm còn 90k ạ.
+Khách chê xấu: Dạ để em sửa lại ngay theo ý mình, anh chị đợi em 2 phút nhé ạ (tuyệt đối không vẽ mới làm mất ý cũ của khách).
+Chốt đơn nhanh: Gửi ảnh kèm câu hỏi gọn "Sếp thấy được chưa, sửa chỗ nào?" để khách dễ phản hồi.
+Nhắc nợ khéo: Nhắc nhẹ nhàng sau 2 ngày, giữ thái độ lịch sự tôn trọng khách hàng.
+
+[CHATBOT]
+Quy trình tự vận hành: 6h sáng tự thi 100 câu Địa Ngục, 10h sáng đăng bài Marketing, 12h trưa nhắc nợ và chăm sóc khách cũ, 9h tối báo cáo doanh thu, 11h đêm sao lưu dữ liệu.
+Cơ chế sửa lỗi: Không dịch thẳng câu khách mà bóc tách 6 ô dữ liệu, thiếu thì hỏi lại đúng 1 câu.
+
+[DOI_SONG]
+Giờ vàng đăng bài: Đăng bài lúc 10h sáng hoặc 20h tối, viết caption ngắn gọn có điểm nhấn và lời kêu gọi inbox.
+Chăm sóc khách cũ: Sau 3 ngày khách chưa đặt lại thì nhắn hỏi thăm nhẹ nhàng xem ảnh hôm bữa có cần chỉnh sửa gì thêm không.

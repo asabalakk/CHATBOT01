@@ -325,6 +325,7 @@ public class ChatBot {
     private static final String qt = String.valueOf((char)34);
     private static final String MODEL = "gemini-3.5-flash-lite";
     private static final String ADMIN_ID = "8824477170";
+    private static volatile boolean isPaused = false;
     private static final String WEBHOOK_SECRET = "THINH_VIP_2026";
     private static final String SYSTEM_PROMPT = "Ban la tro ly AI cua ANGEL AI. Hay noi chuyen tu nhien, ngan gon, than thien va thuc te. Khi duoc giao viet bai, lam SEO hoac xu ly du lieu, hay tuan thu tuyet doi rang buoc ve so chu, tu cam va xuat noi dung sach se khong kem loi chao thua. Chi nhac den dich vu viet bai/SEO khi khach chu dong hoi thue hoac hoi bang gia. Luon tuan thu du lieu trong Kien thuc bo sung.";
     private static final Map<String, String> PENDING_ORDERS = new ConcurrentHashMap<>();
@@ -787,7 +788,14 @@ async function enterVipCode() {
             } catch (Exception e) { e.printStackTrace();}
         }
 
-        StringBuilder sb = new StringBuilder("👑 CHÀO SẾP! Bảng điều khiển tự động đồng bộ:\n");
+        StringBuilder sb = new StringBuilder("👑 CHÀO SẾP! BẢNG ĐIỀU KHIỂN CÔNG TY AI (7 DỰ ÁN):\n\n"
+            + "🏪 *1. QUÁN:* /tamnghi | /tiepkhach\n"
+            + "💰 *2. KẾ TOÁN:* /donhang | /doanhthu | /no | /dadat MÃ_ĐƠN\n"
+            + "🧠 *3. TỰ HỌC & THƯ VIỆN:* /kienthuc | /hoc | /hoi | /hocduoc | /quen\n"
+            + "📝 *4. TỪ ĐIỂN & SỬA LỖI:* /themtu | /themtu_en | /xemche | /xoache\n"
+            + "🛡️ *5. BẢO VỆ & VẬN HÀNH:* /giap | /khoiphuc | /dangbai | /nhac\n"
+            + "🧪 *6. AUTO-TEST 100 CÂU:* /autotest | /test_de | /test_thuong | /test_kho | /test_dianguc\n\n"
+            + "⚙️ *7. LỆNH CŨ HỆ THỐNG:*\n• /tamnghi : Tạm ngưng nhận khách mới\n• /tiepkhach : Mở lại chế độ tiếp khách\n• /themtu : Dạy từ điển Việt (/themtu sai = đúng)\n• /themtu_en : Dạy từ điển Anh/né lỗi (/themtu_en vi = en)\n• /xemche : Xem 15 góp ý/câu chê gần nhất của khách\n• /xoache : Xóa lịch sử góp ý sau khi tối ưu\n");
         for (java.util.Map.Entry<String, String> entry : cmds.entrySet()) {
             sb.append("• ").append(entry.getKey()).append(" : ").append(entry.getValue()).append("\n");
         }
@@ -824,6 +832,7 @@ async function enterVipCode() {
                 .POST(java.net.http.HttpRequest.BodyPublishers.ofString("{\"menu_button\":{\"type\":\"commands\"}}"))
                 .build();
             client.send(btnReq, java.net.http.HttpResponse.BodyHandlers.ofString());
+
         } catch (Exception e) { e.printStackTrace();}
     }
 
@@ -1512,7 +1521,175 @@ if (chatId.equals(ADMIN_ID)) {
                 sendTelegramMessage(token, chatId, enMenu);
                 continue;
             }
-if (rawText.trim().equals("/donhang") && chatId.equals(ADMIN_ID)) {
+if (chatId.equals(ADMIN_ID)) {
+                    String cmdLower = rawText.trim().toLowerCase();
+                    if (cmdLower.equals("/test_dianguc")) {
+                        sendTelegramMessage(token, ADMIN_ID, "🔥 Đang chạy CHẾ ĐỘ ĐỊA NGỤC KHÔNG THOÁT (100 câu - 100 điểm)...");
+                        sendTelegramMessage(token, ADMIN_ID, AutoTester.runByMode("DIANGUC"));
+                        continue;
+                    }
+                    if (cmdLower.equals("/test_de")) {
+                        sendTelegramMessage(token, ADMIN_ID, AutoTester.runByMode("DE"));
+                        continue;
+                    }
+                    if (cmdLower.equals("/test_thuong")) {
+                        sendTelegramMessage(token, ADMIN_ID, AutoTester.runByMode("THUONG"));
+                        continue;
+                    }
+                    if (cmdLower.equals("/test_kho")) {
+                        sendTelegramMessage(token, ADMIN_ID, AutoTester.runByMode("KHO"));
+                        continue;
+                    }
+                    if (cmdLower.equals("/autotest")) {
+                        sendTelegramMessage(token, ADMIN_ID, AutoTester.runDailyTestSuite());
+                        continue;
+                    }
+                }
+                if (rawText.trim().equalsIgnoreCase("/tamnghi") && chatId.equals(ADMIN_ID)) {
+                    isPaused = true;
+                    sendTelegramMessage(token, ADMIN_ID, "🔴 *ĐÃ BẬT CHẾ ĐỘ NGƯNG TIẾP KHÁCH!*\nTừ giờ khách nhắn tin sẽ tự động nhận thông báo tạm nghỉ. Gõ /tiepkhach để mở lại.");
+                    continue;
+                }
+                if (rawText.trim().equalsIgnoreCase("/tiepkhach") && chatId.equals(ADMIN_ID)) {
+                    isPaused = false;
+                    sendTelegramMessage(token, ADMIN_ID, "🟢 *ĐÃ MỞ LẠI CHẾ ĐỘ TIẾP KHÁCH!*\nHệ thống đã hoạt động và nhận đơn bình thường.");
+                    continue;
+                }
+                if (rawText.trim().toLowerCase().startsWith("/themtu ") && chatId.equals(ADMIN_ID)) {
+                    String content = rawText.trim().substring(8).trim();
+                    if (!content.contains("=")) {
+                        sendTelegramMessage(token, ADMIN_ID, "⚠️ Cú pháp: `/themtu tu_sai = tu_dung`\nVí dụ: `/themtu mat thanh = mắt thánh`");
+                    } else {
+                        try {
+                            java.nio.file.Files.write(java.nio.file.Paths.get("tudien.txt"), (content + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                            sendTelegramMessage(token, ADMIN_ID, "✅ Đã thêm vào từ điển Việt (`tudien.txt`):\n`" + content + "`");
+                        } catch (Exception e) {
+                            sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi ghi file: " + e.getMessage());
+                        }
+                    }
+                    continue;
+                }
+                if (rawText.trim().toLowerCase().startsWith("/themtu_en ") && chatId.equals(ADMIN_ID)) {
+                    String content = rawText.trim().substring(11).trim();
+                    if (!content.contains("=")) {
+                        sendTelegramMessage(token, ADMIN_ID, "⚠️ Cú pháp: `/themtu_en cum_viet = english` hoặc `/themtu_en NE:chủ đề = từ cấm`\nVí dụ: `/themtu_en NE:mắt thánh = no pyramid`");
+                    } else {
+                        try {
+                            java.nio.file.Files.write(java.nio.file.Paths.get("tudien_en.txt"), (content + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                            sendTelegramMessage(token, ADMIN_ID, "✅ Đã thêm vào từ điển Anh/Né lỗi (`tudien_en.txt`):\n`" + content + "`");
+                        } catch (Exception e) {
+                            sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi ghi file: " + e.getMessage());
+                        }
+                    }
+                    continue;
+                }
+                if (rawText.trim().equalsIgnoreCase("/xemche") && chatId.equals(ADMIN_ID)) {
+                    try {
+                        java.nio.file.Path p = java.nio.file.Paths.get("feedback_log.txt");
+                        if (!java.nio.file.Files.exists(p)) {
+                            sendTelegramMessage(token, ADMIN_ID, "📭 Chưa có ghi nhận câu khách chê nào.");
+                        } else {
+                            java.util.List<String> lines = java.nio.file.Files.readAllLines(p, java.nio.charset.StandardCharsets.UTF_8);
+                            int start = Math.max(0, lines.size() - 15);
+                            String recent = String.join("\n", lines.subList(start, lines.size()));
+                            sendTelegramMessage(token, ADMIN_ID, "📋 *15 GÓP Ý / CÂU CHÊ GẦN NHẤT:*\n\n" + recent);
+                        }
+                    } catch (Exception e) {
+                        sendTelegramMessage(token, ADMIN_ID, "❌ Lỗi đọc log: " + e.getMessage());
+                    }
+                    continue;
+                }
+                if (rawText.trim().equalsIgnoreCase("/xoache") && chatId.equals(ADMIN_ID)) {
+                    try {
+                        java.nio.file.Files.deleteIfExists(java.nio.file.Paths.get("feedback_log.txt"));
+                        sendTelegramMessage(token, ADMIN_ID, "🗑️ Đã xóa sạch file lịch sử góp ý (`feedback_log.txt`).");
+                    } catch (Exception e) {}
+                    continue;
+                }
+                if (isPaused && !chatId.equals(ADMIN_ID)) {
+                    sendTelegramMessage(token, chatId, "⏳ *HỆ THỐNG TẠM NGHỈ TIẾP KHÁCH*\nHiện tại shop đang quá tải đơn hoặc bảo trì hệ thống. Bạn vui lòng quay lại sau ít phút nhé! Cảm ơn bạn ❤️");
+                    continue;
+                }
+                String shieldBlock = Firewall.inspect(chatId, ADMIN_ID, rawText);
+                if (shieldBlock != null) {
+                    sendTelegramMessage(token, chatId, shieldBlock);
+                    continue;
+                }
+                String mktCommentReply = MarketingManager.checkCommentReply(chatId, rawText);
+                if (mktCommentReply != null) {
+                    sendTelegramMessage(token, chatId, mktCommentReply);
+                    continue;
+                }
+                if (!rawText.trim().startsWith("/")) {
+                    AutoLearn.detectUnknownAndAskBoss(token, ADMIN_ID, "Khách_" + chatId, rawText);
+                    String salesReply = KnowledgeAnswer.autoReplyCustomerSalesQuestion(rawText);
+                    if (salesReply != null) {
+                        sendTelegramMessage(token, chatId, salesReply);
+                        continue;
+                    }
+                    String orderReply = OrderManager.processCustomerOrderMessage(chatId, "Khách_" + chatId, rawText);
+                    if (orderReply != null) {
+                        sendTelegramMessage(token, chatId, orderReply);
+                        continue;
+                    }
+                    boolean isAnsweringClarification = ClarificationManager.isWaitingForAnswer(chatId);
+                    IntentParser.Intent detectedIntent = IntentParser.parse(rawText);
+
+                    if (isAnsweringClarification || detectedIntent == IntentParser.Intent.NEW_IMAGE || detectedIntent == IntentParser.Intent.EDIT_IMAGE) {
+                        boolean isEditMode = (detectedIntent == IntentParser.Intent.EDIT_IMAGE) && !isAnsweringClarification;
+                        PromptExtractor.PromptSlots slots = PromptExtractor.extract(chatId, rawText, isEditMode || isAnsweringClarification);
+
+                        if (isEditMode) {
+                            ErrorListener.ErrorReport errReport = ErrorListener.listen(rawText);
+                            if (errReport.isComplaint) {
+                                ACTIVE_CUSTOMERS.incrementAndGet();
+                                try {
+                                    String oldEn = MemoryManager.getLastEnPrompt(chatId);
+                                    String autoFixedEn = AutoFixManager.findAndFixPrompt(oldEn, slots, errReport);
+                                    sendTelegramMessage(token, chatId, "🧠 *Não Mẹ đã phát hiện lỗi:* " + String.join(", ", errReport.detectedIssues) + "\n🔧 Đang tự sửa prompt và vẽ lại ngay (5-10s)...");
+                                    String fname = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                                    java.io.File imgFile = PostcardMaker.createPureAiImage("[SLOT_PROMPT]" + autoFixedEn, fname);
+                                    PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Đã tự động khắc phục: " + String.join(", ", errReport.detectedIssues));
+                                    imgFile.delete();
+                                    MemoryManager.updateLastEnPrompt(chatId, autoFixedEn);
+                                    MemoryManager.rememberAndLearn(slots, errReport, autoFixedEn);
+                                    sendTelegramMessage(token, chatId, "💬 " + MemoryManager.getAutoFixClosingQuestion());
+                                } catch (Exception e) {
+                                    sendTelegramMessage(token, chatId, "❌ Lỗi khi tự sửa ảnh: " + e.getMessage());
+                                } finally {
+                                    ACTIVE_CUSTOMERS.decrementAndGet();
+                                }
+                                continue;
+                            }
+                        }
+
+                        String question = ClarificationManager.checkAndGetQuestion(chatId, slots);
+                        if (question != null) {
+                            sendTelegramMessage(token, chatId, question);
+                            continue;
+                        }
+
+                        ACTIVE_CUSTOMERS.incrementAndGet();
+                        try {
+                            String builtEnPrompt = PromptBuilder.buildFromSlots(slots);
+                            sendTelegramMessage(token, chatId, "🎨 Đang vẽ theo bảng ý: " + slots.toSummaryVi() + "\n⏳ Vui lòng đợi 5-10 giây...");
+                            String fname = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                            java.io.File imgFile = PostcardMaker.createPureAiImage("[SLOT_PROMPT]" + builtEnPrompt, fname);
+                            MarketingManager.saveBestArtwork(imgFile, slots.mainSubject);
+                            PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Hoàn thành: " + slots.toSummaryVi());
+                            imgFile.delete();
+                            CustomerFeedbackManager.saveSession(chatId, slots.mainSubject, builtEnPrompt);
+                            MemoryManager.updateLastEnPrompt(chatId, builtEnPrompt);
+                            sendTelegramMessage(token, chatId, "💬 " + CustomerFeedbackManager.getClosingQuestion());
+                        } catch (Exception e) {
+                            sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
+                        } finally {
+                            ACTIVE_CUSTOMERS.decrementAndGet();
+                        }
+                        continue;
+                    }
+                }
+                if (rawText.trim().equals("/donhang") && chatId.equals(ADMIN_ID)) {
 if (PENDING_ORDERS.isEmpty()) {
 sendTelegramMessage(token, ADMIN_ID, "📭 Hiện không có đơn hàng nào đang chờ thanh toán.");
 } else {
@@ -1825,7 +2002,7 @@ private static void sendTelegramPhoto(String token, String chatId, String photoU
         }
     }
 
-    private static void sendTelegramMessage(String token, String chatId, String text) {
+    public static void sendTelegramMessage(String token, String chatId, String text) {
 try {
 String url = "https://api." + "telegram.org/bot" + token + "/sendMessage";
 String json = "{" + qt + "chat_id" + qt + ": " + qt + chatId + qt + ", " + qt + "text" + qt + ": " + qt + escapeJson(text) + qt + "}";

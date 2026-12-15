@@ -1,0 +1,30 @@
+# Cụm từ chuyên ngành & cụm từ dễ nhầm nghĩa (ưu tiên cao)
+thien than=thiên thần
+mat thanh=mắt thánh
+kim tu thap=kim tự tháp
+tia laze=tia laser
+tao anh=tạo ảnh
+lam anh=làm ảnh
+ve anh=vẽ ảnh
+chinh lai=chỉnh lại
+sua lai=sửa lại
+lai di=lại đi
+dep hon=đẹp hơn
+bo di=bỏ đi
+xung quanh=xung quanh
+khong co=không có
+
+# Teencode & từ đơn phổ biến
+k=không
+ko=không
+kh=không
+dc=được
+đc=được
+dep=đẹp
+lm=làm
+ve=vẽ
+anh=ảnh
+ng=người
+nguoi=người
+co gai=cô gái
+chang trai=chàng trai
