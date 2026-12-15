@@ -308,7 +308,7 @@ public class PostcardMaker {
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
                 String cfUrl = "https" + "://api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
                 String safeEn = enPrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
-                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"width\": 1024, \"height\": 1024, \"steps\": 8}";
+                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"steps\": 8}";
                 HttpRequest req = HttpRequest.newBuilder()
                         .uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
