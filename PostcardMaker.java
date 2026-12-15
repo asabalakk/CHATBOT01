@@ -43,7 +43,7 @@ public class PostcardMaker {
                 if (resp.statusCode() == 200 && resp.body() != null && resp.body().length > 1500) {
                     bgImage = ImageIO.read(new ByteArrayInputStream(resp.body()));
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) { System.err.println("[IMG API ERR]: " + e.getMessage()); }
         }
         if (bgImage == null) {
             try {
@@ -53,7 +53,7 @@ public class PostcardMaker {
                 if (resp2.statusCode() == 200 && resp2.body() != null && resp2.body().length > 1500) {
                     bgImage = ImageIO.read(new ByteArrayInputStream(resp2.body()));
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) { System.err.println("[IMG API ERR]: " + e.getMessage()); }
         }
 
         // 2. Tạo nền giấy kem mỹ thuật Vintage chuẩn Bưu thiếp
@@ -245,11 +245,11 @@ public class PostcardMaker {
             String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation (translate Vietnamese idioms accurately by meaning, e.g., 'vàng ròng' = 'pure 24k solid gold', and auto-correct common Vietnamese typos like 'thổi vàng' to 'gold bars / gold ingots'). ONLY if the prompt describes a human or humanoid character, include medium portrait framing, crisp symmetrical faces, clear eyes, and modest elegant fully-clothed attire (never NSFW). If it describes an object, animal, or scenery, focus purely on describing the main subject clearly without adding any people or faces. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
             if (gemEn != null) {
                 gemEn = gemEn.replace("\"", "").replace("*", "").replace("\\n", " ").trim();
-                if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 300) {
+                if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 800) {
                     return gemEn + extra;
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) { System.err.println("[IMG API ERR]: " + e.getMessage()); }
 
         try {
             String encoded = java.net.URLEncoder.encode(cleanVi, java.nio.charset.StandardCharsets.UTF_8);
@@ -297,7 +297,7 @@ public class PostcardMaker {
                 BufferedImage img = ImageIO.read(new ByteArrayInputStream(res.body()));
                 if (img != null) return img;
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) { System.err.println("[IMG API ERR]: " + e.getMessage()); }
         return null;
     }
 
@@ -357,7 +357,7 @@ public class PostcardMaker {
                         img = ImageIO.read(new ByteArrayInputStream(res.body()));
                         if (img != null) break;
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception e) { System.err.println("[IMG API ERR]: " + e.getMessage()); }
             }
         }
 
