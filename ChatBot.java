@@ -335,6 +335,8 @@ public class ChatBot {
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(30)).build();
 
     public static void main(String[] args) throws Exception {
+        Honeycomb.initGrid();
+        Alarm.startMonitor(System.getenv("TELEGRAM_BOT_TOKEN"), System.getenv("ADMIN_ID"));
         loadOrders();
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.createContext("/sepay-webhook", exchange -> {
@@ -768,7 +770,11 @@ async function enterVipCode() {
         cmds.put("/hopdong", "Xem điều khoản dịch vụ & miễn trừ trách nhiệm");
         cmds.put("/themlenh", "Thêm lệnh mới vào menu (/themlenh /lenh | mô tả)");
                 cmds.put("/postcard", "Tạo thiệp chúc mừng nhanh 2 bước từ 20 mẫu họa tiết có sẵn (hoặc /thiep)");
-                cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét (gõ /taoanh mô tả -> bot hỏi độ nét 1/2/3, hoặc ghi kèm: nét vừa / nét căng / siêu nét)");
+                cmds.put("🔴 BẢO MẬT TỔ ONG", "🚨 HỆ THỐNG HỘP ĐEN TỔ ONG ĐANG BẢO VỆ MÃ NGUỒN");
+        cmds.put("🔴 /matma [mã]", "Tắt còi báo động khẩn cấp khi bị xâm nhập");
+        cmds.put("🔴 /khoiphuc", "Khôi phục bản sao lưu sạch & mở khóa hệ thống");
+        cmds.put("🔴 /toong", "Kiểm tra trạng thái toàn bộ các mắt xích Tổ Ong");
+        cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét (gõ /taoanh mô tả -> bot hỏi độ nét 1/2/3, hoặc ghi kèm: nét vừa / nét căng / siêu nét)");
         cmds.put("/net1", "Đặt nhanh mặc định Mức 1 (Nét vừa)");
         cmds.put("/net2", "Đặt nhanh mặc định Mức 2 (Nét căng)");
         cmds.put("/net3", "Đặt nhanh mặc định Mức 3 (Siêu nét 8K)");
@@ -1518,7 +1524,28 @@ if (PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.trim().startsWith("/"))
                     PENDING_SHARP_PROMPT.remove(chatId);
                 }
             }
+            AutoBackup.backupIfNeeded(true);
             String trimCmd = rawText.trim().toLowerCase();
+            if (chatId.equals(ADMIN_ID)) {
+                if (trimCmd.startsWith("/matma")) {
+                    String pinInput = rawText.trim().length() > 6 ? rawText.trim().substring(6).trim() : "";
+                    if (Alarm.silenceWithPin(pinInput)) {
+                        sendTelegramMessage(token, chatId, "✅ *ĐÃ TẮT CÒI BÁO ĐỘNG!*\nHộp đen vẫn đang giữ trạng thái khóa an toàn. Sếp hãy gõ `/khoiphuc` để khôi phục bản sao lưu sạch.");
+                    } else {
+                        sendTelegramMessage(token, chatId, "❌ *SAI MẬT MÃ!* Còi báo động vẫn tiếp tục kêu.");
+                    }
+                    continue;
+                }
+                if (trimCmd.equals("/khoiphuc")) {
+                    int restored = AutoBackup.restoreAllFromBackup();
+                    sendTelegramMessage(token, chatId, "🛡✅ *ĐÃ KHÔI PHỤC HOÀN TẤT " + restored + " MẮT XÍCH TỪ BẢN SAO LƯU SẠCH!*\nHệ thống Hộp Đen Tổ Ong đã mở khóa và hoạt động bình thường.");
+                    continue;
+                }
+                if (trimCmd.equals("/toong")) {
+                    sendTelegramMessage(token, chatId, Honeycomb.getSummaryReport());
+                    continue;
+                }
+            }
             if (trimCmd.equals("/net1") || trimCmd.equals("/net2") || trimCmd.equals("/net3")) {
                 int lv = trimCmd.equals("/net1") ? 1 : (trimCmd.equals("/net3") ? 3 : 2);
                 long uid = 0L;
