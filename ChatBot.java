@@ -1610,22 +1610,49 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 String offerPart = "";
                 String stylePart = "";
                 String visualPart = "";
-                int idxPart = 0;
                 for (String p : rawParts) {
-                    String item = p.trim().replaceAll("^[1-4][\\.)\\-:\\s]+", "").trim();
+                    String item = p.trim().replaceAll("^[1-4][\\.)\\-:\\s]+", "").replaceAll("(?i)^(à mà|mà|thì|phải có|nhớ|với lại)\\s+", "").trim();
                     if (item.isEmpty()) continue;
-                    idxPart++;
-                    if (idxPart == 1) {
-                        brandPart = item.replaceFirst("(?i)^(quán tên|tên quán|shop tên|tên shop|tên thương hiệu|tên|thương hiệu)\\s*[:\\-]?\\s*", "").trim();
-                    } else if (idxPart == 2) {
-                        offerPart = item.replaceFirst("(?i)^(nội dung|ưu đãi|khuyến mãi|chương trình|sđt)\\s*[:\\-]?\\s*", "").trim();
-                    } else if (idxPart == 3) {
-                        stylePart = item.replaceFirst("(?i)^(tông màu|màu sắc|màu)\\s*[:\\-]?\\s*", "").trim();
+                    String low = item.toLowerCase();
+
+                    // Nhận diện theo từ khóa ngữ nghĩa trước, theo thứ tự sau
+                    if (low.contains("tên là") || low.contains("tên quán") || low.contains("quán tên") || low.contains("tên shop") || brandPart.isEmpty()) {
+                        String cleanedBrand = item
+                            .replaceAll("(?i)^.*?(quán tui tên là|quán em tên là|quán mình tên là|shop tui tên là|tên quán là|tên shop là|tên là|quán tên|tên quán|shop tên|tên shop|thương hiệu là|thương hiệu|tên)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(nha|nhé|ạ|luôn|đó|nè)$", "")
+                            .trim();
+                        if (!cleanedBrand.isEmpty()) {
+                            brandPart = cleanedBrand;
+                            continue;
+                        }
+                    }
+                    if (low.contains("ưu đãi") || low.contains("khuyến mãi") || low.contains("giảm") || low.contains("tặng") || low.contains("combo") || low.contains("sđt") || low.contains("khai trương")) {
+                        String cleanedOffer = item
+                            .replaceAll("(?i)^.*?(ưu đãi là|ưu đãi|khuyến mãi là|khuyến mãi|chương trình là|nội dung là|nội dung)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(thôi nha|nha|nhé|ạ|luôn|nè)$", "")
+                            .trim();
+                        offerPart = (offerPart.isEmpty() ? "" : offerPart + " • ") + cleanedOffer;
+                    } else if (low.contains("hình") || low.contains("con mèo") || low.contains("mèo") || low.contains("vẽ thêm") || low.contains("minh họa") || low.contains("ly ") || low.contains("bánh") || low.contains("nồi")) {
+                        String cleanedVis = item
+                            .replaceAll("(?i)^.*?(phải có hình|có hình|hình ảnh|hình|minh họa|vẽ thêm)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(nha|nhé|ạ|nè)$", "")
+                            .trim();
+                        visualPart = (visualPart.isEmpty() ? "" : visualPart + ", ") + cleanedVis;
+                    } else if (low.contains("màu") || low.contains("tông") || low.contains("chữ") || low.contains("font") || low.contains("sang") || low.contains("dễ thương") || low.contains("cổ điển") || low.contains("hiện đại")) {
+                        String cleanedStyle = item
+                            .replaceAll("(?i)^.*?(màu thì tui thích|tui thích|em thích|thích|tông màu|màu sắc)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(nha|nhé|ạ|nè)$", "")
+                            .trim();
+                        stylePart = (stylePart.isEmpty() ? "" : stylePart + ", ") + cleanedStyle;
+                    } else if (offerPart.isEmpty()) {
+                        offerPart = item;
+                    } else if (stylePart.isEmpty()) {
+                        stylePart = item;
                     } else {
-                        visualPart = (visualPart.isEmpty() ? "" : visualPart + ", ") + item.replaceFirst("(?i)^(hình ảnh|ảnh|minh họa|vẽ thêm|thêm)\\s*[:\\-]?\\s*", "").trim();
+                        visualPart = (visualPart.isEmpty() ? "" : visualPart + ", ") + item;
                     }
                 }
-                if (brandPart.isEmpty()) brandPart = finalDetails.replaceAll("^[1-4][\\.)\\-:\\s]+", "").trim();
+                if (brandPart.isEmpty()) brandPart = "THƯƠNG HIỆU";
                 if (stylePart.isEmpty()) stylePart = "đen vàng quý phái, ánh sáng studio sang trọng";
 
                 String translatedStyle = stylePart.toLowerCase()
@@ -1664,7 +1691,10 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 StringBuilder pb = new StringBuilder();
                 pb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
                 String lowStyle = stylePart.toLowerCase();
-                boolean isLightTheme = lowStyle.contains("trắng") || lowStyle.contains("sáng") || lowStyle.contains("pastel") || lowStyle.contains("kem") || lowStyle.contains("hồng"); if (lowStyle.contains("hồng") || lowStyle.contains("pastel")) { translatedStyle = "soft dreamy pastel pink background, cute kawaii aesthetic, bright airy studio lighting, white clouds and sweet sparkles"; }
+                boolean isLightTheme = lowStyle.contains("trắng") || lowStyle.contains("sáng") || lowStyle.contains("pastel") || lowStyle.contains("kem") || lowStyle.contains("hồng"); if ((lowStyle.contains("màu vàng") || lowStyle.contains("vàng sang chảnh")) && !lowStyle.contains("đen")) {
+                    isLightTheme = true;
+                    translatedStyle = "luxurious warm champagne gold and creamy ivory silk background, shimmering golden light rays, royal high-end aesthetic";
+                } else if (lowStyle.contains("hồng") || lowStyle.contains("pastel")) { translatedStyle = "soft dreamy pastel pink background, cute kawaii aesthetic, bright airy studio lighting, white clouds and sweet sparkles"; }
                 if (isLightTheme) {
                     translatedStyle = translatedStyle.replace("màu trắng", "bright clean white marble background, daylight studio lighting").replace("trắng", "bright clean white and warm gold accents, airy studio lighting");
                 }
@@ -1681,14 +1711,24 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 }
                 if (!visualPart.isEmpty()) {
                     String enVisual = visualPart.toLowerCase()
+                        .replace("con mèo đang uống trà sữa", "an adorable fluffy white cat happily holding and drinking a cup of boba milk tea with a straw")
+                        .replace("mèo đang uống trà sữa", "an adorable fluffy white cat drinking boba milk tea")
+                        .replace("mèo màu trắng", "pure white fluffy cute cat")
+                        .replace("con mèo", "cute fluffy cat")
                         .replace("nồi lẩu", "steaming delicious spicy hotpot pot full of fresh meat, seafood and vegetables")
                         .replace("lẩu", "steaming gourmet hotpot feast")
-                        .replace("ăn sáng", "delicious Vietnamese breakfast dishes like pho, banh mi, sunny-side up eggs and coffee")
+                        .replace("ăn sáng", "delicious Vietnamese breakfast dishes like crispy banh mi, pho and coffee")
+                        .replace("bánh mì", "crispy golden Vietnamese banh mi sandwich with fresh herbs and meat")
                         .replace("cà phê", "artisan latte art cup and iced coffee")
                         .replace("trà sữa", "pearl milk tea cups with brown sugar")
                         .replace("nữ thần", "ethereal golden goddess of light");
-                    propsDesc = enVisual + ", " + propsDesc;
-                }
+                    propsDesc = enVisual;
+                    if (lowerType.contains("bánh mì")) {
+propsDesc += " alongside crispy Vietnamese banh mi sandwiches on the side";
+}
+} else if (lowerType.contains("bánh mì")) {
+propsDesc = "crispy golden Vietnamese banh mi baguettes stuffed with savory meats, pickled vegetables and cilantro on the left and right corners";
+}
                 pb.append(". Surrounding the composition and framing the sides are ").append(propsDesc).append(". ");
                 pb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
                 String fullPrompt = pb.toString();
@@ -1740,7 +1780,8 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             if (isDesignIntent && !clean.startsWith("/")) {
                 String customTopic = rawText.trim().replaceFirst("(?i)^(làm|thiết kế|tạo|vẽ|cho xin|giúp|em|mình|tôi|anh|chị|sếp)\s+", "").trim();
                     customTopic = customTopic.replaceFirst("(?i)^(banner|benner)\b", "Banner").trim();
-                    String detectedType = (customTopic.length() > 7 && customTopic.toLowerCase().startsWith("banner")) ? customTopic : "Banner quảng cáo";
+                    String shortTopic = customTopic.split("[,\\.\\n]")[0].replaceAll("(?i)(quán tui|tên là|tên|mà|ưu đãi|màu|chữ|phải có).*$", "").trim();
+                    String detectedType = (shortTopic.length() >= 7 && shortTopic.length() <= 35 && shortTopic.toLowerCase().startsWith("banner")) ? shortTopic : "Banner quảng cáo";
                 if (clean.contains("logo") || clean.contains("biểu tượng")) detectedType = "Logo thương hiệu";
                 else if (clean.contains("menu") || clean.contains("thực đơn") || clean.contains("bảng giá")) detectedType = "Menu / Bảng giá";
                 else if (clean.contains("danh thiếp") || clean.contains("card")) detectedType = "Danh thiếp (Card Visit)";

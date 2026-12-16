@@ -795,14 +795,22 @@ public class PostcardMaker {
             boolean isModern = st.contains("hiện đại") || st.contains("minimal") || st.contains("tối giản") || st.contains("xanh");
             boolean isLight = isCute || st.contains("trắng") || st.contains("sáng") || st.contains("kem");
 
-            String fontFamily = (isCute || isModern) ? "DejaVu Sans" : "DejaVu Serif";
+            boolean isHandwriting = st.contains("viết tay") || st.contains("script") || st.contains("thư pháp") || st.contains("mềm mại");
+            String fontFamily = isHandwriting ? "DejaVu Serif" : ((isCute || isModern) ? "DejaVu Sans" : "DejaVu Serif");
+            int fontStyle = isHandwriting ? (java.awt.Font.BOLD | java.awt.Font.ITALIC) : java.awt.Font.BOLD;
 
             java.awt.Color cTop = new java.awt.Color(255, 246, 195);
             java.awt.Color cBot = new java.awt.Color(204, 148, 36);
             java.awt.Color shadowCol = new java.awt.Color(0, 0, 0, 215);
             java.awt.Color boxBgCol = new java.awt.Color(14, 11, 7, 190);
 
-            if (st.contains("chữ trắng") || st.contains("màu trắng")) {
+            boolean isRoyalGoldBg = (st.contains("màu vàng") || st.contains("tông vàng")) && !st.contains("đen");
+            if (isRoyalGoldBg) {
+                cTop = new java.awt.Color(145, 85, 10);
+                cBot = new java.awt.Color(92, 48, 5);
+                shadowCol = new java.awt.Color(255, 245, 205, 220);
+                boxBgCol = new java.awt.Color(120, 72, 12, 225);
+            } else if (st.contains("chữ trắng") || st.contains("màu trắng")) {
                 cTop = new java.awt.Color(255, 255, 255);
                 cBot = new java.awt.Color(235, 240, 245);
             } else if (st.contains("chữ đỏ") || st.contains("màu đỏ")) {
@@ -839,12 +847,12 @@ public class PostcardMaker {
             int titleBottomY = (int)(h * 0.44);
             if (!title.isEmpty()) {
                 int fontSize = Math.max(38, w / 12);
-                java.awt.Font titleFont = new java.awt.Font(fontFamily, java.awt.Font.BOLD, fontSize);
+                java.awt.Font titleFont = new java.awt.Font(fontFamily, fontStyle, fontSize);
                 g2.setFont(titleFont);
                 java.awt.FontMetrics fm = g2.getFontMetrics();
                 while (fm.stringWidth(title) > w * 0.74 && fontSize > 26) {
                     fontSize -= 2;
-                    titleFont = new java.awt.Font(fontFamily, java.awt.Font.BOLD, fontSize);
+                    titleFont = new java.awt.Font(fontFamily, fontStyle, fontSize);
                     g2.setFont(titleFont);
                     fm = g2.getFontMetrics();
                 }
@@ -886,12 +894,12 @@ public class PostcardMaker {
             String offer = (offerText == null ? "" : offerText.trim().toUpperCase());
             if (!offer.isEmpty()) {
                 int offerSize = Math.max(22, w / 24);
-                java.awt.Font offerFont = new java.awt.Font(fontFamily, java.awt.Font.BOLD, offerSize);
+                java.awt.Font offerFont = new java.awt.Font(fontFamily, fontStyle, offerSize);
                 g2.setFont(offerFont);
                 java.awt.FontMetrics fm2 = g2.getFontMetrics();
                 while (fm2.stringWidth(offer) > w * 0.66 && offerSize > 16) {
                     offerSize -= 2;
-                    offerFont = new java.awt.Font(fontFamily, java.awt.Font.BOLD, offerSize);
+                    offerFont = new java.awt.Font(fontFamily, fontStyle, offerSize);
                     g2.setFont(offerFont);
                     fm2 = g2.getFontMetrics();
                 }
@@ -920,7 +928,7 @@ public class PostcardMaker {
                 g2.setColor(new java.awt.Color(0, 0, 0, 170));
                 g2.drawString(offer, offerX + 2, offerY + 2);
 
-                g2.setPaint(isCute ? java.awt.Color.WHITE : borderGrad);
+                g2.setPaint((isCute || isRoyalGoldBg) ? java.awt.Color.WHITE : borderGrad);
                 g2.drawString(offer, offerX, offerY);
             }
 
