@@ -1576,16 +1576,24 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 int stepCount = parts.length > 1 ? Integer.parseInt(parts[1]) : 1;
                 String collected = parts.length > 2 ? parts[2] : "";
 
-                boolean isLongEnough = rawText.trim().length() >= 25 || rawText.contains(",") || rawText.contains("\n");
+                boolean isLongEnough = rawText.trim().length() >= 90 || rawText.contains(",") || rawText.contains("\n");
                 boolean forceDraw = clean.equals("ok") || clean.equals("xong") || clean.contains("vẽ luôn") || clean.contains("làm luôn");
 
                 if (!forceDraw && !isLongEnough && stepCount < 4) {
                     String newCollected = collected.isEmpty() ? rawText.trim() : (collected + ", " + rawText.trim());
                     CONSULT_STATE.put(chatId, designType + "|||" + (stepCount + 1) + "|||" + newCollected);
                     if (stepCount == 1) {
-                        sendTelegramMessage(token, chatId, "✅ Dạ đã ghi nhận: *" + rawText.trim() + "*!\n👉 Tiếp theo, anh/chị muốn ghi *Nội dung / Ưu đãi / SĐT* gì lên hình ạ? _(Hoặc nhắn `vẽ luôn` để em tự thiết kế đẹp)_");
+                        sendTelegramMessage(token, chatId,
+                            "✅ Đã ghi nhận tên quán: *" + rawText.trim() + "*!\n" +
+                            "👉 Bước 2/4: Anh/chị muốn ghi *Nội dung / Ưu đãi / SĐT* gì lên hình ạ? _(Hoặc nhắn `vẽ luôn` để em tự thiết kế)_");
+                    } else if (stepCount == 2) {
+                        sendTelegramMessage(token, chatId,
+                            "✅ Đã ghi nhận nội dung: *" + rawText.trim() + "*!\n" +
+                            "🎨 Bước 3/4: Anh/chị thích *Tông màu* chủ đạo nào? _(VD: Trắng sáng sang trọng, Đen vàng quý phái, Đỏ vàng khai trương...)_");
                     } else {
-                        sendTelegramMessage(token, chatId, "✅ Dạ đã ghi nhận thêm: *" + rawText.trim() + "*!\n👉 Cuối cùng, anh/chị thích *Tông màu & Hình ảnh* thế nào ạ? _(Hoặc nhắn `vẽ luôn`)_");
+                        sendTelegramMessage(token, chatId,
+                            "✅ Đã ghi nhận tông màu: *" + rawText.trim() + "*!\n" +
+                            "🖼️ Bước 4/4: Anh/chị muốn *Hình ảnh minh họa* gì thêm vào banner cho đẹp ạ? _(VD: Nồi lẩu nghi ngút khói, Bàn tiệc ăn sáng, Ly cà phê & ánh nến...)_");
                     }
                     continue;
                 }
@@ -1742,7 +1750,8 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 CONSULT_STATE.put(chatId, detectedType + "|||1|||");
                 String savedMemory = USER_STYLE_MEMORY.containsKey(chatId) ? "\n_(Em vẫn nhớ phong cách lần trước của mình, chỉ cần nhắn tên và nội dung mới nha!)_" : "";
                 sendTelegramMessage(token, chatId,
-                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị có thể nhắn gộp 1 tin hoặc trả lời lần lượt 3 ý sau:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu & Hình ảnh* mong muốn?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
+                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị có thể nhắn gộp 1 tin hoặc trả lời lần lượt 3 ý sau:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu* chủ đạo bạn thích là gì?\n" +
+                    "4️⃣ *Hình ảnh minh họa* muốn thêm vào banner?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
                 continue;
             }
 
