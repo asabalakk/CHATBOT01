@@ -1658,7 +1658,12 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
 
                     StringBuilder epb = new StringBuilder();
                     epb.append("[SLOT_PROMPT] Commercial advertising poster background, 8k studio photography. ");
-                    epb.append("Theme and colors: ").append(trStyle).append(". ");
+                    String autoProps = propsDesc;
+                    String fullLower = (brandPart + " " + visualPart + " " + propsDesc).toLowerCase();
+                    if (fullLower.contains("trà sữa") || fullLower.contains("tra sua")) autoProps = "delicious iced bubble milk tea cups with black tapioca pearls, cute pastel aesthetic";
+                    else if (fullLower.contains("cafe") || fullLower.contains("cà phê") || fullLower.contains("ca phe")) autoProps = "latte art coffee cup and roasted coffee beans";
+                    pb.append(autoProps).append(", ").append(cleanColor).append(", commercial product photography, clean upper space, no text, no people");
+                    if (false)                     epb.append("Theme and colors: ").append(trStyle).append(". ");
                     epb.append("Main featured subjects arranged neatly at the bottom corners and sides: ").append(pDesc).append(". ");
                     epb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
 
