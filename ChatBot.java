@@ -1657,14 +1657,14 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                     }
 
                     StringBuilder epb = new StringBuilder();
-                    epb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
-                    epb.append(isLight ? "Bright clean luxury textured background with soft warm glow in the center, " : "Rich dark textured background with dark vignette in the center, ").append(trStyle).append(". ");
-                    epb.append("Wide 16:9 panoramic composition. Featuring ").append(emblem).append(" surrounding an open vignette center space for title placement, zero text, no letters, no watermarks. ");
-epb.append("Surrounding the composition and framing the sides are ").append(pDesc).append(". ");
-epb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
-try {
-String editOrigPath = "/tmp/orig_" + eOrderCode + "v" + editCount + ".jpg";
-java.io.File editOrigFile = PostcardMaker.createPureAiImage(epb.toString(), editOrigPath);
+                    epb.append("[SLOT_PROMPT] Commercial advertising poster background, 8k studio photography. ");
+                    epb.append("Theme and colors: ").append(trStyle).append(". ");
+                    epb.append("Main featured subjects arranged neatly at the bottom corners and sides: ").append(pDesc).append(". ");
+                    epb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
+
+                    try {
+                        String editOrigPath = "/tmp/orig_" + eOrderCode + "_v" + editCount + ".jpg";
+                        java.io.File editOrigFile = PostcardMaker.createPureAiImage(epb.toString(), editOrigPath);
 if (editOrigFile != null && editOrigFile.exists()) {
 PostcardMaker.applyLuxuryBannerText(editOrigFile, eBrand, eOffer, eStyle + " " + eVisual + " " + eBrand);
 if (chatId.equals(ADMIN_ID)) {
@@ -1731,7 +1731,7 @@ continue;
                 USER_STYLE_MEMORY.put(chatId, finalDetails);
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
-                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã gom đủ ý (*" + finalDetails + "*)! Chờ em *5-10 giây* để lên bản thiết kế *" + designType + "* xem trước nha...");
+                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ yêu cầu cho *" + "QUÁN" + "*! Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
                     QualitySelector.setQuality(Long.parseLong(chatId), 3);
                     String[] rawParts = finalDetails.split("[,\\n]+");
                 String brandPart = "";
@@ -1817,48 +1817,10 @@ continue;
                 }
 
                 StringBuilder pb = new StringBuilder();
-                pb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
-                String lowStyle = stylePart.toLowerCase();
-                boolean isLightTheme = lowStyle.contains("trắng") || lowStyle.contains("sáng") || lowStyle.contains("pastel") || lowStyle.contains("kem") || lowStyle.contains("hồng"); if ((lowStyle.contains("màu vàng") || lowStyle.contains("vàng sang chảnh")) && !lowStyle.contains("đen")) {
-                    isLightTheme = true;
-                    translatedStyle = "luxurious warm champagne gold and creamy ivory silk background, shimmering golden light rays, royal high-end aesthetic";
-                } else if (lowStyle.contains("hồng") || lowStyle.contains("pastel")) { translatedStyle = "soft dreamy pastel pink background, cute kawaii aesthetic, bright airy studio lighting, white clouds and sweet sparkles"; }
-                if (isLightTheme) {
-                    translatedStyle = translatedStyle.replace("màu trắng", "bright clean white marble background, daylight studio lighting").replace("trắng", "bright clean white and warm gold accents, airy studio lighting");
-                }
-                pb.append(isLightTheme ? "Bright clean luxury textured background with soft warm glow in the center, " : "Rich dark textured background with dark vignette in the center, ").append(translatedStyle).append(". ");
-                String emblemHint = "ornate royal gold filigree crest and luxury floral scrollwork";
-                if (brandPart.toLowerCase().contains("angel") || brandPart.toLowerCase().contains("thiên thần")) {
-                    emblemHint = "majestic glowing golden angel wings crest at the top center and ornate gold filigree scrollwork framing the middle";
-                } else if (brandPart.toLowerCase().contains("king") || brandPart.toLowerCase().contains("hoàng") || brandPart.toLowerCase().contains("vua")) {
-                    emblemHint = "luxury golden royal crown emblem at the top center and baroque gold filigree framing";
-                }
-                pb.append("Wide 16:9 panoramic composition. Featuring ").append(emblemHint).append(" surrounding an open dark vignette center space for title placement, rich bokeh golden particles, zero text, no letters, no watermarks");
-                if (!offerPart.isEmpty()) {
-                    // offer text rendered cleanly by Java
-                }
-                if (!visualPart.isEmpty()) {
-                    String enVisual = visualPart.toLowerCase()
-                        .replace("con mèo đang uống trà sữa", "an adorable fluffy white cat happily holding and drinking a cup of boba milk tea with a straw")
-                        .replace("mèo đang uống trà sữa", "an adorable fluffy white cat drinking boba milk tea")
-                        .replace("mèo màu trắng", "pure white fluffy cute cat")
-                        .replace("con mèo", "cute fluffy cat")
-                        .replace("nồi lẩu", "steaming delicious spicy hotpot pot full of fresh meat, seafood and vegetables")
-                        .replace("lẩu", "steaming gourmet hotpot feast")
-                        .replace("ăn sáng", "delicious Vietnamese breakfast dishes like crispy banh mi, pho and coffee")
-                        .replace("bánh mì", "crispy golden Vietnamese banh mi sandwich with fresh herbs and meat")
-                        .replace("cà phê", "artisan latte art cup and iced coffee")
-                        .replace("trà sữa", "pearl milk tea cups with brown sugar")
-                        .replace("nữ thần", "ethereal golden goddess of light");
-                    propsDesc = enVisual;
-                    if (lowerType.contains("bánh mì")) {
-propsDesc += " alongside crispy Vietnamese banh mi sandwiches on the side";
-}
-} else if (lowerType.contains("bánh mì")) {
-propsDesc = "crispy golden Vietnamese banh mi baguettes stuffed with savory meats, pickled vegetables and cilantro on the left and right corners";
-}
-                pb.append(". Surrounding the composition and framing the sides are ").append(propsDesc).append(". ");
-                pb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
+                pb.append("[SLOT_PROMPT] Commercial advertising poster background, 8k studio photography. ");
+                pb.append("Theme and colors: ").append(translatedStyle).append(". ");
+                pb.append("Main featured subjects arranged neatly at the bottom corners and sides: ").append(propsDesc).append(". ");
+                pb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
                 String fullPrompt = pb.toString();
                     String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
@@ -1921,7 +1883,7 @@ propsDesc = "crispy golden Vietnamese banh mi baguettes stuffed with savory meat
                 CONSULT_STATE.put(chatId, detectedType + "|||1|||");
                 String savedMemory = USER_STYLE_MEMORY.containsKey(chatId) ? "\n_(Em vẫn nhớ phong cách lần trước của mình, chỉ cần nhắn tên và nội dung mới nha!)_" : "";
                 sendTelegramMessage(token, chatId,
-                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị có thể nhắn gộp 1 tin hoặc trả lời lần lượt 3 ý sau:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu* chủ đạo bạn thích là gì?\n" +
+                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị có thể nhắn gộp 1 tin hoặc trả lời lần lượt 4 ý sau:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu* chủ đạo bạn thích là gì?\n" +
                     "4️⃣ *Hình ảnh minh họa* muốn thêm vào banner?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
                 continue;
             }
