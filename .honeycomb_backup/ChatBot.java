@@ -14,6 +14,10 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    private static final java.util.Map<String, String> LAST_BANNER_DESIGN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> CONSULT_STATE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> PENDING_ORIGINALS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> USER_STYLE_MEMORY = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Integer> FRAUD_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> SIGNED_CONTRACTS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -774,12 +778,19 @@ async function enterVipCode() {
         cmds.put("🔴 /matma [mã]", "Tắt còi báo động khẩn cấp khi bị xâm nhập");
         cmds.put("🔴 /khoiphuc", "Khôi phục bản sao lưu sạch & mở khóa hệ thống");
         cmds.put("🔴 /toong", "Kiểm tra trạng thái toàn bộ các mắt xích Tổ Ong");
-        cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét (gõ /taoanh mô tả -> bot hỏi độ nét 1/2/3, hoặc ghi kèm: nét vừa / nét căng / siêu nét)");
-        cmds.put("/net1", "Đặt nhanh mặc định Mức 1 (Nét vừa)");
-        cmds.put("/net2", "Đặt nhanh mặc định Mức 2 (Nét căng)");
-        cmds.put("/net3", "Đặt nhanh mặc định Mức 3 (Siêu nét 8K)");
+        cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét 1 bước: /taoanh (mặc định) | /taoanh1 (Nét vừa) | /taoanh2 (Nét căng) | /taoanh3 (Siêu nét 8K)");
         cmds.put("/retouch", "Bật/Tắt tự động làm nét & vẽ lại khi ảnh mờ (Đang: " + (QualitySelector.isAdminAutoRetouch() ? "BẬT" : "TẮT") + ")");
-                cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)\n• /danhthiep : Thiết kế danh thiếp (/danhthiep nền | họ tên | chức vụ | SĐT | địa chỉ)");
+                cmds.put("/banner", "Thiết kế biển quảng cáo AI 8K (/banner mô tả chi tiết quán, nhân vật, ưu đãi...)");
+        cmds.put("/logo", "Thiết kế logo AI sang trọng (/logo tên quán, phong cách, màu sắc...)");
+        cmds.put("/thucdon", "Thiết kế menu quán cafe/quán ăn & bảng giá (/thucdon danh sách món & giá)");
+        cmds.put("/thongbao", "Thiết kế bảng thông báo nghỉ lễ, tuyển nhân viên (/thongbao nội dung)");
+        cmds.put("/quangcao", "Viết bài quảng cáo Facebook, TikTok thu hút khách");
+        cmds.put("/banhang", "Viết bài bán hàng online chốt đơn nhanh");
+        cmds.put("/kichban", "Viết kịch bản video TikTok/Reels + gợi ý nhạc nền");
+        cmds.put("/vip", "Xem bảng giá & mua/gia hạn gói VIP");
+        cmds.put("/hopden", "Kiểm tra nhanh trạng thái Hộp Đen Tổ Ong");
+        cmds.put("/thongke", "Xem thống kê khách hàng & đơn hàng hôm nay");
+        cmds.put("/danhthiep", "Thiết kế danh thiếp (/danhthiep nền | họ tên | chức vụ | SĐT | địa chỉ)");
                 cmds.put("/huongdan", "Xem cẩm nang hướng dẫn sử dụng chi tiết kèm ví dụ mẫu");
                 cmds.put("/moi", "Lấy link mời bạn bè nhận FREE 1 lượt vẽ ảnh/banner Pro");
                 cmds.put("/hopdong", "Xem điều khoản dịch vụ & lưu ý thanh toán");
@@ -810,7 +821,7 @@ async function enterVipCode() {
         for (java.util.Map.Entry<String, String> entry : cmds.entrySet()) {
             sb.append("• ").append(entry.getKey()).append(" : ").append(entry.getValue()).append("\n");
         }
-        return sb.toString();
+        return sb.toString() + "\n\n👑 *ĐẶC QUYỀN THIẾT KẾ BANNER AI MỚI CỦA SẾP:*\n" + "• Gõ tự nhiên: _'Làm banner quán cafe...'_ (Hỗ trợ cả văn nói gộp 1 câu hoặc hỏi 4 bước).\n" + "• *Miễn phí 100% & Gỡ Watermark:* Xuất thẳng file gốc 8K sắc nét, không hiện QR thu tiền.\n" + "• *Sửa không giới hạn:* Nhắn trực tiếp _'Đổi màu chữ...'_, _'Sửa ưu đãi...'_, _'Đổi hình thành...'_ để sửa ngay lập tức.";
     }
 
     private static void syncTelegramMenuButton(String botToken) {
@@ -1122,6 +1133,113 @@ String lowerCmd = rawText.toLowerCase();
                     String serviceName = "VẼ ẢNH AI NGHỆ THUẬT";
                     String price = "10000";
                     if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "110000"; }
+                    else // --- NHOM LENH QUAN LY NHANH CHO SEP (/vip, /hopden, /thongke) ---
+            if (lowerCmd.equals("/vip")) {
+                rawText = "/muavip";
+                lowerCmd = "/muavip";
+            } else if (lowerCmd.equals("/hopden")) {
+                rawText = "/toong";
+                lowerCmd = "/toong";
+            } else if (lowerCmd.equals("/thongke")) {
+                if (!chatId.equals(System.getenv("ADMIN_CHAT_ID")) && System.getenv("ADMIN_CHAT_ID") != null) {
+                    sendTelegramMessage(token, chatId, "⛔ Lệnh này chỉ dành riêng cho Sếp (Admin)!");
+                    continue;
+                }
+                sendTelegramMessage(token, chatId, "📊 *THỐNG KÊ HOẠT ĐỘNG HỆ THỐNG HÔM NAY*\n"
+                        + "• 👥 Khách đang hoạt động phiên này: *" + ACTIVE_CUSTOMERS.get() + "*\n"
+                        + "• 🐝 Trạng thái Hộp Đen Tổ Ong: *ĐANG BẢO VỆ AN TOÀN*\n"
+                        + "• 📦 Gõ `/donhang` để duyệt các đơn nạp xu / VIP đang chờ.");
+                continue;
+            }
+
+            // --- NHOM LENH THIET KE DO HOA AI 8K (/logo, /thucdon, /thongbao) ---
+            if (lowerCmd.startsWith("/logo") || lowerCmd.startsWith("/thucdon") || lowerCmd.startsWith("/thongbao")) {
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String cmdWord = rawText.trim().split("\\s+")[0].toLowerCase();
+                    String content = rawText.trim().replaceFirst("^\\S+\\s*", "").trim();
+                    String typeLabel = "Logo thương hiệu";
+                    String stylePrefix = "Thiết kế logo thương hiệu sang trọng đẳng cấp chuẩn vector 8K, nền sạch nổi bật, chữ rõ nét đúng chính tả: ";
+                    String sampleHint = "`/logo ANGEL CAFE, biểu tượng thiên thần vàng kim trên nền đen sang trọng`";
+
+                    if (cmdWord.startsWith("/thucdon")) {
+                        typeLabel = "Menu / Bảng giá";
+                        stylePrefix = "Thiết kế menu thực đơn bảng giá quán sang trọng chuẩn in ấn 8K, bố cục rõ ràng đẹp mắt, chữ tiếng Việt rõ nét đúng chính tả: ";
+                        sampleHint = "`/thucdon ANGEL CAFE - Cafe đen 25k, Cafe sữa 30k, Trà sữa 35k, Nước ép 35k, tông vàng đen sang trọng`";
+                    } else if (cmdWord.startsWith("/thongbao")) {
+                        typeLabel = "Bảng thông báo";
+                        stylePrefix = "Thiết kế poster bảng thông báo chuyên nghiệp đẹp mắt 8K, bố cục hiện đại dễ đọc, chữ tiếng Việt rõ nét đúng chính tả: ";
+                        sampleHint = "`/thongbao ANGEL CAFE Tuyển nhân viên phục vụ ca sáng/tối, lương cao, liên hệ 0909.123.456`";
+                    }
+
+                    if (content.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "🎨 *Cú pháp thiết kế " + typeLabel + " AI:*\nGõ `" + cmdWord + "` kèm nội dung mô tả chi tiết.\n\nVí dụ:\n" + sampleHint);
+                        continue;
+                    }
+
+                    String cleanDesc = content.replace("*", "").replace("_", "").replace("`", "").replace("|", ", ").replaceAll("\\s*\\n+\\s*", ", ").trim();
+                    QualitySelector.setQuality(Long.parseLong(chatId), 3);
+                    String fullPrompt = stylePrefix + cleanDesc;
+                    sendTelegramMessage(token, chatId, "🎨 AI đang thiết kế *" + typeLabel + " 8K* theo đúng yêu cầu của bạn, vui lòng đợi 5-10 giây...");
+                    String fName = "design_ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File dFile = PostcardMaker.createPureAiImage(fullPrompt, fName);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, dFile, "✨ *" + typeLabel + " AI thiết kế xong!*");
+                    dFile.delete();
+                    FREE_EDITS.put(chatId, "IMG|3|" + fullPrompt);
+                    sendTelegramMessage(token, chatId, "💡 Bạn có 3 lần chỉnh sửa miễn phí! Gõ `/sua <chi tiết cần sửa>` để AI vẽ lại ngay.");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    sendTelegramMessage(token, chatId, "❌ Lỗi khi thiết kế: " + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+
+            // --- NHOM LENH VIET CONTENT KINH DOANH (/quangcao, /banhang, /kichban) ---
+            if (lowerCmd.startsWith("/quangcao") || lowerCmd.startsWith("/banhang") || lowerCmd.startsWith("/kichban")) {
+                String cmdWord = rawText.trim().split("\\s+")[0].toLowerCase();
+                String content = rawText.trim().replaceFirst("^\\S+\\s*", "").trim();
+                if (content.isEmpty()) {
+                    sendTelegramMessage(token, chatId, "✍️ *Cú pháp:* Gõ `" + cmdWord + " <tên sản phẩm, dịch vụ hoặc ý tưởng>` để AI viết bài hoàn chỉnh ngay!");
+                    continue;
+                }
+                if (cmdWord.startsWith("/quangcao")) {
+                    rawText = "Hãy đóng vai chuyên gia Marketing thực chiến, viết một bài quảng cáo Facebook/TikTok thật thu hút, có tiêu đề giật tít, gạch đầu dòng lợi ích nổi bật, lời kêu gọi hành động (CTA) và hashtag chuẩn cho dịch vụ/sản phẩm sau: " + content;
+                } else if (cmdWord.startsWith("/banhang")) {
+                    rawText = "Hãy đóng vai chuyên gia chốt đơn bán hàng online, viết bài đăng bán hàng hấp dẫn, nêu rõ giá trị, tạo cảm giác khan hiếm khuyến mãi và chốt đơn nhanh cho sản phẩm sau: " + content;
+                } else {
+                    rawText = "Hãy viết một kịch bản video ngắn TikTok/Reels dài 30-45 giây (chia rõ từng cảnh quay, lời thoại cuốn hút, hành động và gợi ý nhạc nền phù hợp) cho chủ đề sau: " + content;
+                }
+            }
+
+            if (lowerCmd.startsWith("/banner")) {
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String content = rawText.substring(7).trim();
+                    if (content.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "📢 *Cú pháp thiết kế Biển Quảng Cáo AI:*\nGõ `/banner` kèm toàn bộ yêu cầu chi tiết của bạn (tên quán, nhân vật, dòng ưu đãi, màu sắc, bố cục...) hoặc dùng dấu `|` để phân tách.\n\nVí dụ:\n`/banner Quán cafe ANGEL CAFE, nữ thần ánh sáng ở giữa, dòng ưu đãi Mua 1 Tặng 1, màu vàng đen trắng sang trọng`");
+                        continue;
+                    }
+                    String cleanDesc = content.replace("*", "").replace("_", "").replace("`", "").replace("|", ", ").replaceAll("\\s*\\n+\\s*", ", ").trim();
+                    QualitySelector.setQuality(Long.parseLong(chatId), 3);
+                    String bannerPrompt = "Thiết kế biển quảng cáo banner thương mại chuyên nghiệp, bố cục đồ họa sang trọng chuẩn in ấn, chữ tiếng Việt rõ nét đúng chính tả: " + cleanDesc;
+                    sendTelegramMessage(token, chatId, "🎨 AI đang thiết kế biển quảng cáo 8K theo đúng yêu cầu của bạn, vui lòng đợi 5-10 giây...");
+                    String fName = "banner_ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File bFile = PostcardMaker.createPureAiImage(bannerPrompt, fName);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, bFile, "🔥 *Biển quảng cáo AI thiết kế xong!*");
+                    bFile.delete();
+                    FREE_EDITS.put(chatId, "IMG|3|" + bannerPrompt);
+                    sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho Banner này! Gõ `/sua <chi tiết cần sửa>` (VD: `/sua đổi dòng ưu đãi thành GIẢM 50% HÔM NAY` hoặc `/sua làm chữ to hơn`) để AI vẽ lại ngay.");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    sendTelegramMessage(token, chatId, "❌ Lỗi khi thiết kế banner AI: " + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+            if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "110000"; }
                     else if (lowerCmd.startsWith("/banner")) { serviceName = "THIẾT KẾ BIỂN QUẢNG CÁO PRO"; price = "20000"; }
 
                     if (rawText.trim().equalsIgnoreCase("/taoanh") || rawText.trim().equalsIgnoreCase("/banner") || rawText.trim().equalsIgnoreCase("/postcard")) {
@@ -1234,8 +1352,9 @@ String lowerCmd = rawText.toLowerCase();
                 if (lowerCmd.startsWith("/taoanh")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
-                    boolean isEnRaw = rawText.toLowerCase().startsWith("/taoanh_en");
-                    String prompt = isEnRaw ? rawText.substring(10).trim() : rawText.substring(7).trim();
+                    String firstWord = rawText.trim().split("\\s+")[0].toLowerCase().replaceAll("@.*", "");
+                    boolean isEnRaw = firstWord.startsWith("/taoanh_en");
+                    String prompt = rawText.trim().replaceFirst("^\\S+\\s*", "").trim();
                     if (prompt.isEmpty()) {
                         String menu = "🎨 *CHỌN CHẾ ĐỘ VẼ ẢNH AI (ANH / VIỆT)*\n\n"
                                     + "🇻🇳 *1. Bản Tiếng Việt (Tự động dịch):*\n"
@@ -1249,7 +1368,12 @@ String lowerCmd = rawText.toLowerCase();
                         continue;
                     }
                     if (isEnRaw) { EN_USERS.add(chatId); }
-            String pLower = prompt.toLowerCase();
+            if (!prompt.isEmpty()) {
+                        if (firstWord.endsWith("1")) prompt = prompt + " /net1";
+                        else if (firstWord.endsWith("2")) prompt = prompt + " /net2";
+                        else if (firstWord.endsWith("3")) prompt = prompt + " /net3";
+                    }
+                    String pLower = prompt.toLowerCase();
             long uidSharp = 0L;
             try { uidSharp = Long.parseLong(chatId); } catch (Exception ignore) {}
 
@@ -1268,7 +1392,7 @@ String lowerCmd = rawText.toLowerCase();
                 hasInlineSharp = true;
             }
 
-            if (!hasInlineSharp && !PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.contains("__SHARP_READY__")) {
+            if (false && !hasInlineSharp && !PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.contains("__SHARP_READY__")) {
                 PENDING_SHARP_PROMPT.put(chatId, (isEnRaw ? "/taoanh_en __SHARP_READY__ " : "/taoanh __SHARP_READY__ ") + prompt);
                 String askSharpMsg = isEnRaw
                     ? "✨ *Choose image sharpness for:* _" + prompt + "_\n\nReply with *1*, *2*, or *3*:\n• *1* : Standard Sharp\n• *2* : High Sharp\n• *3* : 8K Ultra Sharp"
@@ -1323,10 +1447,17 @@ sendTelegramMessage(token, chatId, editTip);
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     String content = rawText.substring(7).trim();
-                    String[] p = content.split("\\|");
-                    if (p.length < 4) {
-                        sendTelegramMessage(token, chatId, "📢 Cú pháp làm biển quảng cáo:\n/banner Chủ đề nền | Tiêu đề chính | Dòng khuyến mãi | SĐT hoặc Địa chỉ\n\nVí dụ:\n/banner Quan ca phe sang trong | KHAI TRƯƠNG QUÁN MỚI | GIẢM 30% TOÀN MENU | 0909.123.456 - Tây Ninh");
+                    if (content.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "📢 Cú pháp làm biển quảng cáo:\n/banner Mô tả chi tiết hoặc Chủ đề nền | Tiêu đề | Ưu đãi | SĐT/Địa chỉ");
                         continue;
+                    }
+                    String[] rawParts = content.contains("|") ? content.split("\\|") : content.split("\\n+");
+                    String[] p = new String[]{"Biển quảng cáo sang trọng chuyên nghiệp", "", "", ""};
+                    for (int idx = 0; idx < rawParts.length && idx < 4; idx++) {
+                        p[idx] = rawParts[idx].trim();
+                    }
+                    if (!content.contains("|") && rawParts.length > 4) {
+                        p[3] = String.join(", ", java.util.Arrays.copyOfRange(rawParts, 3, rawParts.length)).trim();
                     }
                     sendTelegramMessage(token, chatId, "📢 Đang thiết kế biển quảng cáo chuyên nghiệp cho bạn...");
                     String fName = "banner_" + chatId + "_" + System.currentTimeMillis() + ".png";
@@ -1435,6 +1566,328 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 continue;
             }
 
+            String clean = rawText.trim().toLowerCase();
+        // XU LY KHACH YEU CAU SUA BANNER DA TAO (TOI DA 3 LAN MIEN PHI)
+        if (!CONSULT_STATE.containsKey(chatId) && LAST_BANNER_DESIGN.containsKey(chatId) && !clean.startsWith("/")) {
+            boolean isEditReq = clean.matches("^(sửa|sua|đổi|doi|chỉnh|chinh|thay|làm lại|lam lai|thêm|them|bỏ|bo|muốn sửa|muon sua|cho chữ|đổi chữ|đổi màu|đổi hình|sửa tên|sửa ưu đãi)\\b.*");
+            if (isEditReq && !clean.contains("làm banner") && !clean.contains("thiết kế banner")) {
+                String[] saved = LAST_BANNER_DESIGN.get(chatId).split("\\|\\|\\|", -1);
+                if (saved.length >= 7) {
+                    String eDesignType = saved[0];
+                    String eBrand = saved[1];
+                    String eOffer = saved[2];
+                    String eStyle = saved[3];
+                    String eVisual = saved[4];
+                    String eOrderCode = saved[5];
+                    int editCount = 0;
+                    try { editCount = Integer.parseInt(saved[6]); } catch (Exception ignore) {}
+
+                    if (editCount >= 3 && !chatId.equals(ADMIN_ID)) {
+                        sendTelegramMessage(token, chatId,
+                            "⚠️ Anh/chị đã sử dụng hết *3/3 lần chỉnh sửa miễn phí* cho mẫu *" + eOrderCode + "* rồi ạ!\n" +
+                            "💳 Anh/chị vui lòng hoàn tất thanh toán để nhận file gốc 8K, hoặc nhắn `Làm banner` để tạo mẫu mới nha!");
+                        continue;
+                    }
+
+                    editCount++;
+                    String editText = rawText.trim().replaceAll("[•*\"_\\\\]+", " ").replaceAll("\\s+", " ").trim();
+                    String lowEdit = editText.toLowerCase();
+
+                    // Phân tích nội dung khách muốn sửa
+                    String cleanedVal = editText
+                        .replaceAll("(?i)^(sửa|đổi|chỉnh|thay|làm lại|thêm|bỏ|muốn sửa|cho|hãy)\\s+", "")
+                        .replaceAll("(?i)^(tên quán|tên shop|tên|ưu đãi|khuyến mãi|nội dung|tông màu|màu sắc|màu nền|màu chữ|kiểu chữ|font chữ|chữ|hình ảnh|hình|ảnh)\\s*(thành|sang|là|vào|thêm)?\\s*[:\\-]?\\s*", "")
+                        .replaceAll("(?i)\\s+(nha|nhé|ạ|luôn|giúp em|giúp mình|đi)$", "")
+                        .trim();
+
+                    if (lowEdit.contains("tên quán") || lowEdit.contains("tên shop") || lowEdit.contains("sửa tên") || lowEdit.contains("đổi tên")) {
+                        if (!cleanedVal.isEmpty()) eBrand = cleanedVal;
+                    } else if (lowEdit.contains("ưu đãi") || lowEdit.contains("khuyến mãi") || lowEdit.contains("giảm") || lowEdit.contains("tặng") || lowEdit.contains("sđt") || lowEdit.contains("nội dung")) {
+                        if (!cleanedVal.isEmpty()) eOffer = cleanedVal;
+                    } else if (lowEdit.contains("hình") || lowEdit.contains("ảnh") || lowEdit.contains("con ") || lowEdit.contains("mèo") || lowEdit.contains("chó") || lowEdit.contains("ly ") || lowEdit.contains("bánh") || lowEdit.contains("nồi")) {
+                        if (!cleanedVal.isEmpty()) eVisual = cleanedVal;
+                    } else if (lowEdit.contains("màu") || lowEdit.contains("chữ") || lowEdit.contains("font") || lowEdit.contains("viết tay") || lowEdit.contains("dễ thương") || lowEdit.contains("sang") || lowEdit.contains("cổ điển") || lowEdit.contains("hiện đại")) {
+                        eStyle = eStyle + ", " + editText;
+                    } else if (!cleanedVal.isEmpty()) {
+                        eVisual = eVisual.isEmpty() ? cleanedVal : (eVisual + ", " + cleanedVal);
+                    }
+
+                    LAST_BANNER_DESIGN.put(chatId,
+                        eDesignType + "|||" + eBrand + "|||" + eOffer + "|||" + eStyle + "|||" + eVisual + "|||" + eOrderCode + "|||" + editCount);
+
+                    String editQuotaNote = chatId.equals(ADMIN_ID) ? "(Sếp sửa không giới hạn)" : "(Lần sửa *" + editCount + "/3*)";
+                    sendTelegramMessage(token, chatId,
+                        "✏️ Dạ em đã tiếp nhận yêu cầu chỉnh sửa " + editQuotaNote + "!\n" +
+                        "⏳ Chờ em *5-10 giây* để cập nhật lại thiết kế *" + eBrand.toUpperCase() + "* ngay nha...");
+
+                    // Dựng lại prompt AI với thông tin đã chỉnh sửa
+                    String lowSt = eStyle.toLowerCase();
+                    boolean isLight = lowSt.contains("trắng") || lowSt.contains("sáng") || lowSt.contains("pastel") || lowSt.contains("kem") || lowSt.contains("hồng") || lowSt.contains("vàng sang chảnh") || lowSt.contains("màu vàng");
+                    String trStyle = lowSt
+                        .replace("màu trắng", "bright clean white marble background, daylight studio lighting")
+                        .replace("trắng", "bright clean white and warm gold accents, airy studio lighting")
+                        .replace("đen trắng", "luxury black and white marble with warm golden glow")
+                        .replace("quý phái", "royal luxury, aristocratic ambiance")
+                        .replace("sang chảnh", "glamorous high-end luxury aesthetic")
+                        .replace("dễ thương", "cute pastel aesthetic, soft dreamy lighting")
+                        .replace("cổ điển", "vintage retro classic elegance")
+                        .replace("hiện đại", "modern sleek editorial lighting");
+                    if ((lowSt.contains("màu vàng") || lowSt.contains("vàng sang chảnh")) && !lowSt.contains("đen")) {
+                        trStyle = "luxurious warm champagne gold and creamy ivory silk background, shimmering golden light rays, royal high-end aesthetic";
+                    } else if (lowSt.contains("hồng") || lowSt.contains("pastel")) {
+                        trStyle = "soft dreamy pastel pink background, cute kawaii aesthetic, bright airy studio lighting, white clouds and sweet sparkles";
+                    }
+
+                    String emblem = "ornate royal gold filigree crest and luxury floral scrollwork";
+                    if (eBrand.toLowerCase().contains("angel") || eBrand.toLowerCase().contains("thiên thần")) {
+                        emblem = "majestic glowing golden angel wings crest at the top center and ornate gold filigree scrollwork";
+                    }
+
+                    String pDesc = "luxury commercial studio props, warm ambient lighting, rich textures";
+                    if (!eVisual.isEmpty()) {
+                        pDesc = eVisual.toLowerCase()
+                            .replace("con mèo đang uống trà sữa", "an adorable fluffy white cat happily holding and drinking a cup of boba milk tea with a straw")
+                            .replace("mèo màu trắng", "pure white fluffy cute cat")
+                            .replace("con mèo", "cute fluffy cat")
+                            .replace("con chó", "adorable cute fluffy puppy")
+                            .replace("nồi lẩu", "steaming delicious spicy hotpot pot")
+                            .replace("bánh mì", "crispy golden Vietnamese banh mi sandwich")
+                            .replace("cà phê", "artisan latte art cup and iced coffee")
+                            .replace("trà sữa", "pearl milk tea cups with brown sugar");
+                    }
+
+                    StringBuilder epb = new StringBuilder();
+                    epb.append("[SLOT_PROMPT] Commercial advertising poster background, 8k studio photography. ");
+                    epb.append("Theme and colors: ").append(trStyle).append(". ");
+                    epb.append("Main featured subjects arranged neatly at the bottom corners and sides: ").append(pDesc).append(". ");
+                    epb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
+
+                    try {
+                        String editOrigPath = "/tmp/orig_" + eOrderCode + "_v" + editCount + ".jpg";
+                        java.io.File editOrigFile = PostcardMaker.createPureAiImage(epb.toString(), editOrigPath);
+if (editOrigFile != null && editOrigFile.exists()) {
+PostcardMaker.applyLuxuryBannerText(editOrigFile, eBrand, eOffer, eStyle + " " + eVisual + " " + eBrand);
+if (chatId.equals(ADMIN_ID)) {
+PostcardMaker.sendTelegramPhoto(token, chatId, editOrigFile,
+"👑 BẢN CHỈNH SỬA GỐC 8K (ĐẶC QUYỀN SẾP)\n" +
+"• Thương hiệu: " + eBrand.toUpperCase() + "\n" +
+"• Mã đơn: " + eOrderCode + "\n" +
+"✅ Sếp muốn sửa tiếp cứ nhắn tự nhiên nhé!");
+editOrigFile.delete();
+} else {
+String editPrevPath = "/tmp/prev" + eOrderCode + "_v" + editCount + ".jpg";
+java.io.File editPrevFile = PostcardMaker.createWatermarkedPreview(editOrigFile, chatId, eOrderCode, editPrevPath);
+PENDING_ORIGINALS.put(eOrderCode, chatId + "|" + editOrigFile.getAbsolutePath());
+int remEdits = 3 - editCount;
+PostcardMaker.sendTelegramPhoto(token, chatId, editPrevFile,
+"👀 BẢN XEM TRƯỚC SAU KHI SỬA (" + editCount + "/3)\n" +
+"• Mã đơn: " + eOrderCode + "\n" +
+(remEdits > 0 ? "✏️ Anh/chị còn " + remEdits + " lần sửa miễn phí nữa ạ!\n\n" : "⚠️ Anh/chị đã dùng hết 3 lần sửa miễn phí.\n\n") +
+"💳 Thanh toán 20.000đ theo mã QR bên dưới để nhận ngay FILE GỐC 8K KHÔNG WATERMARK nha!");
+editPrevFile.delete();
+}
+}
+} catch (Exception exEdit) {
+exEdit.printStackTrace();
+}
+continue;
+}
+}
+}
+// XU LY KHACH DANG TRONG LUONG TU VAN 3 BUOC (Ho tro ca nhan gop 1 tin lan nhan tach 3 tin!)
+            if (CONSULT_STATE.containsKey(chatId) && !clean.startsWith("/")) {
+                rawText = rawText.replaceAll("[•*\"_\\\\]+", " ").replaceAll("\\s+", " ").trim();
+                clean = rawText.toLowerCase();
+                String stateVal = CONSULT_STATE.get(chatId);
+                String[] parts = stateVal.split("\\|\\|\\|", 3);
+                String designType = parts[0];
+                int stepCount = parts.length > 1 ? Integer.parseInt(parts[1]) : 1;
+                String collected = parts.length > 2 ? parts[2] : "";
+
+                boolean isLongEnough = rawText.trim().length() >= 90 || rawText.contains(",") || rawText.contains("\n");
+                boolean forceDraw = clean.equals("ok") || clean.equals("xong") || clean.contains("vẽ luôn") || clean.contains("làm luôn");
+
+                if (!forceDraw && !isLongEnough && stepCount < 4) {
+                    String newCollected = collected.isEmpty() ? rawText.trim() : (collected + ", " + rawText.trim());
+                    CONSULT_STATE.put(chatId, designType + "|||" + (stepCount + 1) + "|||" + newCollected);
+                    if (stepCount == 1) {
+                        sendTelegramMessage(token, chatId,
+                            "✅ Đã ghi nhận tên quán: *" + rawText.trim() + "*!\n" +
+                            "👉 Bước 2/4: Anh/chị muốn ghi *Nội dung / Ưu đãi / SĐT* gì lên hình ạ? _(Hoặc nhắn `vẽ luôn` để em tự thiết kế)_");
+                    } else if (stepCount == 2) {
+                        sendTelegramMessage(token, chatId,
+                            "✅ Đã ghi nhận nội dung: *" + rawText.trim() + "*!\n" +
+                            "🎨 Bước 3/4: Anh/chị thích *Tông màu* chủ đạo nào? _(VD: Trắng sáng sang trọng, Đen vàng quý phái, Đỏ vàng khai trương...)_");
+                    } else {
+                        sendTelegramMessage(token, chatId,
+                            "✅ Đã ghi nhận tông màu: *" + rawText.trim() + "*!\n" +
+                            "🖼️ Bước 4/4: Anh/chị muốn *Hình ảnh minh họa* gì thêm vào banner cho đẹp ạ? _(VD: Nồi lẩu nghi ngút khói, Bàn tiệc ăn sáng, Ly cà phê & ánh nến...)_");
+                    }
+                    continue;
+                }
+
+                CONSULT_STATE.remove(chatId);
+                String finalDetails = forceDraw ? collected : (collected.isEmpty() ? rawText.trim() : (collected + ", " + rawText.trim()));
+                USER_STYLE_MEMORY.put(chatId, finalDetails);
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ yêu cầu cho *" + "QUÁN" + "*! Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
+                    QualitySelector.setQuality(Long.parseLong(chatId), 3);
+                    String[] rawParts = finalDetails.split("[,\\n]+");
+                String brandPart = "";
+                String offerPart = "";
+                String stylePart = "";
+                String visualPart = "";
+                for (String p : rawParts) {
+                    String item = p.trim().replaceAll("^[1-4][\\.)\\-:\\s]+", "").replaceAll("(?i)^(à mà|mà|thì|phải có|nhớ|với lại)\\s+", "").trim();
+                    if (item.isEmpty()) continue;
+                    String low = item.toLowerCase();
+
+                    // Nhận diện theo từ khóa ngữ nghĩa trước, theo thứ tự sau
+                    if (low.contains("tên là") || low.contains("tên quán") || low.contains("quán tên") || low.contains("tên shop") || brandPart.isEmpty()) {
+                        String cleanedBrand = item
+                            .replaceAll("(?i)^.*?(quán tui tên là|quán em tên là|quán mình tên là|shop tui tên là|tên quán là|tên shop là|tên là|quán tên|tên quán|shop tên|tên shop|thương hiệu là|thương hiệu|tên)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(nha|nhé|ạ|luôn|đó|nè)$", "")
+                            .trim();
+                        if (!cleanedBrand.isEmpty()) {
+                            brandPart = cleanedBrand;
+                            continue;
+                        }
+                    }
+                    if (low.contains("ưu đãi") || low.contains("khuyến mãi") || low.contains("giảm") || low.contains("tặng") || low.contains("combo") || low.contains("sđt") || low.contains("khai trương")) {
+                        String cleanedOffer = item
+                            .replaceAll("(?i)^.*?(ưu đãi là|ưu đãi|khuyến mãi là|khuyến mãi|chương trình là|nội dung là|nội dung)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(thôi nha|nha|nhé|ạ|luôn|nè)$", "")
+                            .trim();
+                        offerPart = (offerPart.isEmpty() ? "" : offerPart + " • ") + cleanedOffer;
+                    } else if (low.contains("hình") || low.contains("con mèo") || low.contains("mèo") || low.contains("vẽ thêm") || low.contains("minh họa") || low.contains("ly ") || low.contains("bánh") || low.contains("nồi")) {
+                        String cleanedVis = item
+                            .replaceAll("(?i)^.*?(phải có hình|có hình|hình ảnh|hình|minh họa|vẽ thêm)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(nha|nhé|ạ|nè)$", "")
+                            .trim();
+                        visualPart = (visualPart.isEmpty() ? "" : visualPart + ", ") + cleanedVis;
+                    } else if (low.contains("màu") || low.contains("tông") || low.contains("chữ") || low.contains("font") || low.contains("sang") || low.contains("dễ thương") || low.contains("cổ điển") || low.contains("hiện đại")) {
+                        String cleanedStyle = item
+                            .replaceAll("(?i)^.*?(màu thì tui thích|tui thích|em thích|thích|tông màu|màu sắc)\\s*[:\\-]?\\s*", "")
+                            .replaceAll("(?i)\\s+(nha|nhé|ạ|nè)$", "")
+                            .trim();
+                        stylePart = (stylePart.isEmpty() ? "" : stylePart + ", ") + cleanedStyle;
+                    } else if (offerPart.isEmpty()) {
+                        offerPart = item;
+                    } else if (stylePart.isEmpty()) {
+                        stylePart = item;
+                    } else {
+                        visualPart = (visualPart.isEmpty() ? "" : visualPart + ", ") + item;
+                    }
+                }
+                if (brandPart.isEmpty()) brandPart = "THƯƠNG HIỆU";
+                if (stylePart.isEmpty()) stylePart = "đen vàng quý phái, ánh sáng studio sang trọng";
+
+                String translatedStyle = stylePart.toLowerCase()
+                    .replace("đen trắng", "monochrome black and white, gold accents")
+                    .replace("quý phái", "luxury, elegant, royal")
+                    .replace("sang chảnh", "luxury, glamorous, high-end")
+                    .replace("dễ thương", "cute, pastel, soft lighting")
+                    .replace("cổ điển", "vintage, retro classic")
+                    .replace("hiện đại", "modern, minimalist, sleek")
+                    .replace("đỏ vàng", "vibrant red and gold")
+                    .replace("xanh", "emerald green and clean white");
+
+                String enStyle = stylePart.toLowerCase()
+                    .replace("đen trắng", "luxury black marble and warm golden glow, monochrome elegance")
+                    .replace("có họa tiết", "ornate vintage gold filigree flourishes and classic framing")
+                    .replace("quý phái", "royal luxury, aristocratic, warm candlelit ambiance")
+                    .replace("sang chảnh", "glamorous high-end luxury aesthetic")
+                    .replace("dễ thương", "cute pastel aesthetic, soft dreamy lighting")
+                    .replace("cổ điển", "vintage retro classic elegance")
+                    .replace("hiện đại", "modern sleek editorial lighting")
+                    .replace("đỏ vàng", "festive vibrant red and metallic gold")
+                    .replace("xanh", "emerald green and warm gold accents");
+
+                String lowerType = (designType + " " + brandPart).toLowerCase();
+                String propsDesc = "luxury commercial studio props, warm ambient lighting, rich textures";
+                if (lowerType.contains("trà sữa") || lowerType.contains("boba") || lowerType.contains("milk tea")) { propsDesc = "cute aesthetic brown sugar pearl milk tea cups with cheese foam, strawberries and sweet dessert toppings on the left and right corners"; } else if (lowerType.contains("cafe") || lowerType.contains("cà phê") || lowerType.contains("trà")) {
+                    propsDesc = "a steaming cup of artisan latte art on the left table, an iced macchiato glass with roasted coffee beans on the right, warm glowing candlelight";
+                } else if (lowerType.contains("spa") || lowerType.contains("nail") || lowerType.contains("thẩm mỹ")) {
+                    propsDesc = "luxury essential oil bottles, silk fabric, soft glowing candles and delicate orchids on the sides";
+                } else if (lowerType.contains("ăn") || lowerType.contains("nhà hàng") || lowerType.contains("bún") || lowerType.contains("phở")) {
+                    propsDesc = "gourmet signature dishes beautifully plated on dark stone tables on the left and right edges, warm restaurant bokeh";
+                } else if (lowerType.contains("shop") || lowerType.contains("thời trang") || lowerType.contains("quần áo")) {
+                    propsDesc = "high-end boutique display, golden hangers, luxury gift boxes and warm spotlighting on the sides";
+                }
+
+                StringBuilder pb = new StringBuilder();
+                pb.append("[SLOT_PROMPT] Commercial advertising poster background, 8k studio photography. ");
+                pb.append("Theme and colors: ").append(translatedStyle).append(". ");
+                pb.append("Main featured subjects arranged neatly at the bottom corners and sides: ").append(propsDesc).append(". ");
+                pb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
+                String fullPrompt = pb.toString();
+                    String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
+                    String origPath = "orig_" + orderCode + "_" + chatId + ".png";
+                    String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
+                    java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
+                if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart, stylePart + " " + visualPart + " " + brandPart); }
+                    LAST_BANNER_DESIGN.put(chatId,
+                    designType + "|||" + brandPart + "|||" + offerPart + "|||" + stylePart + "|||" + visualPart + "|||" + orderCode + "|||0");
+                if (chatId.equals(ADMIN_ID)) {
+                    PostcardMaker.sendTelegramPhoto(token, chatId, origFile,
+                        "👑 *BẢN THIẾT KẾ GỐC 8K (ĐẶC QUYỀN SẾP)*\n" +
+                        "• Sản phẩm: *" + designType + "*\n" +
+                        "• Mã đơn: *" + orderCode + "*\n" +
+                        "✅ Đã miễn phí 100% & gỡ watermark cho Sếp!\n✏️ *Sếp có thể nhắn trực tiếp để sửa nhanh* (VD: _'Đổi màu chữ đỏ'_, _'Sửa ưu đãi thành giảm 30%'_, _'Đổi hình thành con chó'_).");
+                    origFile.delete();
+                } else {
+                        java.io.File prevFile = PostcardMaker.createWatermarkedPreview(origFile, chatId, orderCode, prevPath);
+                        PENDING_ORIGINALS.put(orderCode, chatId + "|" + origFile.getAbsolutePath());
+                        PostcardMaker.sendTelegramPhoto(token, chatId, prevFile,
+                        "✏️ *Quý khách có 3 lần sửa miễn phí* (nhắn trực tiếp: _'Đổi ưu đãi thành...'_, _'Đổi màu chữ sang...'_, _'Thêm hình...'_).\n💬 Nếu ưng ý rồi, thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
+                        prevFile.delete();
+                        String bankAccNo = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "0000000000";
+                    String qrUrl = "https://vietqr.io" + bankAccNo + "-compact2.png?amount=20000&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + orderCode;
+                        sendTelegramPhoto(token, chatId, qrUrl,
+                            "💳 *CHỌN PHƯƠNG THỨC THANH TOÁN (20.000đ)*\n" +
+                        "━━━━━━━━━━━━━━━━━━━━\n" +
+                        "🏦 *Cách 1 - Chuyển khoản Ngân hàng (24/7):*\n" +
+                        "• Ngân hàng: *MB Bank* | STK: `" + bankAccNo + "`\n" +
+                        "• Chủ TK: *NGUYEN TRUONG THINH*\n" +
+                        "• Nội dung CK: `" + orderCode + "`\n\n" +
+                        "📱 *Cách 2 - Ví điện tử (MoMo / ZaloPay / VNPay):*\n" +
+                        "• Mở app *MoMo / ZaloPay* chọn *Quét mã QR* và quét trực tiếp mã VietQR bên trên (hỗ trợ liên ngân hàng miễn phí).\n\n" +
+                        "👑 *Cách 3 - Gói VIP không giới hạn:*\n" +
+                        "• Gõ `/muavip` để mở khóa toàn bộ mẫu thiết kế mỗi ngày.\n" +
+                        "━━━━━━━━━━━━━━━━━━━━\n" +
+                        "📸 *Chuyển xong gửi ảnh biên lai vào đây để bot mở khóa file gốc 8K ngay!*");
+                }
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    sendTelegramMessage(token, chatId, "❌ Dạ hệ thống vẽ đang hơi quá tải, anh/chị nhắn lại giúp em nhé!");
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+
+            // NHAN DIEN Y DINH THIET KE TU NHIEN
+            boolean isDesignIntent = clean.matches(".*(banner|benner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|vẽ ảnh|tạo ảnh|thiết kế).*");
+            if (isDesignIntent && !clean.startsWith("/")) {
+                String customTopic = rawText.trim().replaceFirst("(?i)^(làm|thiết kế|tạo|vẽ|cho xin|giúp|em|mình|tôi|anh|chị|sếp)\s+", "").trim();
+                    customTopic = customTopic.replaceFirst("(?i)^(banner|benner)\b", "Banner").trim();
+                    String shortTopic = customTopic.split("[,\\.\\n]")[0].replaceAll("(?i)(quán tui|tên là|tên|mà|ưu đãi|màu|chữ|phải có).*$", "").trim();
+                    String detectedType = (shortTopic.length() >= 7 && shortTopic.length() <= 35 && shortTopic.toLowerCase().startsWith("banner")) ? shortTopic : "Banner quảng cáo";
+                if (clean.contains("logo") || clean.contains("biểu tượng")) detectedType = "Logo thương hiệu";
+                else if (clean.contains("menu") || clean.contains("thực đơn") || clean.contains("bảng giá")) detectedType = "Menu / Bảng giá";
+                else if (clean.contains("danh thiếp") || clean.contains("card")) detectedType = "Danh thiếp (Card Visit)";
+                else if (clean.contains("thiệp") || clean.contains("postcard")) detectedType = "Thiệp chúc mừng";
+                else if (clean.contains("thông báo") || clean.contains("tuyển")) detectedType = "Bảng thông báo";
+                else if (clean.contains("vẽ ảnh") || clean.contains("tạo ảnh")) detectedType = "Ảnh nghệ thuật AI";
+                CONSULT_STATE.put(chatId, detectedType + "|||1|||");
+                String savedMemory = USER_STYLE_MEMORY.containsKey(chatId) ? "\n_(Em vẫn nhớ phong cách lần trước của mình, chỉ cần nhắn tên và nội dung mới nha!)_" : "";
+                sendTelegramMessage(token, chatId,
+                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị có thể nhắn gộp 1 tin hoặc trả lời lần lượt 4 ý sau:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu* chủ đạo bạn thích là gì?\n" +
+                    "4️⃣ *Hình ảnh minh họa* muốn thêm vào banner?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
+                continue;
+            }
+
             if (lowerCmd.equals("/thiep") || lowerCmd.equals("/postcard") || lowerCmd.equals("/mau")) {
             TEMPLATE_STEP_STATE.remove(chatId);
             String menu = String.join(System.lineSeparator(),
@@ -1471,7 +1924,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             continue;
         }
 
-        if (!TEMPLATE_STEP_STATE.containsKey(chatId) && !PENDING_SHARP_PROMPT.containsKey(chatId) && cleanInput.matches("^(20|1[0-9]|[1-9])$")) {
+        if (!CONSULT_STATE.containsKey(chatId) && (!TEMPLATE_STEP_STATE.containsKey(chatId) && !PENDING_SHARP_PROMPT.containsKey(chatId) && cleanInput.matches("^(20|1[0-9]|[1-9])$"))) {
             int chosen = Integer.parseInt(cleanInput);
             TEMPLATE_STEP_STATE.put(chatId, chosen);
             sendTelegramMessage(token, chatId, "✅ Đã chọn *mẫu số " + chosen + "*.\n✍️ Cô/Anh/Chị muốn ghi chữ gì lên thiệp ạ?");
@@ -1589,31 +2042,47 @@ if (chatId.equals(ADMIN_ID)) {
             }
             if (rawText.trim().equalsIgnoreCase("/vi")) {
                 EN_USERS.remove(chatId);
-                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật tự làm nét (10.000đ/ảnh) — Gõ /taoanh mô tả, bot sẽ hỏi mức nét 1 (Vừa) / 2 (Căng) / 3 (Siêu nét 8K), hoặc ghi thẳng kèm mô tả!\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /danhtiep : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+                sendTelegramMessage(token, chatId,
+                    "🇻🇳 *CHÀO MỪNG BẠN ĐẾN VỚI HỆ THỐNG THIẾT KẾ & AI TỰ ĐỘNG 24/7!*\n\n" +
+                    "🎨 *1. THIẾT KẾ BANNER / POSTER QUẢNG CÁO AI (20.000đ/mẫu - Miễn phí cho VIP):*\n" +
+                    "• Gõ `/banner` hoặc nhắn tự nhiên: _'Làm banner quán cafe'_, _'Làm banner quán ăn sáng'_...\n" +
+                    "• *Trợ lý AI thông minh 4 bước:* Tự động bóc tách Tên quán, Ưu đãi, Tông màu & Hình ảnh minh họa theo yêu cầu riêng.\n" +
+                    "• *Tùy biến Font chữ & Màu chữ chuẩn dấu Việt:* Hỗ trợ chữ quý phái, dễ thương, viết tay, hiện đại; chữ vàng kim, đỏ, hồng, trắng, xanh...\n" +
+                    "• *Quyền lợi đặc biệt:* Tặng kèm *3 lần chỉnh sửa miễn phí* trực tiếp bằng câu nói tự nhiên (VD: _'Đổi ưu đãi thành giảm 50%'_, _'Đổi màu chữ sang đỏ'_).\n\n" +
+                    "🖼️ *2. DỊCH VỤ VẼ ẢNH NGHỆ THUẬT & THIỆP AI:*\n" +
+                    "• `/taoanh` + mô tả : Vẽ ảnh AI nghệ thuật siêu nét 8K (10.000đ/ảnh) — Gõ thẳng `/taoanh`, `/taoanh1`, `/taoanh2`, `/taoanh3`.\n" +
+                    "• `/postcard` : Tạo thiệp Postcard lời chúc (10.000đ/thiệp).\n" +
+                    "• `/danhthiep` : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu).\n\n" +
+                    "✍️ *3. DỊCH VỤ VIẾT CONTENT AI CHUẨN SEO:*\n" +
+                    "• `/datbai` + yêu cầu : Bài quảng cáo Facebook, mô tả Shopee (30.000đ).\n" +
+                    "• `/datseo` + yêu cầu : Bài chuẩn SEO dài, kịch bản TikTok, Email B2B (80.000đ).\n\n" +
+                    "💳 *4. THANH TOÁN ĐA PHƯƠNG THỨC & GÓI VIP:*\n" +
+                    "• Hỗ trợ *VietQR Ngân hàng 24/7*, ví điện tử *MoMo / ZaloPay / VNPay*.\n" +
+                    "• `/muavip` : Xem bảng giá gói VIP không giới hạn (chỉ từ 15.000đ/ngày).\n" +
+                    "• `/gioithieu` : Mời bạn bè nhận ngay +2h VIP miễn phí.\n" +
+                    "• `/donhang` | `/huongdan` | `/hotro` : Kiểm tra đơn, hướng dẫn & gặp Admin.\n\n" +
+                    "🇬🇧 Switch to English: /en");
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
                 EN_USERS.add(chatId);
-                String enMenu = "🤖 WELCOME TO 24/7 AUTOMATED AI CONTENT & ART SERVICE!\n\n"
-                              + "📌 PRICING & HOW TO ORDER CONTENT:\n"
-                              + "1️⃣ Standard Package (30,000 VND): Facebook Ads copy, Shopee product description.\n"
-                              + "👉 Type: /datbai + your request\n\n"
-                              + "2️⃣ Deep Pro Package (80,000 VND): Long SEO article, TikTok script, B2B Email.\n"
-                              + "👉 Type: /datseo + your request\n\n"
-                              + "🎨 AI DESIGN & ART SERVICES (FREE FOR VIP):\n"
-                              + "• /taoanh_en : Generate Auto-Sharp AI Art (10,000 VND/image) — Type /taoanh_en prompt, bot will ask sharpness 1 (Standard) / 2 (Sharp) / 3 (8K Ultra), or add it directly in prompt!\n"
-                              + "• /banner : Pro Advertising Banner design (20,000 VND/design)\n"
-                              + "• /postcard : Create artistic greeting Postcard (15,000 VND/card)\n"
-                              + "• /huongdan : View detailed user guide & sample prompts\n"
-                              + "• /hotro : Contact Admin directly for support/complaints\n"
-                              + "• /sua : Free edit on your just-created design (up to 3 times)\n"
-                              + "• /gioithieu : Get referral link to earn +2h VIP\n"
-                              + "• /donhang : Check your pending orders\n\n"
-                              + "💎 UNLIMITED VIP PACKAGES (UNLIMITED CHAT & AI ART):\n"
-                              + "• /muavip : View VIP pricing list (from 15,000 VND/day)\n"
-                              + "• /datvip : Quick VIP registration (e.g. /datvip 1)\n\n"
-                              + "✨ Guarantee: Delivery in 10s - Free 30% preview - Auto-unlock via QR 100%!\n"
-                              + "🇻🇳 Chuyển sang Tiếng Việt: /vi";
+                String enMenu = "🇺🇸 *WELCOME TO 24/7 AUTOMATED AI DESIGN & CONTENT STUDIO!*\n\n" +
+                    "🎨 *1. PRO AI ADVERTISING BANNER & POSTER DESIGN (20,000 VND - Free for VIP):*\n" +
+                    "• Type `/banner` or chat naturally: _'Make a coffee shop banner'_, _'Design a promo poster'_...\n" +
+                    "• *4-Step Smart AI Consultant:* Automatically extracts Brand Name, Offer, Color Palette & Custom Illustrations.\n" +
+                    "• *Custom Typography & Colors:* Supports Luxury Serif, Cute Rounded, Script/Handwriting, Modern fonts & custom text colors.\n" +
+                    "• *3 Free Revisions Included:* Simply reply with natural edits (e.g., _'Change offer to 50% off'_, _'Change text color to red'_).\n\n" +
+                    "🖼️ *2. AI ARTWORK & GREETING CARDS:*\n" +
+                    "• `/taoanh_en` + prompt : Generate 8K AI Art (10,000 VND/image) — Quick modes: `/taoanh_en1`, `/taoanh_en2`, `/taoanh_en3`.\n" +
+                    "• `/postcard` : Create artistic greeting Postcards (15,000 VND/card).\n\n" +
+                    "✍️ *3. AI COPYWRITING & SEO CONTENT:*\n" +
+                    "• `/datbai` + request : Standard Ads / Product Copy (30,000 VND).\n" +
+                    "• `/datseo` + request : Deep Pro SEO Article, TikTok Script, B2B Email (80,000 VND).\n\n" +
+                    "💳 *4. FLEXIBLE PAYMENTS & UNLIMITED VIP:*\n" +
+                    "• Supports *24/7 Bank VietQR*, *MoMo / ZaloPay / VNPay* e-wallets.\n" +
+                    "• `/muavip` : Unlimited Chat & AI Design VIP packages (from 15,000 VND/day).\n" +
+                    "• `/gioithieu` | `/donhang` | `/huongdan` | `/hotro` : Referral +2h VIP, Orders, Guide & Support.\n\n" +
+                    "🇻🇳 Chuyển sang Tiếng Việt: /vi";
                 sendTelegramMessage(token, chatId, enMenu);
                 continue;
             }
@@ -1759,33 +2228,16 @@ if (chatId.equals(ADMIN_ID)) {
                             }
                         }
 
-                        String question = ClarificationManager.checkAndGetQuestion(chatId, slots);
-                        if (question != null) {
-                            sendTelegramMessage(token, chatId, question);
-                            continue;
-                        }
+                        // moved clean up
+            if (clean.equals("huy") || clean.equals("hủy") || clean.equals("thôi")) {
+                CONSULT_STATE.remove(chatId);
+                sendTelegramMessage(token, chatId, "👌 Dạ em đã hủy phiên thiết kế hiện tại. Khi nào cần làm banner, logo hay menu cứ nhắn tự nhiên cho em nhé!");
+                continue;
+            }
 
-                        ACTIVE_CUSTOMERS.incrementAndGet();
-                        try {
-                            String builtEnPrompt = PromptBuilder.buildFromSlots(slots);
-                            sendTelegramMessage(token, chatId, "🎨 Đang vẽ theo bảng ý: " + slots.toSummaryVi() + "\n⏳ Vui lòng đợi 5-10 giây...");
-                            String fname = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
-                            java.io.File imgFile = PostcardMaker.createPureAiImage("[SLOT_PROMPT]" + builtEnPrompt, fname);
-                            MarketingManager.saveBestArtwork(imgFile, slots.mainSubject);
-                            PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Hoàn thành: " + slots.toSummaryVi());
-                            imgFile.delete();
-                            CustomerFeedbackManager.saveSession(chatId, slots.mainSubject, builtEnPrompt);
-                            MemoryManager.updateLastEnPrompt(chatId, builtEnPrompt);
-                            sendTelegramMessage(token, chatId, "💬 " + CustomerFeedbackManager.getClosingQuestion());
-                        } catch (Exception e) {
-                            sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
-                        } finally {
-                            ACTIVE_CUSTOMERS.decrementAndGet();
-                        }
-                        continue;
-                    }
-                }
-                if (rawText.trim().equals("/donhang") && chatId.equals(ADMIN_ID)) {
+        }
+        }
+        if (rawText.trim().equals("/donhang") && chatId.equals(ADMIN_ID)) {
 if (PENDING_ORDERS.isEmpty()) {
 sendTelegramMessage(token, ADMIN_ID, "📭 Hiện không có đơn hàng nào đang chờ thanh toán.");
 } else {
@@ -2047,20 +2499,12 @@ String thongBaoLuu = FreelanceHelper.saveToDownloadFolder(ketQuaAI);
 sendTelegramMessage(token, chatId, "--- KET QUA ---\n" + ketQuaAI + "\n\n" + thongBaoLuu);
 continue;
 }
-String clean = rawText.trim().toLowerCase();
-String reply;
-if (clean.equals("hi") || clean.equals("hello") || clean.equals("chào") || clean.equals("sếp đây")) {
-reply = chatId.equals(ADMIN_ID) ? "Dạ em nghe đây Sếp! Sếp gõ /start để xem bảng điều khiển nhé!" : "Chào bạn! Bạn gõ /start để xem bảng giá và cách đặt bài viết tự động nhé!";
-} else {
-if (chatId.equals(ADMIN_ID)) {
-    reply = askGemini("[Lưu ý: Người đang chat là Sếp tạo ra bạn, hãy gọi là Sếp và xưng Em thật lễ phép, hài hước] " + rawText, "");
-} else {
-    reply = "👋 Chào bạn! Để đặt viết Content Facebook, mô tả sản phẩm hoặc bài chuẩn SEO (trả bài sau 10 giây, xem trước miễn phí 30%), bạn vui lòng chọn 1 trong 2 gói sau:\n\n"
-          + "✍️ Gói Tiêu Chuẩn (30.000đ): Gõ /datbai + yêu cầu của bạn\n"
-          + "🚀 Gói Chuyên Sâu SEO (80.000đ): Gõ /datseo + yêu cầu của bạn\n"
-          + "👑 Nâng cấp VIP không giới hạn: Gõ /muavip\n"
-          + "📜 Xem điều khoản giao dịch: Gõ /hopdong";
-}
+// moved clean up
+            String reply;
+            if (chatId.equals(ADMIN_ID)) {
+                reply = askGemini("[Lưu ý: Người đang chat là Sếp tạo ra bạn, hãy gọi là Sếp và xưng Em thật lễ phép, hài hước] " + rawText, "");
+            } else {
+                reply = askGemini("Bạn là nhân viên tư vấn bán hàng & thiết kế đồ họa thực thụ của ANGEL AI (thân thiện, hiểu tiếng Việt tự nhiên, teencode, gõ tắt). Trả lời ngắn gọn tự nhiên như người thật, gợi ý khách nhắn yêu cầu thiết kế (như 'làm banner cafe', 'vẽ logo', 'làm menu') để xem mẫu miễn phí hoặc gõ /muavip dùng không giới hạn. Tin nhắn khách: " + rawText, "");
 }
 sendTelegramMessage(token, chatId, reply);
 }
