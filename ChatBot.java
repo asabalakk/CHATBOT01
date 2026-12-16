@@ -1579,7 +1579,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 boolean isLongEnough = rawText.trim().length() >= 25 || rawText.contains(",") || rawText.contains("\n");
                 boolean forceDraw = clean.equals("ok") || clean.equals("xong") || clean.contains("vẽ luôn") || clean.contains("làm luôn");
 
-                if (!forceDraw && !isLongEnough && stepCount < 3) {
+                if (!forceDraw && !isLongEnough && stepCount < 4) {
                     String newCollected = collected.isEmpty() ? rawText.trim() : (collected + ", " + rawText.trim());
                     CONSULT_STATE.put(chatId, designType + "|||" + (stepCount + 1) + "|||" + newCollected);
                     if (stepCount == 1) {
@@ -1655,7 +1655,12 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
 
                 StringBuilder pb = new StringBuilder();
                 pb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
-                pb.append("Rich dark textured background with dark vignette in the center, ").append(translatedStyle).append(". ");
+                String lowStyle = stylePart.toLowerCase();
+                boolean isLightTheme = lowStyle.contains("trắng") || lowStyle.contains("sáng") || lowStyle.contains("pastel") || lowStyle.contains("kem");
+                if (isLightTheme) {
+                    translatedStyle = translatedStyle.replace("màu trắng", "bright clean white marble background, daylight studio lighting").replace("trắng", "bright clean white and warm gold accents, airy studio lighting");
+                }
+                pb.append(isLightTheme ? "Bright clean luxury textured background with soft warm glow in the center, " : "Rich dark textured background with dark vignette in the center, ").append(translatedStyle).append(". ");
                 String emblemHint = "ornate royal gold filigree crest and luxury floral scrollwork";
                 if (brandPart.toLowerCase().contains("angel") || brandPart.toLowerCase().contains("thiên thần")) {
                     emblemHint = "majestic glowing golden angel wings crest at the top center and ornate gold filigree scrollwork framing the middle";
@@ -1666,7 +1671,16 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 if (!offerPart.isEmpty()) {
                     // offer text rendered cleanly by Java
                 }
-                if (!visualPart.isEmpty()) { propsDesc = visualPart + ", " + propsDesc; }
+                if (!visualPart.isEmpty()) {
+                    String enVisual = visualPart.toLowerCase()
+                        .replace("nồi lẩu", "steaming delicious spicy hotpot pot full of fresh meat, seafood and vegetables")
+                        .replace("lẩu", "steaming gourmet hotpot feast")
+                        .replace("ăn sáng", "delicious Vietnamese breakfast dishes like pho, banh mi, sunny-side up eggs and coffee")
+                        .replace("cà phê", "artisan latte art cup and iced coffee")
+                        .replace("trà sữa", "pearl milk tea cups with brown sugar")
+                        .replace("nữ thần", "ethereal golden goddess of light");
+                    propsDesc = enVisual + ", " + propsDesc;
+                }
                 pb.append(". Surrounding the composition and framing the sides are ").append(propsDesc).append(". ");
                 pb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
                 String fullPrompt = pb.toString();
@@ -1716,7 +1730,9 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             // NHAN DIEN Y DINH THIET KE TU NHIEN
             boolean isDesignIntent = clean.matches(".*(banner|benner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|vẽ ảnh|tạo ảnh|thiết kế).*");
             if (isDesignIntent && !clean.startsWith("/")) {
-                String detectedType = "Banner quảng cáo";
+                String customTopic = rawText.trim().replaceFirst("(?i)^(làm|thiết kế|tạo|vẽ|cho xin|giúp|em|mình|tôi|anh|chị|sếp)\s+", "").trim();
+                    customTopic = customTopic.replaceFirst("(?i)^(banner|benner)\b", "Banner").trim();
+                    String detectedType = (customTopic.length() > 7 && customTopic.toLowerCase().startsWith("banner")) ? customTopic : "Banner quảng cáo";
                 if (clean.contains("logo") || clean.contains("biểu tượng")) detectedType = "Logo thương hiệu";
                 else if (clean.contains("menu") || clean.contains("thực đơn") || clean.contains("bảng giá")) detectedType = "Menu / Bảng giá";
                 else if (clean.contains("danh thiếp") || clean.contains("card")) detectedType = "Danh thiếp (Card Visit)";

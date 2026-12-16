@@ -793,8 +793,8 @@ public class PostcardMaker {
                 w * 0.38f,
                 new float[]{0.0f, 0.65f, 1.0f},
                 new java.awt.Color[]{
-                    new java.awt.Color(0, 0, 0, 145),
-                    new java.awt.Color(0, 0, 0, 65),
+                    new java.awt.Color(0, 0, 0, 105),
+                    new java.awt.Color(0, 0, 0, 40),
                     new java.awt.Color(0, 0, 0, 0)
                 }
             );
