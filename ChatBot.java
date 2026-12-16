@@ -14,6 +14,7 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    private static final java.util.Map<String, String> LAST_BANNER_DESIGN = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.concurrent.ConcurrentHashMap<String, String> CONSULT_STATE = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.concurrent.ConcurrentHashMap<String, String> PENDING_ORIGINALS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.concurrent.ConcurrentHashMap<String, String> USER_STYLE_MEMORY = new java.util.concurrent.ConcurrentHashMap<>();
@@ -1566,7 +1567,134 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             }
 
             String clean = rawText.trim().toLowerCase();
-        // XU LY KHACH DANG TRONG LUONG TU VAN 3 BUOC (Ho tro ca nhan gop 1 tin lan nhan tach 3 tin!)
+        // XU LY KHACH YEU CAU SUA BANNER DA TAO (TOI DA 3 LAN MIEN PHI)
+        if (!CONSULT_STATE.containsKey(chatId) && LAST_BANNER_DESIGN.containsKey(chatId) && !clean.startsWith("/")) {
+            boolean isEditReq = clean.matches("^(sửa|sua|đổi|doi|chỉnh|chinh|thay|làm lại|lam lai|thêm|them|bỏ|bo|muốn sửa|muon sua|cho chữ|đổi chữ|đổi màu|đổi hình|sửa tên|sửa ưu đãi)\\b.*");
+            if (isEditReq && !clean.contains("làm banner") && !clean.contains("thiết kế banner")) {
+                String[] saved = LAST_BANNER_DESIGN.get(chatId).split("\\|\\|\\|", -1);
+                if (saved.length >= 7) {
+                    String eDesignType = saved[0];
+                    String eBrand = saved[1];
+                    String eOffer = saved[2];
+                    String eStyle = saved[3];
+                    String eVisual = saved[4];
+                    String eOrderCode = saved[5];
+                    int editCount = 0;
+                    try { editCount = Integer.parseInt(saved[6]); } catch (Exception ignore) {}
+
+                    if (editCount >= 3 && !chatId.equals(ADMIN_ID)) {
+                        sendTelegramMessage(token, chatId,
+                            "⚠️ Anh/chị đã sử dụng hết *3/3 lần chỉnh sửa miễn phí* cho mẫu *" + eOrderCode + "* rồi ạ!\n" +
+                            "💳 Anh/chị vui lòng hoàn tất thanh toán để nhận file gốc 8K, hoặc nhắn `Làm banner` để tạo mẫu mới nha!");
+                        continue;
+                    }
+
+                    editCount++;
+                    String editText = rawText.trim().replaceAll("[•*\"_\\\\]+", " ").replaceAll("\\s+", " ").trim();
+                    String lowEdit = editText.toLowerCase();
+
+                    // Phân tích nội dung khách muốn sửa
+                    String cleanedVal = editText
+                        .replaceAll("(?i)^(sửa|đổi|chỉnh|thay|làm lại|thêm|bỏ|muốn sửa|cho|hãy)\\s+", "")
+                        .replaceAll("(?i)^(tên quán|tên shop|tên|ưu đãi|khuyến mãi|nội dung|tông màu|màu sắc|màu nền|màu chữ|kiểu chữ|font chữ|chữ|hình ảnh|hình|ảnh)\\s*(thành|sang|là|vào|thêm)?\\s*[:\\-]?\\s*", "")
+                        .replaceAll("(?i)\\s+(nha|nhé|ạ|luôn|giúp em|giúp mình|đi)$", "")
+                        .trim();
+
+                    if (lowEdit.contains("tên quán") || lowEdit.contains("tên shop") || lowEdit.contains("sửa tên") || lowEdit.contains("đổi tên")) {
+                        if (!cleanedVal.isEmpty()) eBrand = cleanedVal;
+                    } else if (lowEdit.contains("ưu đãi") || lowEdit.contains("khuyến mãi") || lowEdit.contains("giảm") || lowEdit.contains("tặng") || lowEdit.contains("sđt") || lowEdit.contains("nội dung")) {
+                        if (!cleanedVal.isEmpty()) eOffer = cleanedVal;
+                    } else if (lowEdit.contains("hình") || lowEdit.contains("ảnh") || lowEdit.contains("con ") || lowEdit.contains("mèo") || lowEdit.contains("chó") || lowEdit.contains("ly ") || lowEdit.contains("bánh") || lowEdit.contains("nồi")) {
+                        if (!cleanedVal.isEmpty()) eVisual = cleanedVal;
+                    } else if (lowEdit.contains("màu") || lowEdit.contains("chữ") || lowEdit.contains("font") || lowEdit.contains("viết tay") || lowEdit.contains("dễ thương") || lowEdit.contains("sang") || lowEdit.contains("cổ điển") || lowEdit.contains("hiện đại")) {
+                        eStyle = eStyle + ", " + editText;
+                    } else if (!cleanedVal.isEmpty()) {
+                        eVisual = eVisual.isEmpty() ? cleanedVal : (eVisual + ", " + cleanedVal);
+                    }
+
+                    LAST_BANNER_DESIGN.put(chatId,
+                        eDesignType + "|||" + eBrand + "|||" + eOffer + "|||" + eStyle + "|||" + eVisual + "|||" + eOrderCode + "|||" + editCount);
+
+                    String editQuotaNote = chatId.equals(ADMIN_ID) ? "(Sếp sửa không giới hạn)" : "(Lần sửa *" + editCount + "/3*)";
+                    sendTelegramMessage(token, chatId,
+                        "✏️ Dạ em đã tiếp nhận yêu cầu chỉnh sửa " + editQuotaNote + "!\n" +
+                        "⏳ Chờ em *5-10 giây* để cập nhật lại thiết kế *" + eBrand.toUpperCase() + "* ngay nha...");
+
+                    // Dựng lại prompt AI với thông tin đã chỉnh sửa
+                    String lowSt = eStyle.toLowerCase();
+                    boolean isLight = lowSt.contains("trắng") || lowSt.contains("sáng") || lowSt.contains("pastel") || lowSt.contains("kem") || lowSt.contains("hồng") || lowSt.contains("vàng sang chảnh") || lowSt.contains("màu vàng");
+                    String trStyle = lowSt
+                        .replace("màu trắng", "bright clean white marble background, daylight studio lighting")
+                        .replace("trắng", "bright clean white and warm gold accents, airy studio lighting")
+                        .replace("đen trắng", "luxury black and white marble with warm golden glow")
+                        .replace("quý phái", "royal luxury, aristocratic ambiance")
+                        .replace("sang chảnh", "glamorous high-end luxury aesthetic")
+                        .replace("dễ thương", "cute pastel aesthetic, soft dreamy lighting")
+                        .replace("cổ điển", "vintage retro classic elegance")
+                        .replace("hiện đại", "modern sleek editorial lighting");
+                    if ((lowSt.contains("màu vàng") || lowSt.contains("vàng sang chảnh")) && !lowSt.contains("đen")) {
+                        trStyle = "luxurious warm champagne gold and creamy ivory silk background, shimmering golden light rays, royal high-end aesthetic";
+                    } else if (lowSt.contains("hồng") || lowSt.contains("pastel")) {
+                        trStyle = "soft dreamy pastel pink background, cute kawaii aesthetic, bright airy studio lighting, white clouds and sweet sparkles";
+                    }
+
+                    String emblem = "ornate royal gold filigree crest and luxury floral scrollwork";
+                    if (eBrand.toLowerCase().contains("angel") || eBrand.toLowerCase().contains("thiên thần")) {
+                        emblem = "majestic glowing golden angel wings crest at the top center and ornate gold filigree scrollwork";
+                    }
+
+                    String pDesc = "luxury commercial studio props, warm ambient lighting, rich textures";
+                    if (!eVisual.isEmpty()) {
+                        pDesc = eVisual.toLowerCase()
+                            .replace("con mèo đang uống trà sữa", "an adorable fluffy white cat happily holding and drinking a cup of boba milk tea with a straw")
+                            .replace("mèo màu trắng", "pure white fluffy cute cat")
+                            .replace("con mèo", "cute fluffy cat")
+                            .replace("con chó", "adorable cute fluffy puppy")
+                            .replace("nồi lẩu", "steaming delicious spicy hotpot pot")
+                            .replace("bánh mì", "crispy golden Vietnamese banh mi sandwich")
+                            .replace("cà phê", "artisan latte art cup and iced coffee")
+                            .replace("trà sữa", "pearl milk tea cups with brown sugar");
+                    }
+
+                    StringBuilder epb = new StringBuilder();
+                    epb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
+                    epb.append(isLight ? "Bright clean luxury textured background with soft warm glow in the center, " : "Rich dark textured background with dark vignette in the center, ").append(trStyle).append(". ");
+                    epb.append("Wide 16:9 panoramic composition. Featuring ").append(emblem).append(" surrounding an open vignette center space for title placement, zero text, no letters, no watermarks. ");
+epb.append("Surrounding the composition and framing the sides are ").append(pDesc).append(". ");
+epb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
+try {
+String editOrigPath = "/tmp/orig_" + eOrderCode + "v" + editCount + ".jpg";
+java.io.File editOrigFile = PostcardMaker.createPureAiImage(epb.toString(), editOrigPath);
+if (editOrigFile != null && editOrigFile.exists()) {
+PostcardMaker.applyLuxuryBannerText(editOrigFile, eBrand, eOffer, eStyle + " " + eVisual + " " + eBrand);
+if (chatId.equals(ADMIN_ID)) {
+PostcardMaker.sendTelegramPhoto(token, chatId, editOrigFile,
+"👑 BẢN CHỈNH SỬA GỐC 8K (ĐẶC QUYỀN SẾP)\n" +
+"• Thương hiệu: " + eBrand.toUpperCase() + "\n" +
+"• Mã đơn: " + eOrderCode + "\n" +
+"✅ Sếp muốn sửa tiếp cứ nhắn tự nhiên nhé!");
+editOrigFile.delete();
+} else {
+String editPrevPath = "/tmp/prev" + eOrderCode + "_v" + editCount + ".jpg";
+java.io.File editPrevFile = PostcardMaker.createWatermarkedPreview(editOrigFile, chatId, eOrderCode, editPrevPath);
+PENDING_ORIGINALS.put(eOrderCode, chatId + "|" + editOrigFile.getAbsolutePath());
+int remEdits = 3 - editCount;
+PostcardMaker.sendTelegramPhoto(token, chatId, editPrevFile,
+"👀 BẢN XEM TRƯỚC SAU KHI SỬA (" + editCount + "/3)\n" +
+"• Mã đơn: " + eOrderCode + "\n" +
+(remEdits > 0 ? "✏️ Anh/chị còn " + remEdits + " lần sửa miễn phí nữa ạ!\n\n" : "⚠️ Anh/chị đã dùng hết 3 lần sửa miễn phí.\n\n") +
+"💳 Thanh toán 20.000đ theo mã QR bên dưới để nhận ngay FILE GỐC 8K KHÔNG WATERMARK nha!");
+editPrevFile.delete();
+}
+}
+} catch (Exception exEdit) {
+exEdit.printStackTrace();
+}
+continue;
+}
+}
+}
+// XU LY KHACH DANG TRONG LUONG TU VAN 3 BUOC (Ho tro ca nhan gop 1 tin lan nhan tach 3 tin!)
             if (CONSULT_STATE.containsKey(chatId) && !clean.startsWith("/")) {
                 rawText = rawText.replaceAll("[•*\"_\\\\]+", " ").replaceAll("\\s+", " ").trim();
                 clean = rawText.toLowerCase();
@@ -1737,18 +1865,20 @@ propsDesc = "crispy golden Vietnamese banh mi baguettes stuffed with savory meat
                     String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
                     java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
                 if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart, stylePart + " " + visualPart + " " + brandPart); }
-                    if (chatId.equals(ADMIN_ID)) {
+                    LAST_BANNER_DESIGN.put(chatId,
+                    designType + "|||" + brandPart + "|||" + offerPart + "|||" + stylePart + "|||" + visualPart + "|||" + orderCode + "|||0");
+                if (chatId.equals(ADMIN_ID)) {
                     PostcardMaker.sendTelegramPhoto(token, chatId, origFile,
                         "👑 *BẢN THIẾT KẾ GỐC 8K (ĐẶC QUYỀN SẾP)*\n" +
                         "• Sản phẩm: *" + designType + "*\n" +
                         "• Mã đơn: *" + orderCode + "*\n" +
-                        "✅ Đã miễn phí 100% & gỡ watermark cho Sếp! Gõ lệnh mới nếu muốn làm thêm mẫu khác ạ.");
+                        "✅ Đã miễn phí 100% & gỡ watermark cho Sếp!\n✏️ *Sếp có thể nhắn trực tiếp để sửa nhanh* (VD: _'Đổi màu chữ đỏ'_, _'Sửa ưu đãi thành giảm 30%'_, _'Đổi hình thành con chó'_).");
                     origFile.delete();
                 } else {
                         java.io.File prevFile = PostcardMaker.createWatermarkedPreview(origFile, chatId, orderCode, prevPath);
                         PENDING_ORIGINALS.put(orderCode, chatId + "|" + origFile.getAbsolutePath());
                         PostcardMaker.sendTelegramPhoto(token, chatId, prevFile,
-                            "👀 *BẢN XEM TRƯỚC (CÓ WATERMARK CHỐNG COPY)*\n• Sản phẩm: *" + designType + "*\n• Mã đơn hàng: *" + orderCode + "*\n\n💬 Sếp/Anh/Chị thấy bố cục ổn chưa ạ? Thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
+                        "✏️ *Quý khách có 3 lần sửa miễn phí* (nhắn trực tiếp: _'Đổi ưu đãi thành...'_, _'Đổi màu chữ sang...'_, _'Thêm hình...'_).\n💬 Nếu ưng ý rồi, thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
                         prevFile.delete();
                         String bankAccNo = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "0000000000";
                     String qrUrl = "https://vietqr.io" + bankAccNo + "-compact2.png?amount=20000&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + orderCode;
