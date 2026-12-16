@@ -256,7 +256,7 @@ public class ChatBot {
                 sendTelegramMessage(botToken, chatId, "❌ Biên lai chưa được duyệt tự động (" + aiVerdict + ").\n👉 Nếu bạn đã chuyển đúng, vui lòng đợi 1 phút để Admin kiểm tra thủ công nhé!");
                 sendTelegramMessage(botToken, ADMIN_ID, "⚠️ Có ảnh bill từ khách [" + chatId + "] đơn #" + expectedOrderCode + " bị AI từ chối: " + aiVerdict + "\n👉 Sếp kiểm tra Agribank, nếu tiền vào rồi thì gõ: /duyet " + matchedOrder);
             }
-        } catch (Exception e) { e.printStackTrace(); sendTelegramMessage(token, chatId, "⚠️ Hệ thống AI tư vấn đang bận: " + e.getMessage());
+        } catch (Exception e) { e.printStackTrace();
             sendTelegramMessage(botToken, chatId, "⚠️ Hệ thống đang xử lý ảnh chậm, Admin sẽ kiểm tra và duyệt đơn cho bạn trong ít phút!");
         }
     }
@@ -2518,7 +2518,7 @@ continue;
 }
 sendTelegramMessage(token, chatId, reply);
 }
-} catch (Exception e) { e.printStackTrace();
+} catch (Exception e) { e.printStackTrace(); sendTelegramMessage(token, chatId, "⚠️ Hệ thống AI đang bận: " + e.getMessage());
 try { Thread.sleep(300); } catch (InterruptedException ignored) {}
 }
 }
