@@ -1329,10 +1329,17 @@ sendTelegramMessage(token, chatId, editTip);
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     String content = rawText.substring(7).trim();
-                    String[] p = content.split("\\|");
-                    if (p.length < 4) {
-                        sendTelegramMessage(token, chatId, "📢 Cú pháp làm biển quảng cáo:\n/banner Chủ đề nền | Tiêu đề chính | Dòng khuyến mãi | SĐT hoặc Địa chỉ\n\nVí dụ:\n/banner Quan ca phe sang trong | KHAI TRƯƠNG QUÁN MỚI | GIẢM 30% TOÀN MENU | 0909.123.456 - Tây Ninh");
+                    if (content.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "📢 Cú pháp làm biển quảng cáo:\n/banner Mô tả chi tiết hoặc Chủ đề nền | Tiêu đề | Ưu đãi | SĐT/Địa chỉ");
                         continue;
+                    }
+                    String[] rawParts = content.contains("|") ? content.split("\\|") : content.split("\\n+");
+                    String[] p = new String[]{"Biển quảng cáo sang trọng chuyên nghiệp", "", "", ""};
+                    for (int idx = 0; idx < rawParts.length && idx < 4; idx++) {
+                        p[idx] = rawParts[idx].trim();
+                    }
+                    if (!content.contains("|") && rawParts.length > 4) {
+                        p[3] = String.join(", ", java.util.Arrays.copyOfRange(rawParts, 3, rawParts.length)).trim();
                     }
                     sendTelegramMessage(token, chatId, "📢 Đang thiết kế biển quảng cáo chuyên nghiệp cho bạn...");
                     String fName = "banner_" + chatId + "_" + System.currentTimeMillis() + ".png";
