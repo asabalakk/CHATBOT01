@@ -775,9 +775,6 @@ async function enterVipCode() {
         cmds.put("🔴 /khoiphuc", "Khôi phục bản sao lưu sạch & mở khóa hệ thống");
         cmds.put("🔴 /toong", "Kiểm tra trạng thái toàn bộ các mắt xích Tổ Ong");
         cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét 1 bước: /taoanh (mặc định) | /taoanh1 (Nét vừa) | /taoanh2 (Nét căng) | /taoanh3 (Siêu nét 8K)");
-        cmds.put("/net1", "Đặt nhanh mặc định Mức 1 (Nét vừa)");
-        cmds.put("/net2", "Đặt nhanh mặc định Mức 2 (Nét căng)");
-        cmds.put("/net3", "Đặt nhanh mặc định Mức 3 (Siêu nét 8K)");
         cmds.put("/retouch", "Bật/Tắt tự động làm nét & vẽ lại khi ảnh mờ (Đang: " + (QualitySelector.isAdminAutoRetouch() ? "BẬT" : "TẮT") + ")");
                 cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)\n• /danhthiep : Thiết kế danh thiếp (/danhthiep nền | họ tên | chức vụ | SĐT | địa chỉ)");
                 cmds.put("/huongdan", "Xem cẩm nang hướng dẫn sử dụng chi tiết kèm ví dụ mẫu");
@@ -1122,6 +1119,33 @@ String lowerCmd = rawText.toLowerCase();
                     String serviceName = "VẼ ẢNH AI NGHỆ THUẬT";
                     String price = "10000";
                     if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "110000"; }
+                    else if (lowerCmd.startsWith("/banner")) {
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String content = rawText.substring(7).trim();
+                    if (content.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "📢 *Cú pháp thiết kế Biển Quảng Cáo AI:*\nGõ `/banner` kèm toàn bộ yêu cầu chi tiết của bạn (tên quán, nhân vật, dòng ưu đãi, màu sắc, bố cục...) hoặc dùng dấu `|` để phân tách.\n\nVí dụ:\n`/banner Quán cafe ANGEL CAFE, nữ thần ánh sáng ở giữa, dòng ưu đãi Mua 1 Tặng 1, màu vàng đen trắng sang trọng`");
+                        continue;
+                    }
+                    String cleanDesc = content.replace("*", "").replace("_", "").replace("`", "").replace("|", ", ").replaceAll("\\s*\\n+\\s*", ", ").trim();
+                    QualitySelector.setQuality(Long.parseLong(chatId), 3);
+                    String bannerPrompt = "Thiết kế biển quảng cáo banner thương mại chuyên nghiệp, bố cục đồ họa sang trọng chuẩn in ấn, chữ tiếng Việt rõ nét đúng chính tả: " + cleanDesc;
+                    sendTelegramMessage(token, chatId, "🎨 AI đang thiết kế biển quảng cáo 8K theo đúng yêu cầu của bạn, vui lòng đợi 5-10 giây...");
+                    String fName = "banner_ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File bFile = PostcardMaker.createPureAiImage(bannerPrompt, fName);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, bFile, "🔥 *Biển quảng cáo AI thiết kế xong!*");
+                    bFile.delete();
+                    FREE_EDITS.put(chatId, "IMG|3|" + bannerPrompt);
+                    sendTelegramMessage(token, chatId, "✨ Bạn có 3 lần chỉnh sửa miễn phí cho Banner này! Gõ `/sua <chi tiết cần sửa>` (VD: `/sua đổi dòng ưu đãi thành GIẢM 50% HÔM NAY` hoặc `/sua làm chữ to hơn`) để AI vẽ lại ngay.");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    sendTelegramMessage(token, chatId, "❌ Lỗi khi thiết kế banner AI: " + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+            if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "110000"; }
                     else if (lowerCmd.startsWith("/banner")) { serviceName = "THIẾT KẾ BIỂN QUẢNG CÁO PRO"; price = "20000"; }
 
                     if (rawText.trim().equalsIgnoreCase("/taoanh") || rawText.trim().equalsIgnoreCase("/banner") || rawText.trim().equalsIgnoreCase("/postcard")) {
