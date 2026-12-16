@@ -1616,14 +1616,24 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 if (brandPart.isEmpty()) brandPart = finalDetails.replaceAll("^[1-3][\\.)\\-:\\s]+", "").trim();
                 if (stylePart.isEmpty()) stylePart = "sang trọng, ánh sáng studio, hiện đại";
 
+                String enStyle = stylePart.toLowerCase()
+                    .replace("đen trắng", "monochrome black and white, gold accents")
+                    .replace("quý phái", "luxury, elegant, royal")
+                    .replace("sang chảnh", "luxury, glamorous, high-end")
+                    .replace("dễ thương", "cute, pastel, soft lighting")
+                    .replace("cổ điển", "vintage, retro classic")
+                    .replace("hiện đại", "modern, minimalist, sleek")
+                    .replace("đỏ vàng", "vibrant red and gold")
+                    .replace("xanh", "emerald green and clean white");
+
                 StringBuilder pb = new StringBuilder();
-                pb.append("[SLOT_PROMPT] Professional commercial advertising ").append(designType).append(" poster design, 8k resolution, studio graphic layout, split composition. ");
-                pb.append("On the left side, prominent luxury 3D metallic gold serif typography title text \"").append(brandPart.toUpperCase()).append("\"");
+                pb.append("[SLOT_PROMPT] Professional commercial advertising banner poster, 8k resolution, studio graphic layout, split composition. ");
+                pb.append("On the left side, clean solid dark background with prominent luxury metallic gold serif typography title reading exact text \"").append(brandPart.toUpperCase()).append("\"");
                 if (!offerPart.isEmpty()) {
-                    pb.append(", directly below it is a bold stylish promotional badge with clear crisp text \"").append(offerPart.toUpperCase()).append("\"");
+                    pb.append(", directly below it is a clean modern promotional badge with crisp clear exact Vietnamese lettering \"").append(offerPart.toUpperCase()).append("\"");
                 }
-                pb.append(". On the right side, high-end commercial studio photography and modern graphic elements representing ").append(brandPart).append(". ");
-                pb.append("Color palette and mood: ").append(stylePart).append(", high contrast, clean negative space behind text, sharp readable lettering, agency branding masterpiece.");
+                pb.append(". On the right side, realistic studio photography of a cozy modern shop interior and products with no extra background text. ");
+                pb.append("Color palette and mood: ").append(enStyle).append(", high contrast, sharp accurate spelling, agency branding masterpiece.");
                 String fullPrompt = pb.toString();
                     String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
