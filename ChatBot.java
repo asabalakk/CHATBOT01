@@ -1630,7 +1630,8 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 pb.append("[SLOT_PROMPT] Professional commercial advertising banner poster, 8k resolution, studio graphic layout, split composition. ");
                 pb.append("On the left side, clean solid dark background with prominent luxury metallic gold serif typography title reading exact text \"").append(brandPart.toUpperCase()).append("\"");
                 if (!offerPart.isEmpty()) {
-                    pb.append(", directly below it is a clean modern promotional badge with crisp clear exact Vietnamese lettering \"").append(offerPart.toUpperCase()).append("\"");
+                    String cleanOffer = offerPart.toUpperCase().trim();
+                    pb.append(", directly below it is a clean luxury gold-bordered circular badge containing bold crisp sans-serif text \"").append(cleanOffer).append("\" with large spacing between words");
                 }
                 pb.append(". On the right side, realistic studio photography of a cozy modern shop interior and products with no extra background text. ");
                 pb.append("Color palette and mood: ").append(enStyle).append(", high contrast, sharp accurate spelling, agency branding masterpiece.");
