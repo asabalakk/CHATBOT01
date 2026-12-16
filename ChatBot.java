@@ -1895,14 +1895,37 @@ if (chatId.equals(ADMIN_ID)) {
                 sendTelegramMessage(token, chatId, "👌 Dạ em đã hủy phiên thiết kế hiện tại. Khi nào cần làm banner, logo hay menu cứ nhắn tự nhiên cho em nhé!");
                 continue;
             }
+
+            // XU LY KHACH DANG TRONG LUONG TU VAN 3 BUOC (Ho tro ca nhan gop 1 tin lan nhan tach 3 tin!)
             if (CONSULT_STATE.containsKey(chatId) && !clean.startsWith("/")) {
-                String designType = CONSULT_STATE.remove(chatId);
-                USER_STYLE_MEMORY.put(chatId, rawText.trim());
+                String stateVal = CONSULT_STATE.get(chatId);
+                String[] parts = stateVal.split("\\|\\|\\|", 3);
+                String designType = parts[0];
+                int stepCount = parts.length > 1 ? Integer.parseInt(parts[1]) : 1;
+                String collected = parts.length > 2 ? parts[2] : "";
+
+                boolean isLongEnough = rawText.trim().length() >= 25 || rawText.contains(",") || rawText.contains("\n");
+                boolean forceDraw = clean.equals("ok") || clean.equals("xong") || clean.contains("vẽ luôn") || clean.contains("làm luôn");
+
+                if (!forceDraw && !isLongEnough && stepCount < 3) {
+                    String newCollected = collected.isEmpty() ? rawText.trim() : (collected + ", " + rawText.trim());
+                    CONSULT_STATE.put(chatId, designType + "|||" + (stepCount + 1) + "|||" + newCollected);
+                    if (stepCount == 1) {
+                        sendTelegramMessage(token, chatId, "✅ Dạ đã ghi nhận: *" + rawText.trim() + "*!\n👉 Tiếp theo, anh/chị muốn ghi *Nội dung / Ưu đãi / SĐT* gì lên hình ạ? _(Hoặc nhắn `vẽ luôn` để em tự thiết kế đẹp)_");
+                    } else {
+                        sendTelegramMessage(token, chatId, "✅ Dạ đã ghi nhận thêm: *" + rawText.trim() + "*!\n👉 Cuối cùng, anh/chị thích *Tông màu & Hình ảnh* thế nào ạ? _(Hoặc nhắn `vẽ luôn`)_");
+                    }
+                    continue;
+                }
+
+                CONSULT_STATE.remove(chatId);
+                String finalDetails = forceDraw ? collected : (collected.isEmpty() ? rawText.trim() : (collected + ", " + rawText.trim()));
+                USER_STYLE_MEMORY.put(chatId, finalDetails);
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
-                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ ý của mình! Chờ em *5-10 giây* để lên bản thiết kế *" + designType + "* xem trước nha...");
+                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã gom đủ ý (*" + finalDetails + "*)! Chờ em *5-10 giây* để lên bản thiết kế *" + designType + "* xem trước nha...");
                     QualitySelector.setQuality(Long.parseLong(chatId), 3);
-                    String cleanReq = rawText.replace("*", "").replace("_", "").replace("`", "").replaceAll("\\s*\\n+\\s*", ", ").trim();
+                    String cleanReq = finalDetails.replace("*", "").replace("_", "").replace("`", "").replaceAll("\\s*\\n+\\s*", ", ").trim();
                     String fullPrompt = "Thiết kế " + designType + " thương mại chuyên nghiệp, bố cục đồ họa sang trọng chuẩn in ấn 8K, chữ tiếng Việt rõ nét đúng chính tả: " + cleanReq;
                     String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
@@ -1911,7 +1934,7 @@ if (chatId.equals(ADMIN_ID)) {
                     java.io.File prevFile = PostcardMaker.createWatermarkedPreview(origFile, chatId, orderCode, prevPath);
                     PENDING_ORIGINALS.put(orderCode, chatId + "|" + origFile.getAbsolutePath());
                     PostcardMaker.sendTelegramPhoto(token, chatId, prevFile,
-                        "👀 *BẢN XEM TRƯỚC (CÓ WATERMARK CHỐNG COPY)*\n• Sản phẩm: *" + designType + "*\n• Mã đơn hàng: *" + orderCode + "*\n\n💬 Anh/Chị thấy bố cục ổn chưa ạ? Thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
+                        "👀 *BẢN XEM TRƯỚC (CÓ WATERMARK CHỐNG COPY)*\n• Sản phẩm: *" + designType + "*\n• Mã đơn hàng: *" + orderCode + "*\n\n💬 Sếp/Anh/Chị thấy bố cục ổn chưa ạ? Thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
                     prevFile.delete();
                     String qrUrl = "https://vietqr.io" + orderCode;
                     sendTelegramPhoto(token, chatId, qrUrl,
@@ -1924,6 +1947,8 @@ if (chatId.equals(ADMIN_ID)) {
                 }
                 continue;
             }
+
+            // NHAN DIEN Y DINH THIET KE TU NHIEN
             boolean isDesignIntent = clean.matches(".*(banner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|vẽ ảnh|tạo ảnh|thiết kế).*");
             if (isDesignIntent && !clean.startsWith("/")) {
                 String detectedType = "Banner quảng cáo";
@@ -1933,15 +1958,15 @@ if (chatId.equals(ADMIN_ID)) {
                 else if (clean.contains("thiệp") || clean.contains("postcard")) detectedType = "Thiệp chúc mừng";
                 else if (clean.contains("thông báo") || clean.contains("tuyển")) detectedType = "Bảng thông báo";
                 else if (clean.contains("vẽ ảnh") || clean.contains("tạo ảnh")) detectedType = "Ảnh nghệ thuật AI";
-                CONSULT_STATE.put(chatId, detectedType);
+                CONSULT_STATE.put(chatId, detectedType + "|||1|||");
                 String savedMemory = USER_STYLE_MEMORY.containsKey(chatId) ? "\n_(Em vẫn nhớ phong cách lần trước của mình, chỉ cần nhắn tên và nội dung mới nha!)_" : "";
                 sendTelegramMessage(token, chatId,
-                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị nhắn giúp em *3 thông tin ngắn gọn* trong 1 tin nhắn nhé:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu & Hình ảnh* mong muốn?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
+                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị có thể nhắn gộp 1 tin hoặc trả lời lần lượt 3 ý sau:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu & Hình ảnh* mong muốn?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
                 continue;
             }
-            
-            String question = ClarificationManager.checkAndGetQuestion(chatId, slots);
-                        if (question != null) {
+            ClarificationManager.checkAndGetQuestion(chatId, slots);
+                        String question = ClarificationManager.checkAndGetQuestion(chatId, slots);
+            if (question != null) {
                             sendTelegramMessage(token, chatId, question);
                             continue;
                         }
