@@ -2516,9 +2516,10 @@ continue;
             } else {
                 reply = askGemini("Bạn là nhân viên tư vấn bán hàng & thiết kế đồ họa thực thụ của ANGEL AI (thân thiện, hiểu tiếng Việt tự nhiên, teencode, gõ tắt). Trả lời ngắn gọn tự nhiên như người thật, gợi ý khách nhắn yêu cầu thiết kế (như 'làm banner cafe', 'vẽ logo', 'làm menu') để xem mẫu miễn phí hoặc gõ /muavip dùng không giới hạn. Tin nhắn khách: " + rawText, "");
 }
-sendTelegramMessage(token, chatId, reply);
+if (reply == null || reply.trim().isEmpty()) { reply = "⚠️ Hệ thống AI tư vấn chưa phản hồi, vui lòng thử lại sau giây lát!"; }
+                    sendTelegramMessage(token, chatId, reply);
 }
-} catch (Exception e) { e.printStackTrace(); sendTelegramMessage(token, chatId, "⚠️ Hệ thống AI đang bận: " + e.getMessage());
+} catch (Exception e) { e.printStackTrace();
 try { Thread.sleep(300); } catch (InterruptedException ignored) {}
 }
 }
