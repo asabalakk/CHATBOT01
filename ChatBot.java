@@ -1617,17 +1617,13 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 if (stylePart.isEmpty()) stylePart = "sang trọng, ánh sáng studio, hiện đại";
 
                 StringBuilder pb = new StringBuilder();
-                pb.append("Thiết kế đồ họa ").append(designType).append(" quảng cáo thương mại cao cấp chuẩn 8K, ");
-                pb.append("bố cục chia 2 phần chuyên nghiệp như ấn phẩm agency. ");
-                pb.append("Bên trái nổi bật tên thương hiệu '").append(brandPart.toUpperCase()).append("' ");
-                pb.append("với nghệ thuật chữ typography 3D sang trọng, đường nét tinh xảo hài hòa với tổng thể");
+                pb.append("[SLOT_PROMPT] Professional commercial advertising ").append(designType).append(" poster design, 8k resolution, studio graphic layout, split composition. ");
+                pb.append("On the left side, prominent luxury 3D metallic gold serif typography title text \"").append(brandPart.toUpperCase()).append("\"");
                 if (!offerPart.isEmpty()) {
-                    pb.append(", phía dưới là huy hiệu khuyến mãi nổi bật dòng chữ '").append(offerPart.toUpperCase()).append("' ");
-                    pb.append("bắt mắt, dễ đọc, bố cục cân đối");
+                    pb.append(", directly below it is a bold stylish promotional badge with clear crisp text \"").append(offerPart.toUpperCase()).append("\"");
                 }
-                pb.append(". Bên phải là hình ảnh minh họa sản phẩm chân thực, sống động, chi tiết sắc nét liên quan đến ").append(brandPart);
-                pb.append(". Phong cách tổng thể ").append(stylePart);
-                pb.append(", phối màu hài hòa, ánh sáng điện ảnh, chữ tiếng Việt chuẩn xác, không lỗi font.");
+                pb.append(". On the right side, high-end commercial studio photography and modern graphic elements representing ").append(brandPart).append(". ");
+                pb.append("Color palette and mood: ").append(stylePart).append(", high contrast, clean negative space behind text, sharp readable lettering, agency branding masterpiece.");
                 String fullPrompt = pb.toString();
                     String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
