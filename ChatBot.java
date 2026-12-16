@@ -1695,7 +1695,9 @@ continue;
 }
 }
 // XU LY KHACH DANG TRONG LUONG TU VAN 3 BUOC (Ho tro ca nhan gop 1 tin lan nhan tach 3 tin!)
-            if (CONSULT_STATE.containsKey(chatId) && !clean.startsWith("/")) {
+            boolean isNewDesignTrigger = clean.matches("^(làm|thiết kế|tạo|vẽ)\\s+(banner|biển quảng cáo|bảng hiệu|logo|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng)$");
+        if (isNewDesignTrigger) { CONSULT_STATE.remove(chatId); }
+        if (CONSULT_STATE.containsKey(chatId) && !clean.startsWith("/")) {
                 rawText = rawText.replaceAll("[•*\"_\\\\]+", " ").replaceAll("\\s+", " ").trim();
                 clean = rawText.toLowerCase();
                 String stateVal = CONSULT_STATE.get(chatId);
@@ -1731,7 +1733,9 @@ continue;
                 USER_STYLE_MEMORY.put(chatId, finalDetails);
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
-                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ yêu cầu cho *" + "QUÁN" + "*! Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
+                    sendTelegramMessage(token, chatId, String brandDisplay = rawParts.length > 0 && !rawParts[0].trim().isEmpty() ? rawParts[0].trim().toUpperCase() : "QUÁN";
+                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ yêu cầu cho *" + brandDisplay + "*! Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
+                    if (false) sendTelegramMessage(token, chatId, " Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
                     QualitySelector.setQuality(Long.parseLong(chatId), 3);
                     String[] rawParts = finalDetails.split("[,\\n]+");
                 String brandPart = "";
