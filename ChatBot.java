@@ -1817,8 +1817,16 @@ continue;
                 }
 
                 StringBuilder pb = new StringBuilder();
-                pb.append("[SLOT_PROMPT] Commercial advertising poster background, 8k studio photography. ");
-                pb.append("Theme and colors: ").append(translatedStyle).append(". ");
+                pb.append("Commercial advertising poster background, 8k studio photography. ");
+                        String cleanColor = "warm golden luxury and cream tones";
+                        String stLow = stylePart.toLowerCase();
+                        if (stLow.contains("đỏ")) cleanColor = "vibrant red and gold luxury tones";
+                        else if (stLow.contains("xanh dương") || stLow.contains("xanh biển")) cleanColor = "royal blue and silver modern tones";
+                        else if (stLow.contains("xanh")) cleanColor = "emerald green and clean white tones";
+                        else if (stLow.contains("hồng") || stLow.contains("dễ thương")) cleanColor = "pastel pink and soft cream aesthetic";
+                        else if (stLow.contains("đen")) cleanColor = "matte black and gold luxury tones";
+                        else if (stLow.contains("tím")) cleanColor = "royal purple and soft lavender tones";
+                        pb.append("Theme and colors: ").append(cleanColor).append(". ");
                 pb.append("Main featured subjects arranged neatly at the bottom corners and sides: ").append(propsDesc).append(". ");
                 pb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
                 String fullPrompt = pb.toString();
