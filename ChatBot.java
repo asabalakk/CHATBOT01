@@ -1817,7 +1817,7 @@ continue;
                 }
 
                 StringBuilder pb = new StringBuilder();
-                pb.append("Commercial advertising poster background, 8k studio photography. ");
+                pb.append("[SLOT_PROMPT] Commercial advertising poster background, 8k studio photography. ");
                         String cleanColor = "warm golden luxury and cream tones";
                         String stLow = stylePart.toLowerCase();
                         if (stLow.contains("đỏ")) cleanColor = "vibrant red and gold luxury tones";
