@@ -1834,7 +1834,9 @@ continue;
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
                     String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
                     java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
-                if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart, stylePart + " " + visualPart + " " + brandPart); }
+                brandPart = brandPart.replaceAll("[*_`\\[\\]]", "").trim();
+                        offerPart = offerPart.replaceAll("[*_`\\[\\]]", "").trim();
+                        if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart, stylePart + " " + visualPart + " " + brandPart); }
                     LAST_BANNER_DESIGN.put(chatId,
                     designType + "|||" + brandPart + "|||" + offerPart + "|||" + stylePart + "|||" + visualPart + "|||" + orderCode + "|||0");
                 if (chatId.equals(ADMIN_ID)) {
@@ -1868,7 +1870,7 @@ continue;
                 }
                 } catch (Exception ex) {
                     ex.printStackTrace();
-                    sendTelegramMessage(token, chatId, "❌ Dạ hệ thống vẽ đang hơi quá tải, anh/chị nhắn lại giúp em nhé!");
+                    sendTelegramMessage(token, chatId, "❌ Hệ thống vẽ gặp sự cố: " + ex.getClass().getSimpleName() + " - " + (ex.getMessage() != null ? ex.getMessage() : "Lỗi không xác định"));
                 } finally {
                     ACTIVE_CUSTOMERS.decrementAndGet();
                 }
