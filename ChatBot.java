@@ -2080,31 +2080,47 @@ if (chatId.equals(ADMIN_ID)) {
             }
             if (rawText.trim().equalsIgnoreCase("/vi")) {
                 EN_USERS.remove(chatId);
-                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật tự làm nét (10.000đ/ảnh) — Gõ thẳng /taoanh, /taoanh1 (Vừa), /taoanh2 (Căng), /taoanh3 (Siêu nét 8K) + mô tả để vẽ ngay lập tức!\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /danhtiep : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+                sendTelegramMessage(token, chatId,
+                    "🇻🇳 *CHÀO MỪNG BẠN ĐẾN VỚI HỆ THỐNG THIẾT KẾ & AI TỰ ĐỘNG 24/7!*\n\n" +
+                    "🎨 *1. THIẾT KẾ BANNER / POSTER QUẢNG CÁO AI (20.000đ/mẫu - Miễn phí cho VIP):*\n" +
+                    "• Gõ `/banner` hoặc nhắn tự nhiên: _'Làm banner quán cafe'_, _'Làm banner quán ăn sáng'_...\n" +
+                    "• *Trợ lý AI thông minh 4 bước:* Tự động bóc tách Tên quán, Ưu đãi, Tông màu & Hình ảnh minh họa theo yêu cầu riêng.\n" +
+                    "• *Tùy biến Font chữ & Màu chữ chuẩn dấu Việt:* Hỗ trợ chữ quý phái, dễ thương, viết tay, hiện đại; chữ vàng kim, đỏ, hồng, trắng, xanh...\n" +
+                    "• *Quyền lợi đặc biệt:* Tặng kèm *3 lần chỉnh sửa miễn phí* trực tiếp bằng câu nói tự nhiên (VD: _'Đổi ưu đãi thành giảm 50%'_, _'Đổi màu chữ sang đỏ'_).\n\n" +
+                    "🖼️ *2. DỊCH VỤ VẼ ẢNH NGHỆ THUẬT & THIỆP AI:*\n" +
+                    "• `/taoanh` + mô tả : Vẽ ảnh AI nghệ thuật siêu nét 8K (10.000đ/ảnh) — Gõ thẳng `/taoanh`, `/taoanh1`, `/taoanh2`, `/taoanh3`.\n" +
+                    "• `/postcard` : Tạo thiệp Postcard lời chúc (10.000đ/thiệp).\n" +
+                    "• `/danhthiep` : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu).\n\n" +
+                    "✍️ *3. DỊCH VỤ VIẾT CONTENT AI CHUẨN SEO:*\n" +
+                    "• `/datbai` + yêu cầu : Bài quảng cáo Facebook, mô tả Shopee (30.000đ).\n" +
+                    "• `/datseo` + yêu cầu : Bài chuẩn SEO dài, kịch bản TikTok, Email B2B (80.000đ).\n\n" +
+                    "💳 *4. THANH TOÁN ĐA PHƯƠNG THỨC & GÓI VIP:*\n" +
+                    "• Hỗ trợ *VietQR Ngân hàng 24/7*, ví điện tử *MoMo / ZaloPay / VNPay*.\n" +
+                    "• `/muavip` : Xem bảng giá gói VIP không giới hạn (chỉ từ 15.000đ/ngày).\n" +
+                    "• `/gioithieu` : Mời bạn bè nhận ngay +2h VIP miễn phí.\n" +
+                    "• `/donhang` | `/huongdan` | `/hotro` : Kiểm tra đơn, hướng dẫn & gặp Admin.\n\n" +
+                    "🇬🇧 Switch to English: /en");
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
                 EN_USERS.add(chatId);
-                String enMenu = "🤖 WELCOME TO 24/7 AUTOMATED AI CONTENT & ART SERVICE!\n\n"
-                              + "📌 PRICING & HOW TO ORDER CONTENT:\n"
-                              + "1️⃣ Standard Package (30,000 VND): Facebook Ads copy, Shopee product description.\n"
-                              + "👉 Type: /datbai + your request\n\n"
-                              + "2️⃣ Deep Pro Package (80,000 VND): Long SEO article, TikTok script, B2B Email.\n"
-                              + "👉 Type: /datseo + your request\n\n"
-                              + "🎨 AI DESIGN & ART SERVICES (FREE FOR VIP):\n"
-                              + "• /taoanh_en : Generate Auto-Sharp AI Art (10,000 VND/image) — Type /taoanh_en (Default), /taoanh_en1 (Standard), /taoanh_en2 (High Sharp), or /taoanh_en3 (8K Ultra) + prompt to generate immediately!\n"
-                              + "• /banner : Pro Advertising Banner design (20,000 VND/design)\n"
-                              + "• /postcard : Create artistic greeting Postcard (15,000 VND/card)\n"
-                              + "• /huongdan : View detailed user guide & sample prompts\n"
-                              + "• /hotro : Contact Admin directly for support/complaints\n"
-                              + "• /sua : Free edit on your just-created design (up to 3 times)\n"
-                              + "• /gioithieu : Get referral link to earn +2h VIP\n"
-                              + "• /donhang : Check your pending orders\n\n"
-                              + "💎 UNLIMITED VIP PACKAGES (UNLIMITED CHAT & AI ART):\n"
-                              + "• /muavip : View VIP pricing list (from 15,000 VND/day)\n"
-                              + "• /datvip : Quick VIP registration (e.g. /datvip 1)\n\n"
-                              + "✨ Guarantee: Delivery in 10s - Free 30% preview - Auto-unlock via QR 100%!\n"
-                              + "🇻🇳 Chuyển sang Tiếng Việt: /vi";
+                String enMenu = "🇺🇸 *WELCOME TO 24/7 AUTOMATED AI DESIGN & CONTENT STUDIO!*\n\n" +
+                    "🎨 *1. PRO AI ADVERTISING BANNER & POSTER DESIGN (20,000 VND - Free for VIP):*\n" +
+                    "• Type `/banner` or chat naturally: _'Make a coffee shop banner'_, _'Design a promo poster'_...\n" +
+                    "• *4-Step Smart AI Consultant:* Automatically extracts Brand Name, Offer, Color Palette & Custom Illustrations.\n" +
+                    "• *Custom Typography & Colors:* Supports Luxury Serif, Cute Rounded, Script/Handwriting, Modern fonts & custom text colors.\n" +
+                    "• *3 Free Revisions Included:* Simply reply with natural edits (e.g., _'Change offer to 50% off'_, _'Change text color to red'_).\n\n" +
+                    "🖼️ *2. AI ARTWORK & GREETING CARDS:*\n" +
+                    "• `/taoanh_en` + prompt : Generate 8K AI Art (10,000 VND/image) — Quick modes: `/taoanh_en1`, `/taoanh_en2`, `/taoanh_en3`.\n" +
+                    "• `/postcard` : Create artistic greeting Postcards (15,000 VND/card).\n\n" +
+                    "✍️ *3. AI COPYWRITING & SEO CONTENT:*\n" +
+                    "• `/datbai` + request : Standard Ads / Product Copy (30,000 VND).\n" +
+                    "• `/datseo` + request : Deep Pro SEO Article, TikTok Script, B2B Email (80,000 VND).\n\n" +
+                    "💳 *4. FLEXIBLE PAYMENTS & UNLIMITED VIP:*\n" +
+                    "• Supports *24/7 Bank VietQR*, *MoMo / ZaloPay / VNPay* e-wallets.\n" +
+                    "• `/muavip` : Unlimited Chat & AI Design VIP packages (from 15,000 VND/day).\n" +
+                    "• `/gioithieu` | `/donhang` | `/huongdan` | `/hotro` : Referral +2h VIP, Orders, Guide & Support.\n\n" +
+                    "🇻🇳 Chuyển sang Tiếng Việt: /vi";
                 sendTelegramMessage(token, chatId, enMenu);
                 continue;
             }
