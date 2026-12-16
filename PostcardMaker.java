@@ -383,6 +383,9 @@ public class PostcardMaker {
         String baseEnPrompt = enPrompt;
         enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
         BufferedImage img = callCloudflareFlux(enPrompt);
+        if (img == null) {
+            img = generateAiBackground(enPrompt);
+        }
 
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
         if (img == null) {
