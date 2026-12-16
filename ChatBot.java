@@ -821,7 +821,7 @@ async function enterVipCode() {
         for (java.util.Map.Entry<String, String> entry : cmds.entrySet()) {
             sb.append("• ").append(entry.getKey()).append(" : ").append(entry.getValue()).append("\n");
         }
-        return sb.toString();
+        return sb.toString() + "\n\n👑 *ĐẶC QUYỀN THIẾT KẾ BANNER AI MỚI CỦA SẾP:*\n" + "• Gõ tự nhiên: _'Làm banner quán cafe...'_ (Hỗ trợ cả văn nói gộp 1 câu hoặc hỏi 4 bước).\n" + "• *Miễn phí 100% & Gỡ Watermark:* Xuất thẳng file gốc 8K sắc nét, không hiện QR thu tiền.\n" + "• *Sửa không giới hạn:* Nhắn trực tiếp _'Đổi màu chữ...'_, _'Sửa ưu đãi...'_, _'Đổi hình thành...'_ để sửa ngay lập tức.";
     }
 
     private static void syncTelegramMenuButton(String botToken) {
