@@ -1601,20 +1601,24 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 String brandPart = "";
                 String offerPart = "";
                 String stylePart = "";
+                String visualPart = "";
+                int idxPart = 0;
                 for (String p : rawParts) {
-                    String item = p.trim().replaceAll("^[1-3][\\.)\\-:\\s]+", "").trim();
+                    String item = p.trim().replaceAll("^[1-4][\\.)\\-:\\s]+", "").trim();
                     if (item.isEmpty()) continue;
-                    String low = item.toLowerCase();
-                    if (brandPart.isEmpty()) {
+                    idxPart++;
+                    if (idxPart == 1) {
                         brandPart = item.replaceFirst("(?i)^(tên quán|tên shop|tên thương hiệu|tên|thương hiệu)\\s*[:\\-]?\\s*", "").trim();
-                    } else if (offerPart.isEmpty() && !low.startsWith("màu") && !low.startsWith("tông") && !low.startsWith("phong cách")) {
+                    } else if (idxPart == 2) {
                         offerPart = item.replaceFirst("(?i)^(nội dung|ưu đãi|khuyến mãi|chương trình|sđt)\\s*[:\\-]?\\s*", "").trim();
+                    } else if (idxPart == 3) {
+                        stylePart = item.replaceFirst("(?i)^(tông màu|màu sắc|màu)\\s*[:\\-]?\\s*", "").trim();
                     } else {
-                        stylePart = (stylePart.isEmpty() ? "" : stylePart + ", ") + item;
+                        visualPart = (visualPart.isEmpty() ? "" : visualPart + ", ") + item.replaceFirst("(?i)^(hình ảnh|ảnh|minh họa|vẽ thêm|thêm)\\s*[:\\-]?\\s*", "").trim();
                     }
                 }
-                if (brandPart.isEmpty()) brandPart = finalDetails.replaceAll("^[1-3][\\.)\\-:\\s]+", "").trim();
-                if (stylePart.isEmpty()) stylePart = "sang trọng, ánh sáng studio, hiện đại";
+                if (brandPart.isEmpty()) brandPart = finalDetails.replaceAll("^[1-4][\\.)\\-:\\s]+", "").trim();
+                if (stylePart.isEmpty()) stylePart = "đen vàng quý phái, ánh sáng studio sang trọng";
 
                 String translatedStyle = stylePart.toLowerCase()
                     .replace("đen trắng", "monochrome black and white, gold accents")
@@ -1662,7 +1666,8 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 if (!offerPart.isEmpty()) {
                     // offer text rendered cleanly by Java
                 }
-                pb.append(". Framing the bottom left and right corners are ").append(propsDesc).append(". ");
+                if (!visualPart.isEmpty()) { propsDesc = visualPart + ", " + propsDesc; }
+                pb.append(". Surrounding the composition and framing the sides are ").append(propsDesc).append(". ");
                 pb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
                 String fullPrompt = pb.toString();
                     String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
