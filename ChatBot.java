@@ -1652,7 +1652,13 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 StringBuilder pb = new StringBuilder();
                 pb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
                 pb.append("Rich dark textured background with dark vignette in the center, ").append(translatedStyle).append(". ");
-                pb.append("In the center, an empty clean dark space framed by subtle ornate gold filigree flourishes, completely blank center area for typography, no text, no letters, no words");
+                String emblemHint = "ornate royal gold filigree crest and luxury floral scrollwork";
+                if (brandPart.toLowerCase().contains("angel") || brandPart.toLowerCase().contains("thiên thần")) {
+                    emblemHint = "majestic glowing golden angel wings crest at the top center and ornate gold filigree scrollwork framing the middle";
+                } else if (brandPart.toLowerCase().contains("king") || brandPart.toLowerCase().contains("hoàng") || brandPart.toLowerCase().contains("vua")) {
+                    emblemHint = "luxury golden royal crown emblem at the top center and baroque gold filigree framing";
+                }
+                pb.append("Wide 16:9 panoramic composition. Featuring ").append(emblemHint).append(" surrounding an open dark vignette center space for title placement, rich bokeh golden particles, zero text, no letters, no watermarks");
                 if (!offerPart.isEmpty()) {
                     // offer text rendered cleanly by Java
                 }
