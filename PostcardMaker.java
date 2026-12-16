@@ -405,6 +405,11 @@ public class PostcardMaker {
         }
 
         if (img == null) {
+            try {
+                img = callCloudflareFlux(baseEnPrompt);
+            } catch (Exception ignored) {}
+        }
+        if (img == null) {
             throw new Exception("May chu AI dang qua tai, vui long thu lai sau 10 giay!");
         }
                 if (img.getHeight() > 200) {
