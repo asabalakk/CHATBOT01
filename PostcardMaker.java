@@ -286,18 +286,23 @@ public class PostcardMaker {
         if (cfImg != null) return cfImg;
 
         // Neu Cloudflare het han muc/ban, tu dong dung nguon AI du phong cho Postcard
-        try {
-            String cleanEn = enThemePrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
-            String pUrl = "https" + "://image.pollinations." + "ai/prompt/"
-                    + java.net.URLEncoder.encode(cleanEn + ", aesthetic greeting card background, no text", java.nio.charset.StandardCharsets.UTF_8)
-                    + "?width=800&height=600&nologo=true";
-            HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).timeout(Duration.ofSeconds(25)).GET().build();
-            HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
-            if (res.statusCode() == 200 && res.body() != null && res.body().length > 1000) {
-                BufferedImage img = ImageIO.read(new ByteArrayInputStream(res.body()));
-                if (img != null) return img;
-            }
-        } catch (Exception e) { System.err.println("[IMG API ERR]: " + e.getMessage()); }
+        String cleanEn = enThemePrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll("\\s+", " ").trim();
+        if (cleanEn.length() > 220) cleanEn = cleanEn.substring(0, 220);
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                if (attempt > 0) Thread.sleep(3500);
+                long seed = (System.currentTimeMillis() + attempt * 997) % 999999;
+                String pUrl = "https://" + "image.pollinations." + "ai/prompt/"
+                        + java.net.URLEncoder.encode(cleanEn + ", high quality, detailed, no text", java.nio.charset.StandardCharsets.UTF_8)
+                        + "?width=800&height=800&nologo=true&seed=" + seed;
+                HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(30)).GET().build();
+                HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
+                if (res.statusCode() == 200 && res.body() != null && res.body().length > 1000) {
+                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(res.body()));
+                    if (img != null) return img;
+                }
+            } catch (Exception e) { System.err.println("[IMG API ERR " + attempt + "]: " + e.getMessage()); }
+        }
         return null;
     }
 
