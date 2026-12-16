@@ -1616,7 +1616,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 if (brandPart.isEmpty()) brandPart = finalDetails.replaceAll("^[1-3][\\.)\\-:\\s]+", "").trim();
                 if (stylePart.isEmpty()) stylePart = "sang trọng, ánh sáng studio, hiện đại";
 
-                String enStyle = stylePart.toLowerCase()
+                String translatedStyle = stylePart.toLowerCase()
                     .replace("đen trắng", "monochrome black and white, gold accents")
                     .replace("quý phái", "luxury, elegant, royal")
                     .replace("sang chảnh", "luxury, glamorous, high-end")
@@ -1626,15 +1626,38 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                     .replace("đỏ vàng", "vibrant red and gold")
                     .replace("xanh", "emerald green and clean white");
 
-                StringBuilder pb = new StringBuilder();
-                pb.append("[SLOT_PROMPT] Professional commercial advertising banner poster, 8k resolution, studio graphic layout, split composition. ");
-                pb.append("On the left side, clean solid dark background with prominent luxury metallic gold serif typography title reading exact text \"").append(brandPart.toUpperCase()).append("\"");
-                if (!offerPart.isEmpty()) {
-                    String cleanOffer = offerPart.toUpperCase().trim();
-                    pb.append(", directly below it is a clean luxury gold-bordered circular badge containing bold crisp sans-serif text \"").append(cleanOffer).append("\" with large spacing between words");
+                String enStyle = stylePart.toLowerCase()
+                    .replace("đen trắng", "luxury black marble and warm golden glow, monochrome elegance")
+                    .replace("có họa tiết", "ornate vintage gold filigree flourishes and classic framing")
+                    .replace("quý phái", "royal luxury, aristocratic, warm candlelit ambiance")
+                    .replace("sang chảnh", "glamorous high-end luxury aesthetic")
+                    .replace("dễ thương", "cute pastel aesthetic, soft dreamy lighting")
+                    .replace("cổ điển", "vintage retro classic elegance")
+                    .replace("hiện đại", "modern sleek editorial lighting")
+                    .replace("đỏ vàng", "festive vibrant red and metallic gold")
+                    .replace("xanh", "emerald green and warm gold accents");
+
+                String lowerType = (designType + " " + brandPart).toLowerCase();
+                String propsDesc = "luxury commercial studio props, warm ambient lighting, rich textures";
+                if (lowerType.contains("cafe") || lowerType.contains("cà phê") || lowerType.contains("trà")) {
+                    propsDesc = "a steaming cup of artisan latte art on the left table, an iced macchiato glass with roasted coffee beans on the right, warm glowing candlelight";
+                } else if (lowerType.contains("spa") || lowerType.contains("nail") || lowerType.contains("thẩm mỹ")) {
+                    propsDesc = "luxury essential oil bottles, silk fabric, soft glowing candles and delicate orchids on the sides";
+                } else if (lowerType.contains("ăn") || lowerType.contains("nhà hàng") || lowerType.contains("bún") || lowerType.contains("phở")) {
+                    propsDesc = "gourmet signature dishes beautifully plated on dark stone tables on the left and right edges, warm restaurant bokeh";
+                } else if (lowerType.contains("shop") || lowerType.contains("thời trang") || lowerType.contains("quần áo")) {
+                    propsDesc = "high-end boutique display, golden hangers, luxury gift boxes and warm spotlighting on the sides";
                 }
-                pb.append(". On the right side, realistic studio photography of a cozy modern shop interior and products with no extra background text. ");
-                pb.append("Color palette and mood: ").append(enStyle).append(", high contrast, sharp accurate spelling, agency branding masterpiece.");
+
+                StringBuilder pb = new StringBuilder();
+                pb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
+                pb.append("Rich dark textured background with dark vignette in the center, ").append(translatedStyle).append(". ");
+                pb.append("In the center, prominent elegant metallic gold serif main title reading exact text \"").append(brandPart.toUpperCase()).append("\"");
+                if (!offerPart.isEmpty()) {
+                    pb.append(", framed below by fine ornamental gold lines and a stylish vintage frame containing bold clear metallic gold lettering \"").append(offerPart.toUpperCase()).append("\"");
+                }
+                pb.append(". Framing the bottom left and right corners are ").append(propsDesc).append(". ");
+                pb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
                 String fullPrompt = pb.toString();
                     String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
@@ -1653,9 +1676,21 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                         PostcardMaker.sendTelegramPhoto(token, chatId, prevFile,
                             "👀 *BẢN XEM TRƯỚC (CÓ WATERMARK CHỐNG COPY)*\n• Sản phẩm: *" + designType + "*\n• Mã đơn hàng: *" + orderCode + "*\n\n💬 Sếp/Anh/Chị thấy bố cục ổn chưa ạ? Thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
                         prevFile.delete();
-                        String qrUrl = "https://vietqr.io" + orderCode;
+                        String bankAccNo = System.getenv("BANK_ACC") != null ? System.getenv("BANK_ACC") : "0000000000";
+                    String qrUrl = "https://vietqr.io" + bankAccNo + "-compact2.png?amount=20000&accountName=NGUYEN%20TRUONG%20THINH&addInfo=" + orderCode;
                         sendTelegramPhoto(token, chatId, qrUrl,
-                            "💳 *THANH TOÁN NHẬN ẢNH GỐC 8K (20.000đ)*\n• Nội dung CK: `" + orderCode + "`\n• Chuyển xong gửi ảnh biên lai vào đây để hệ thống mở khóa file gốc ngay!\n👑 Làm nhiều mẫu mỗi ngày? Gõ `/muavip` để dùng không giới hạn!");
+                            "💳 *CHỌN PHƯƠNG THỨC THANH TOÁN (20.000đ)*\n" +
+                        "━━━━━━━━━━━━━━━━━━━━\n" +
+                        "🏦 *Cách 1 - Chuyển khoản Ngân hàng (24/7):*\n" +
+                        "• Ngân hàng: *MB Bank* | STK: `" + bankAccNo + "`\n" +
+                        "• Chủ TK: *NGUYEN TRUONG THINH*\n" +
+                        "• Nội dung CK: `" + orderCode + "`\n\n" +
+                        "📱 *Cách 2 - Ví điện tử (MoMo / ZaloPay / VNPay):*\n" +
+                        "• Mở app *MoMo / ZaloPay* chọn *Quét mã QR* và quét trực tiếp mã VietQR bên trên (hỗ trợ liên ngân hàng miễn phí).\n\n" +
+                        "👑 *Cách 3 - Gói VIP không giới hạn:*\n" +
+                        "• Gõ `/muavip` để mở khóa toàn bộ mẫu thiết kế mỗi ngày.\n" +
+                        "━━━━━━━━━━━━━━━━━━━━\n" +
+                        "📸 *Chuyển xong gửi ảnh biên lai vào đây để bot mở khóa file gốc 8K ngay!*");
                 }
                 } catch (Exception ex) {
                     ex.printStackTrace();
