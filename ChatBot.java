@@ -776,7 +776,17 @@ async function enterVipCode() {
         cmds.put("🔴 /toong", "Kiểm tra trạng thái toàn bộ các mắt xích Tổ Ong");
         cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét 1 bước: /taoanh (mặc định) | /taoanh1 (Nét vừa) | /taoanh2 (Nét căng) | /taoanh3 (Siêu nét 8K)");
         cmds.put("/retouch", "Bật/Tắt tự động làm nét & vẽ lại khi ảnh mờ (Đang: " + (QualitySelector.isAdminAutoRetouch() ? "BẬT" : "TẮT") + ")");
-                cmds.put("/banner", "Thiết kế biển quảng cáo (/banner nền | tiêu đề | ưu đãi | liên hệ)\n• /danhthiep : Thiết kế danh thiếp (/danhthiep nền | họ tên | chức vụ | SĐT | địa chỉ)");
+                cmds.put("/banner", "Thiết kế biển quảng cáo AI 8K (/banner mô tả chi tiết quán, nhân vật, ưu đãi...)");
+        cmds.put("/logo", "Thiết kế logo AI sang trọng (/logo tên quán, phong cách, màu sắc...)");
+        cmds.put("/thucdon", "Thiết kế menu quán cafe/quán ăn & bảng giá (/thucdon danh sách món & giá)");
+        cmds.put("/thongbao", "Thiết kế bảng thông báo nghỉ lễ, tuyển nhân viên (/thongbao nội dung)");
+        cmds.put("/quangcao", "Viết bài quảng cáo Facebook, TikTok thu hút khách");
+        cmds.put("/banhang", "Viết bài bán hàng online chốt đơn nhanh");
+        cmds.put("/kichban", "Viết kịch bản video TikTok/Reels + gợi ý nhạc nền");
+        cmds.put("/vip", "Xem bảng giá & mua/gia hạn gói VIP");
+        cmds.put("/hopden", "Kiểm tra nhanh trạng thái Hộp Đen Tổ Ong");
+        cmds.put("/thongke", "Xem thống kê khách hàng & đơn hàng hôm nay");
+        cmds.put("/danhthiep", "Thiết kế danh thiếp (/danhthiep nền | họ tên | chức vụ | SĐT | địa chỉ)");
                 cmds.put("/huongdan", "Xem cẩm nang hướng dẫn sử dụng chi tiết kèm ví dụ mẫu");
                 cmds.put("/moi", "Lấy link mời bạn bè nhận FREE 1 lượt vẽ ảnh/banner Pro");
                 cmds.put("/hopdong", "Xem điều khoản dịch vụ & lưu ý thanh toán");
@@ -1119,7 +1129,87 @@ String lowerCmd = rawText.toLowerCase();
                     String serviceName = "VẼ ẢNH AI NGHỆ THUẬT";
                     String price = "10000";
                     if (lowerCmd.startsWith("/postcard_ai_old")) { serviceName = "THIẾT KẾ THIỆP POSTCARD"; price = "110000"; }
-                    else if (lowerCmd.startsWith("/banner")) {
+                    else // --- NHOM LENH QUAN LY NHANH CHO SEP (/vip, /hopden, /thongke) ---
+            if (lowerCmd.equals("/vip")) {
+                rawText = "/muavip";
+                lowerCmd = "/muavip";
+            } else if (lowerCmd.equals("/hopden")) {
+                rawText = "/toong";
+                lowerCmd = "/toong";
+            } else if (lowerCmd.equals("/thongke")) {
+                if (!chatId.equals(System.getenv("ADMIN_CHAT_ID")) && System.getenv("ADMIN_CHAT_ID") != null) {
+                    sendTelegramMessage(token, chatId, "⛔ Lệnh này chỉ dành riêng cho Sếp (Admin)!");
+                    continue;
+                }
+                sendTelegramMessage(token, chatId, "📊 *THỐNG KÊ HOẠT ĐỘNG HỆ THỐNG HÔM NAY*\n"
+                        + "• 👥 Khách đang hoạt động phiên này: *" + ACTIVE_CUSTOMERS.get() + "*\n"
+                        + "• 🐝 Trạng thái Hộp Đen Tổ Ong: *ĐANG BẢO VỆ AN TOÀN*\n"
+                        + "• 📦 Gõ `/donhang` để duyệt các đơn nạp xu / VIP đang chờ.");
+                continue;
+            }
+
+            // --- NHOM LENH THIET KE DO HOA AI 8K (/logo, /thucdon, /thongbao) ---
+            if (lowerCmd.startsWith("/logo") || lowerCmd.startsWith("/thucdon") || lowerCmd.startsWith("/thongbao")) {
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    String cmdWord = rawText.trim().split("\\s+")[0].toLowerCase();
+                    String content = rawText.trim().replaceFirst("^\\S+\\s*", "").trim();
+                    String typeLabel = "Logo thương hiệu";
+                    String stylePrefix = "Thiết kế logo thương hiệu sang trọng đẳng cấp chuẩn vector 8K, nền sạch nổi bật, chữ rõ nét đúng chính tả: ";
+                    String sampleHint = "`/logo ANGEL CAFE, biểu tượng thiên thần vàng kim trên nền đen sang trọng`";
+
+                    if (cmdWord.startsWith("/thucdon")) {
+                        typeLabel = "Menu / Bảng giá";
+                        stylePrefix = "Thiết kế menu thực đơn bảng giá quán sang trọng chuẩn in ấn 8K, bố cục rõ ràng đẹp mắt, chữ tiếng Việt rõ nét đúng chính tả: ";
+                        sampleHint = "`/thucdon ANGEL CAFE - Cafe đen 25k, Cafe sữa 30k, Trà sữa 35k, Nước ép 35k, tông vàng đen sang trọng`";
+                    } else if (cmdWord.startsWith("/thongbao")) {
+                        typeLabel = "Bảng thông báo";
+                        stylePrefix = "Thiết kế poster bảng thông báo chuyên nghiệp đẹp mắt 8K, bố cục hiện đại dễ đọc, chữ tiếng Việt rõ nét đúng chính tả: ";
+                        sampleHint = "`/thongbao ANGEL CAFE Tuyển nhân viên phục vụ ca sáng/tối, lương cao, liên hệ 0909.123.456`";
+                    }
+
+                    if (content.isEmpty()) {
+                        sendTelegramMessage(token, chatId, "🎨 *Cú pháp thiết kế " + typeLabel + " AI:*\nGõ `" + cmdWord + "` kèm nội dung mô tả chi tiết.\n\nVí dụ:\n" + sampleHint);
+                        continue;
+                    }
+
+                    String cleanDesc = content.replace("*", "").replace("_", "").replace("`", "").replace("|", ", ").replaceAll("\\s*\\n+\\s*", ", ").trim();
+                    QualitySelector.setQuality(Long.parseLong(chatId), 3);
+                    String fullPrompt = stylePrefix + cleanDesc;
+                    sendTelegramMessage(token, chatId, "🎨 AI đang thiết kế *" + typeLabel + " 8K* theo đúng yêu cầu của bạn, vui lòng đợi 5-10 giây...");
+                    String fName = "design_ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
+                    java.io.File dFile = PostcardMaker.createPureAiImage(fullPrompt, fName);
+                    PostcardMaker.sendTelegramPhoto(token, chatId, dFile, "✨ *" + typeLabel + " AI thiết kế xong!*");
+                    dFile.delete();
+                    FREE_EDITS.put(chatId, "IMG|3|" + fullPrompt);
+                    sendTelegramMessage(token, chatId, "💡 Bạn có 3 lần chỉnh sửa miễn phí! Gõ `/sua <chi tiết cần sửa>` để AI vẽ lại ngay.");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    sendTelegramMessage(token, chatId, "❌ Lỗi khi thiết kế: " + e.getMessage());
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+
+            // --- NHOM LENH VIET CONTENT KINH DOANH (/quangcao, /banhang, /kichban) ---
+            if (lowerCmd.startsWith("/quangcao") || lowerCmd.startsWith("/banhang") || lowerCmd.startsWith("/kichban")) {
+                String cmdWord = rawText.trim().split("\\s+")[0].toLowerCase();
+                String content = rawText.trim().replaceFirst("^\\S+\\s*", "").trim();
+                if (content.isEmpty()) {
+                    sendTelegramMessage(token, chatId, "✍️ *Cú pháp:* Gõ `" + cmdWord + " <tên sản phẩm, dịch vụ hoặc ý tưởng>` để AI viết bài hoàn chỉnh ngay!");
+                    continue;
+                }
+                if (cmdWord.startsWith("/quangcao")) {
+                    rawText = "Hãy đóng vai chuyên gia Marketing thực chiến, viết một bài quảng cáo Facebook/TikTok thật thu hút, có tiêu đề giật tít, gạch đầu dòng lợi ích nổi bật, lời kêu gọi hành động (CTA) và hashtag chuẩn cho dịch vụ/sản phẩm sau: " + content;
+                } else if (cmdWord.startsWith("/banhang")) {
+                    rawText = "Hãy đóng vai chuyên gia chốt đơn bán hàng online, viết bài đăng bán hàng hấp dẫn, nêu rõ giá trị, tạo cảm giác khan hiếm khuyến mãi và chốt đơn nhanh cho sản phẩm sau: " + content;
+                } else {
+                    rawText = "Hãy viết một kịch bản video ngắn TikTok/Reels dài 30-45 giây (chia rõ từng cảnh quay, lời thoại cuốn hút, hành động và gợi ý nhạc nền phù hợp) cho chủ đề sau: " + content;
+                }
+            }
+
+            if (lowerCmd.startsWith("/banner")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     String content = rawText.substring(7).trim();
