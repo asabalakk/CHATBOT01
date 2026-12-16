@@ -734,4 +734,34 @@ public class PostcardMaker {
         String cleanText = (text != null && (text.trim().equalsIgnoreCase("không") || text.trim().equalsIgnoreCase("khong") || text.trim().equals("0"))) ? "" : text;
         return createPostcard(prompts[idx], cleanText, outputFileName);
     }
+
+    public static java.io.File createWatermarkedPreview(java.io.File originalFile, String chatId, String orderCode, String outPath) throws Exception {
+        java.awt.image.BufferedImage src = javax.imageio.ImageIO.read(originalFile);
+        int targetW = 480;
+        int targetH = Math.max(270, (int) ((double) src.getHeight() / src.getWidth() * targetW));
+        java.awt.image.BufferedImage preview = new java.awt.image.BufferedImage(targetW, targetH, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = preview.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(src, 0, 0, targetW, targetH, null);
+        g.setColor(new java.awt.Color(255, 255, 255, 48));
+        g.fillRect(0, 0, targetW, targetH);
+        g.rotate(Math.toRadians(-28), targetW / 2.0, targetH / 2.0);
+        g.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 16));
+        String wm1 = "CHUA THANH TOAN | ID:" + chatId + " | " + orderCode;
+        for (int y = -targetH; y < targetH * 2; y += 52) {
+            for (int x = -targetW; x < targetW * 2; x += 290) {
+                g.setColor(new java.awt.Color(0, 0, 0, 115));
+                g.drawString(wm1, x + 1, y + 1);
+                g.setColor(new java.awt.Color(255, 220, 60, 145));
+                g.drawString(wm1, x, y);
+            }
+        }
+        g.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 28));
+        g.setColor(new java.awt.Color(220, 20, 20, 155));
+        g.drawString("MAU XEM TRUOC - ANGEL AI", 35, targetH / 2);
+        g.dispose();
+        java.io.File outFile = new java.io.File(outPath);
+        javax.imageio.ImageIO.write(preview, "jpg", outFile);
+        return outFile;
+    }
 }

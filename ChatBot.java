@@ -14,6 +14,9 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class ChatBot {
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> CONSULT_STATE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> PENDING_ORIGINALS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> USER_STYLE_MEMORY = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Integer> FRAUD_STRIKES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Long> BILL_COOLDOWN = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> SIGNED_CONTRACTS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -2175,19 +2178,60 @@ sendTelegramMessage(token, chatId, "--- KET QUA ---\n" + ketQuaAI + "\n\n" + tho
 continue;
 }
 String clean = rawText.trim().toLowerCase();
-String reply;
-if (clean.equals("hi") || clean.equals("hello") || clean.equals("chào") || clean.equals("sếp đây")) {
-reply = chatId.equals(ADMIN_ID) ? "Dạ em nghe đây Sếp! Sếp gõ /start để xem bảng điều khiển nhé!" : "Chào bạn! Bạn gõ /start để xem bảng giá và cách đặt bài viết tự động nhé!";
-} else {
-if (chatId.equals(ADMIN_ID)) {
-    reply = askGemini("[Lưu ý: Người đang chat là Sếp tạo ra bạn, hãy gọi là Sếp và xưng Em thật lễ phép, hài hước] " + rawText, "");
-} else {
-    reply = "👋 Chào bạn! Để đặt viết Content Facebook, mô tả sản phẩm hoặc bài chuẩn SEO (trả bài sau 10 giây, xem trước miễn phí 30%), bạn vui lòng chọn 1 trong 2 gói sau:\n\n"
-          + "✍️ Gói Tiêu Chuẩn (30.000đ): Gõ /datbai + yêu cầu của bạn\n"
-          + "🚀 Gói Chuyên Sâu SEO (80.000đ): Gõ /datseo + yêu cầu của bạn\n"
-          + "👑 Nâng cấp VIP không giới hạn: Gõ /muavip\n"
-          + "📜 Xem điều khoản giao dịch: Gõ /hopdong";
-}
+            if (clean.equals("huy") || clean.equals("hủy") || clean.equals("thôi")) {
+                CONSULT_STATE.remove(chatId);
+                sendTelegramMessage(token, chatId, "👌 Dạ em đã hủy phiên thiết kế hiện tại. Khi nào cần làm banner, logo hay menu cứ nhắn tự nhiên cho em nhé!");
+                continue;
+            }
+            if (CONSULT_STATE.containsKey(chatId) && !clean.startsWith("/")) {
+                String designType = CONSULT_STATE.remove(chatId);
+                USER_STYLE_MEMORY.put(chatId, rawText.trim());
+                ACTIVE_CUSTOMERS.incrementAndGet();
+                try {
+                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ ý của mình! Chờ em *5-10 giây* để lên bản thiết kế *" + designType + "* xem trước nha...");
+                    QualitySelector.setQuality(Long.parseLong(chatId), 3);
+                    String cleanReq = rawText.replace("*", "").replace("_", "").replace("`", "").replaceAll("\\s*\\n+\\s*", ", ").trim();
+                    String fullPrompt = "Thiết kế " + designType + " thương mại chuyên nghiệp, bố cục đồ họa sang trọng chuẩn in ấn 8K, chữ tiếng Việt rõ nét đúng chính tả: " + cleanReq;
+                    String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
+                    String origPath = "orig_" + orderCode + "_" + chatId + ".png";
+                    String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
+                    java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
+                    java.io.File prevFile = PostcardMaker.createWatermarkedPreview(origFile, chatId, orderCode, prevPath);
+                    PENDING_ORIGINALS.put(orderCode, chatId + "|" + origFile.getAbsolutePath());
+                    PostcardMaker.sendTelegramPhoto(token, chatId, prevFile,
+                        "👀 *BẢN XEM TRƯỚC (CÓ WATERMARK CHỐNG COPY)*\n• Sản phẩm: *" + designType + "*\n• Mã đơn hàng: *" + orderCode + "*\n\n💬 Anh/Chị thấy bố cục ổn chưa ạ? Thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
+                    prevFile.delete();
+                    String qrUrl = "https://vietqr.io" + orderCode;
+                    sendTelegramPhoto(token, chatId, qrUrl,
+                        "💳 *THANH TOÁN NHẬN ẢNH GỐC 8K (20.000đ)*\n• Nội dung CK: `" + orderCode + "`\n• Chuyển xong gửi ảnh biên lai vào đây để hệ thống mở khóa file gốc ngay!\n👑 Làm nhiều mẫu mỗi ngày? Gõ `/muavip` để dùng không giới hạn!");
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    sendTelegramMessage(token, chatId, "❌ Dạ hệ thống vẽ đang hơi quá tải, anh/chị nhắn lại giúp em nhé!");
+                } finally {
+                    ACTIVE_CUSTOMERS.decrementAndGet();
+                }
+                continue;
+            }
+            boolean isDesignIntent = clean.matches(".*(banner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|vẽ ảnh|tạo ảnh|thiết kế).*");
+            if (isDesignIntent && !clean.startsWith("/")) {
+                String detectedType = "Banner quảng cáo";
+                if (clean.contains("logo") || clean.contains("biểu tượng")) detectedType = "Logo thương hiệu";
+                else if (clean.contains("menu") || clean.contains("thực đơn") || clean.contains("bảng giá")) detectedType = "Menu / Bảng giá";
+                else if (clean.contains("danh thiếp") || clean.contains("card")) detectedType = "Danh thiếp (Card Visit)";
+                else if (clean.contains("thiệp") || clean.contains("postcard")) detectedType = "Thiệp chúc mừng";
+                else if (clean.contains("thông báo") || clean.contains("tuyển")) detectedType = "Bảng thông báo";
+                else if (clean.contains("vẽ ảnh") || clean.contains("tạo ảnh")) detectedType = "Ảnh nghệ thuật AI";
+                CONSULT_STATE.put(chatId, detectedType);
+                String savedMemory = USER_STYLE_MEMORY.containsKey(chatId) ? "\n_(Em vẫn nhớ phong cách lần trước của mình, chỉ cần nhắn tên và nội dung mới nha!)_" : "";
+                sendTelegramMessage(token, chatId,
+                    "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị nhắn giúp em *3 thông tin ngắn gọn* trong 1 tin nhắn nhé:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu & Hình ảnh* mong muốn?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
+                continue;
+            }
+            String reply;
+            if (chatId.equals(ADMIN_ID)) {
+                reply = askGemini("[Lưu ý: Người đang chat là Sếp tạo ra bạn, hãy gọi là Sếp và xưng Em thật lễ phép, hài hước] " + rawText, "");
+            } else {
+                reply = askGemini("Bạn là nhân viên tư vấn bán hàng & thiết kế đồ họa thực thụ của ANGEL AI (thân thiện, hiểu tiếng Việt tự nhiên, teencode, gõ tắt). Trả lời ngắn gọn tự nhiên như người thật, gợi ý khách nhắn yêu cầu thiết kế (như 'làm banner cafe', 'vẽ logo', 'làm menu') để xem mẫu miễn phí hoặc gõ /muavip dùng không giới hạn. Tin nhắn khách: " + rawText, "");
 }
 sendTelegramMessage(token, chatId, reply);
 }
