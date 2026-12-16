@@ -1231,11 +1231,12 @@ String lowerCmd = rawText.toLowerCase();
                     }
                     continue;
                 }
-                if (lowerCmd.matches("^/taoanh(_en)?[123]?$")) {
+                if (lowerCmd.startsWith("/taoanh")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
-                    boolean isEnRaw = rawText.toLowerCase().startsWith("/taoanh_en");
-                    String prompt = isEnRaw ? rawText.substring(10).trim() : rawText.substring(7).trim();
+                    String firstWord = rawText.trim().split("\\s+")[0].toLowerCase().replaceAll("@.*", "");
+                    boolean isEnRaw = firstWord.startsWith("/taoanh_en");
+                    String prompt = rawText.trim().replaceFirst("^\\S+\\s*", "").trim();
                     if (prompt.isEmpty()) {
                         String menu = "🎨 *CHỌN CHẾ ĐỘ VẼ ẢNH AI (ANH / VIỆT)*\n\n"
                                     + "🇻🇳 *1. Bản Tiếng Việt (Tự động dịch):*\n"
@@ -1249,13 +1250,10 @@ String lowerCmd = rawText.toLowerCase();
                         continue;
                     }
                     if (isEnRaw) { EN_USERS.add(chatId); }
-            String rawLowerCmd = rawText.trim().toLowerCase().split("\\s+")[0];
-                    if (rawLowerCmd.startsWith("/taoanh1") || rawLowerCmd.startsWith("/taoanh_en1")) {
-                        prompt = prompt.replaceFirst("(?i)^1\\s*", "") + " /net1";
-                    } else if (rawLowerCmd.startsWith("/taoanh2") || rawLowerCmd.startsWith("/taoanh_en2")) {
-                        prompt = prompt.replaceFirst("(?i)^2\\s*", "") + " /net2";
-                    } else if (rawLowerCmd.startsWith("/taoanh3") || rawLowerCmd.startsWith("/taoanh_en3")) {
-                        prompt = prompt.replaceFirst("(?i)^3\\s*", "") + " /net3";
+            if (!prompt.isEmpty()) {
+                        if (firstWord.endsWith("1")) prompt = prompt + " /net1";
+                        else if (firstWord.endsWith("2")) prompt = prompt + " /net2";
+                        else if (firstWord.endsWith("3")) prompt = prompt + " /net3";
                     }
                     String pLower = prompt.toLowerCase();
             long uidSharp = 0L;
