@@ -1568,6 +1568,8 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             String clean = rawText.trim().toLowerCase();
         // XU LY KHACH DANG TRONG LUONG TU VAN 3 BUOC (Ho tro ca nhan gop 1 tin lan nhan tach 3 tin!)
             if (CONSULT_STATE.containsKey(chatId) && !clean.startsWith("/")) {
+                rawText = rawText.replaceAll("[•*\"_\\\\]+", " ").replaceAll("\\s+", " ").trim();
+                clean = rawText.toLowerCase();
                 String stateVal = CONSULT_STATE.get(chatId);
                 String[] parts = stateVal.split("\\|\\|\\|", 3);
                 String designType = parts[0];
@@ -1631,14 +1633,23 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
                     String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
                     java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
-                    java.io.File prevFile = PostcardMaker.createWatermarkedPreview(origFile, chatId, orderCode, prevPath);
-                    PENDING_ORIGINALS.put(orderCode, chatId + "|" + origFile.getAbsolutePath());
-                    PostcardMaker.sendTelegramPhoto(token, chatId, prevFile,
-                        "👀 *BẢN XEM TRƯỚC (CÓ WATERMARK CHỐNG COPY)*\n• Sản phẩm: *" + designType + "*\n• Mã đơn hàng: *" + orderCode + "*\n\n💬 Sếp/Anh/Chị thấy bố cục ổn chưa ạ? Thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
-                    prevFile.delete();
-                    String qrUrl = "https://vietqr.io" + orderCode;
-                    sendTelegramPhoto(token, chatId, qrUrl,
-                        "💳 *THANH TOÁN NHẬN ẢNH GỐC 8K (20.000đ)*\n• Nội dung CK: `" + orderCode + "`\n• Chuyển xong gửi ảnh biên lai vào đây để hệ thống mở khóa file gốc ngay!\n👑 Làm nhiều mẫu mỗi ngày? Gõ `/muavip` để dùng không giới hạn!");
+                    if (chatId.equals(ADMIN_ID)) {
+                    PostcardMaker.sendTelegramPhoto(token, chatId, origFile,
+                        "👑 *BẢN THIẾT KẾ GỐC 8K (ĐẶC QUYỀN SẾP)*\n" +
+                        "• Sản phẩm: *" + designType + "*\n" +
+                        "• Mã đơn: *" + orderCode + "*\n" +
+                        "✅ Đã miễn phí 100% & gỡ watermark cho Sếp! Gõ lệnh mới nếu muốn làm thêm mẫu khác ạ.");
+                    origFile.delete();
+                } else {
+                        java.io.File prevFile = PostcardMaker.createWatermarkedPreview(origFile, chatId, orderCode, prevPath);
+                        PENDING_ORIGINALS.put(orderCode, chatId + "|" + origFile.getAbsolutePath());
+                        PostcardMaker.sendTelegramPhoto(token, chatId, prevFile,
+                            "👀 *BẢN XEM TRƯỚC (CÓ WATERMARK CHỐNG COPY)*\n• Sản phẩm: *" + designType + "*\n• Mã đơn hàng: *" + orderCode + "*\n\n💬 Sếp/Anh/Chị thấy bố cục ổn chưa ạ? Thanh toán *20.000đ* theo mã QR bên dưới để nhận ngay *FILE GỐC 8K KHÔNG WATERMARK* nha!");
+                        prevFile.delete();
+                        String qrUrl = "https://vietqr.io" + orderCode;
+                        sendTelegramPhoto(token, chatId, qrUrl,
+                            "💳 *THANH TOÁN NHẬN ẢNH GỐC 8K (20.000đ)*\n• Nội dung CK: `" + orderCode + "`\n• Chuyển xong gửi ảnh biên lai vào đây để hệ thống mở khóa file gốc ngay!\n👑 Làm nhiều mẫu mỗi ngày? Gõ `/muavip` để dùng không giới hạn!");
+                }
                 } catch (Exception ex) {
                     ex.printStackTrace();
                     sendTelegramMessage(token, chatId, "❌ Dạ hệ thống vẽ đang hơi quá tải, anh/chị nhắn lại giúp em nhé!");
