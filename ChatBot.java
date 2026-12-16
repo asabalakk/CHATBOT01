@@ -1733,9 +1733,8 @@ continue;
                 USER_STYLE_MEMORY.put(chatId, finalDetails);
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
-                    sendTelegramMessage(token, chatId, String brandDisplay = rawParts.length > 0 && !rawParts[0].trim().isEmpty() ? rawParts[0].trim().toUpperCase() : "QUÁN";
+                    sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ yêu cầu! Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
                     sendTelegramMessage(token, chatId, "🎨 Dạ em đã nắm rõ yêu cầu cho *" + brandDisplay + "*! Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
-                    if (false) sendTelegramMessage(token, chatId, " Chờ em *5-10 giây* để AI vẽ hình và thiết kế banner nha...");
                     QualitySelector.setQuality(Long.parseLong(chatId), 3);
                     String[] rawParts = finalDetails.split("[,\\n]+");
                 String brandPart = "";
