@@ -1601,7 +1601,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             continue;
         }
 
-        if (!TEMPLATE_STEP_STATE.containsKey(chatId) && !PENDING_SHARP_PROMPT.containsKey(chatId) && cleanInput.matches("^(20|1[0-9]|[1-9])$")) {
+        if (!CONSULT_STATE.containsKey(chatId) && (!TEMPLATE_STEP_STATE.containsKey(chatId) && !PENDING_SHARP_PROMPT.containsKey(chatId) && cleanInput.matches("^(20|1[0-9]|[1-9])$"))) {
             int chosen = Integer.parseInt(cleanInput);
             TEMPLATE_STEP_STATE.put(chatId, chosen);
             sendTelegramMessage(token, chatId, "✅ Đã chọn *mẫu số " + chosen + "*.\n✍️ Cô/Anh/Chị muốn ghi chữ gì lên thiệp ạ?");
@@ -1949,7 +1949,7 @@ if (chatId.equals(ADMIN_ID)) {
             }
 
             // NHAN DIEN Y DINH THIET KE TU NHIEN
-            boolean isDesignIntent = clean.matches(".*(banner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|vẽ ảnh|tạo ảnh|thiết kế).*");
+            boolean isDesignIntent = clean.matches(".*(banner|benner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|vẽ ảnh|tạo ảnh|thiết kế).*");
             if (isDesignIntent && !clean.startsWith("/")) {
                 String detectedType = "Banner quảng cáo";
                 if (clean.contains("logo") || clean.contains("biểu tượng")) detectedType = "Logo thương hiệu";
@@ -1964,34 +1964,9 @@ if (chatId.equals(ADMIN_ID)) {
                     "👋 Dạ em sẵn sàng thiết kế *" + detectedType + "* cho mình ngay đây ạ!\nAnh/Chị có thể nhắn gộp 1 tin hoặc trả lời lần lượt 3 ý sau:\n1️⃣ *Tên quán / Thương hiệu* là gì?\n2️⃣ *Nội dung / Ưu đãi / SĐT* muốn ghi lên hình?\n3️⃣ *Tông màu & Hình ảnh* mong muốn?\n*(Nhắn `hủy` nếu muốn dừng)*" + savedMemory);
                 continue;
             }
-            ClarificationManager.checkAndGetQuestion(chatId, slots);
-                        String question = ClarificationManager.checkAndGetQuestion(chatId, slots);
-            if (question != null) {
-                            sendTelegramMessage(token, chatId, question);
-                            continue;
-                        }
-
-                        ACTIVE_CUSTOMERS.incrementAndGet();
-                        try {
-                            String builtEnPrompt = PromptBuilder.buildFromSlots(slots);
-                            sendTelegramMessage(token, chatId, "🎨 Đang vẽ theo bảng ý: " + slots.toSummaryVi() + "\n⏳ Vui lòng đợi 5-10 giây...");
-                            String fname = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
-                            java.io.File imgFile = PostcardMaker.createPureAiImage("[SLOT_PROMPT]" + builtEnPrompt, fname);
-                            MarketingManager.saveBestArtwork(imgFile, slots.mainSubject);
-                            PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, "✨ Hoàn thành: " + slots.toSummaryVi());
-                            imgFile.delete();
-                            CustomerFeedbackManager.saveSession(chatId, slots.mainSubject, builtEnPrompt);
-                            MemoryManager.updateLastEnPrompt(chatId, builtEnPrompt);
-                            sendTelegramMessage(token, chatId, "💬 " + CustomerFeedbackManager.getClosingQuestion());
-                        } catch (Exception e) {
-                            sendTelegramMessage(token, chatId, "❌ Lỗi khi vẽ ảnh: " + e.getMessage());
-                        } finally {
-                            ACTIVE_CUSTOMERS.decrementAndGet();
-                        }
-                        continue;
-                    }
-                }
-                if (rawText.trim().equals("/donhang") && chatId.equals(ADMIN_ID)) {
+        }
+        }
+        if (rawText.trim().equals("/donhang") && chatId.equals(ADMIN_ID)) {
 if (PENDING_ORDERS.isEmpty()) {
 sendTelegramMessage(token, ADMIN_ID, "📭 Hiện không có đơn hàng nào đang chờ thanh toán.");
 } else {
