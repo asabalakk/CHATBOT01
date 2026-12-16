@@ -1616,7 +1616,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                     if (item.isEmpty()) continue;
                     idxPart++;
                     if (idxPart == 1) {
-                        brandPart = item.replaceFirst("(?i)^(tên quán|tên shop|tên thương hiệu|tên|thương hiệu)\\s*[:\\-]?\\s*", "").trim();
+                        brandPart = item.replaceFirst("(?i)^(quán tên|tên quán|shop tên|tên shop|tên thương hiệu|tên|thương hiệu)\\s*[:\\-]?\\s*", "").trim();
                     } else if (idxPart == 2) {
                         offerPart = item.replaceFirst("(?i)^(nội dung|ưu đãi|khuyến mãi|chương trình|sđt)\\s*[:\\-]?\\s*", "").trim();
                     } else if (idxPart == 3) {
@@ -1651,7 +1651,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
 
                 String lowerType = (designType + " " + brandPart).toLowerCase();
                 String propsDesc = "luxury commercial studio props, warm ambient lighting, rich textures";
-                if (lowerType.contains("cafe") || lowerType.contains("cà phê") || lowerType.contains("trà")) {
+                if (lowerType.contains("trà sữa") || lowerType.contains("boba") || lowerType.contains("milk tea")) { propsDesc = "cute aesthetic brown sugar pearl milk tea cups with cheese foam, strawberries and sweet dessert toppings on the left and right corners"; } else if (lowerType.contains("cafe") || lowerType.contains("cà phê") || lowerType.contains("trà")) {
                     propsDesc = "a steaming cup of artisan latte art on the left table, an iced macchiato glass with roasted coffee beans on the right, warm glowing candlelight";
                 } else if (lowerType.contains("spa") || lowerType.contains("nail") || lowerType.contains("thẩm mỹ")) {
                     propsDesc = "luxury essential oil bottles, silk fabric, soft glowing candles and delicate orchids on the sides";
@@ -1664,7 +1664,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 StringBuilder pb = new StringBuilder();
                 pb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
                 String lowStyle = stylePart.toLowerCase();
-                boolean isLightTheme = lowStyle.contains("trắng") || lowStyle.contains("sáng") || lowStyle.contains("pastel") || lowStyle.contains("kem");
+                boolean isLightTheme = lowStyle.contains("trắng") || lowStyle.contains("sáng") || lowStyle.contains("pastel") || lowStyle.contains("kem") || lowStyle.contains("hồng"); if (lowStyle.contains("hồng") || lowStyle.contains("pastel")) { translatedStyle = "soft dreamy pastel pink background, cute kawaii aesthetic, bright airy studio lighting, white clouds and sweet sparkles"; }
                 if (isLightTheme) {
                     translatedStyle = translatedStyle.replace("màu trắng", "bright clean white marble background, daylight studio lighting").replace("trắng", "bright clean white and warm gold accents, airy studio lighting");
                 }
@@ -1696,7 +1696,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
                     String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
                     java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
-                if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart); }
+                if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart, stylePart + " " + visualPart + " " + brandPart); }
                     if (chatId.equals(ADMIN_ID)) {
                     PostcardMaker.sendTelegramPhoto(token, chatId, origFile,
                         "👑 *BẢN THIẾT KẾ GỐC 8K (ĐẶC QUYỀN SẾP)*\n" +
