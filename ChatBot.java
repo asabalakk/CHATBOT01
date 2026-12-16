@@ -774,7 +774,7 @@ async function enterVipCode() {
         cmds.put("🔴 /matma [mã]", "Tắt còi báo động khẩn cấp khi bị xâm nhập");
         cmds.put("🔴 /khoiphuc", "Khôi phục bản sao lưu sạch & mở khóa hệ thống");
         cmds.put("🔴 /toong", "Kiểm tra trạng thái toàn bộ các mắt xích Tổ Ong");
-        cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét (gõ /taoanh mô tả -> bot hỏi độ nét 1/2/3, hoặc ghi kèm: nét vừa / nét căng / siêu nét)");
+        cmds.put("/taoanh", "Vẽ ảnh AI tự làm nét 1 bước: /taoanh (mặc định) | /taoanh1 (Nét vừa) | /taoanh2 (Nét căng) | /taoanh3 (Siêu nét 8K)");
         cmds.put("/net1", "Đặt nhanh mặc định Mức 1 (Nét vừa)");
         cmds.put("/net2", "Đặt nhanh mặc định Mức 2 (Nét căng)");
         cmds.put("/net3", "Đặt nhanh mặc định Mức 3 (Siêu nét 8K)");
@@ -1231,7 +1231,7 @@ String lowerCmd = rawText.toLowerCase();
                     }
                     continue;
                 }
-                if (lowerCmd.startsWith("/taoanh")) {
+                if (lowerCmd.matches("^/taoanh(_en)?[123]?$")) {
                 ACTIVE_CUSTOMERS.incrementAndGet();
                 try {
                     boolean isEnRaw = rawText.toLowerCase().startsWith("/taoanh_en");
@@ -1249,26 +1249,34 @@ String lowerCmd = rawText.toLowerCase();
                         continue;
                     }
                     if (isEnRaw) { EN_USERS.add(chatId); }
-            String pLower = prompt.toLowerCase();
+            String rawLowerCmd = rawText.trim().toLowerCase().split("\\s+")[0];
+                    if (rawLowerCmd.startsWith("/taoanh1") || rawLowerCmd.startsWith("/taoanh_en1")) {
+                        prompt = prompt.replaceFirst("(?i)^1\\s*", "") + " /net1";
+                    } else if (rawLowerCmd.startsWith("/taoanh2") || rawLowerCmd.startsWith("/taoanh_en2")) {
+                        prompt = prompt.replaceFirst("(?i)^2\\s*", "") + " /net2";
+                    } else if (rawLowerCmd.startsWith("/taoanh3") || rawLowerCmd.startsWith("/taoanh_en3")) {
+                        prompt = prompt.replaceFirst("(?i)^3\\s*", "") + " /net3";
+                    }
+                    String pLower = prompt.toLowerCase();
             long uidSharp = 0L;
             try { uidSharp = Long.parseLong(chatId); } catch (Exception ignore) {}
 
             boolean hasInlineSharp = false;
-            if (pLower.endsWith(" 1") || pLower.contains("nét vừa") || pLower.contains("net vua") || pLower.contains("standard sharp")) {
+            if (pLower.endsWith(" 1") || pLower.contains("/net1") || pLower.contains("nét vừa") || pLower.contains("net vua") || pLower.contains("standard sharp")) {
                 QualitySelector.setQuality(uidSharp, 1);
-                prompt = prompt.replaceAll("(?i)(\\s+1$|nét vừa|net vua|standard sharp)", "").trim();
+                prompt = prompt.replaceAll("(?i)(\\s+1$|/net1|nét vừa|net vua|standard sharp)", "").trim();
                 hasInlineSharp = true;
-            } else if (pLower.endsWith(" 2") || pLower.contains("nét căng") || pLower.contains("net cang") || pLower.contains("high sharp")) {
+            } else if (pLower.endsWith(" 2") || pLower.contains("/net2") || pLower.contains("nét căng") || pLower.contains("net cang") || pLower.contains("high sharp")) {
                 QualitySelector.setQuality(uidSharp, 2);
-                prompt = prompt.replaceAll("(?i)(\\s+2$|nét căng|net cang|high sharp)", "").trim();
+                prompt = prompt.replaceAll("(?i)(\\s+2$|/net2|nét căng|net cang|high sharp)", "").trim();
                 hasInlineSharp = true;
-            } else if (pLower.endsWith(" 3") || pLower.contains("siêu nét") || pLower.contains("sieu net") || pLower.contains("8k") || pLower.contains("ultra sharp")) {
+            } else if (pLower.endsWith(" 3") || pLower.contains("/net3") || pLower.contains("siêu nét") || pLower.contains("sieu net") || pLower.contains("8k") || pLower.contains("ultra sharp")) {
                 QualitySelector.setQuality(uidSharp, 3);
-                prompt = prompt.replaceAll("(?i)(\\s+3$|siêu nét|sieu net|ultra sharp)", "").trim();
+                prompt = prompt.replaceAll("(?i)(\\s+3$|/net3|siêu nét|sieu net|ultra sharp)", "").trim();
                 hasInlineSharp = true;
             }
 
-            if (!hasInlineSharp && !PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.contains("__SHARP_READY__")) {
+            if (false && !hasInlineSharp && !PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.contains("__SHARP_READY__")) {
                 PENDING_SHARP_PROMPT.put(chatId, (isEnRaw ? "/taoanh_en __SHARP_READY__ " : "/taoanh __SHARP_READY__ ") + prompt);
                 String askSharpMsg = isEnRaw
                     ? "✨ *Choose image sharpness for:* _" + prompt + "_\n\nReply with *1*, *2*, or *3*:\n• *1* : Standard Sharp\n• *2* : High Sharp\n• *3* : 8K Ultra Sharp"
@@ -1471,7 +1479,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
             continue;
         }
 
-        if (!TEMPLATE_STEP_STATE.containsKey(chatId) && cleanInput.matches("^(20|1[0-9]|[1-9])$")) {
+        if (!TEMPLATE_STEP_STATE.containsKey(chatId) && !PENDING_SHARP_PROMPT.containsKey(chatId) && cleanInput.matches("^(20|1[0-9]|[1-9])$")) {
             int chosen = Integer.parseInt(cleanInput);
             TEMPLATE_STEP_STATE.put(chatId, chosen);
             sendTelegramMessage(token, chatId, "✅ Đã chọn *mẫu số " + chosen + "*.\n✍️ Cô/Anh/Chị muốn ghi chữ gì lên thiệp ạ?");
@@ -1589,7 +1597,7 @@ if (chatId.equals(ADMIN_ID)) {
             }
             if (rawText.trim().equalsIgnoreCase("/vi")) {
                 EN_USERS.remove(chatId);
-                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật tự làm nét (10.000đ/ảnh) — Gõ /taoanh mô tả, bot sẽ hỏi mức nét 1 (Vừa) / 2 (Căng) / 3 (Siêu nét 8K), hoặc ghi thẳng kèm mô tả!\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /danhtiep : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
+                sendTelegramMessage(token, chatId, "🤖 CHÀO MỪNG BẠN ĐẾN VỚI DỊCH VỤ VIẾT CONTENT AI TỰ ĐỘNG 24/7!\n\n📌 BẢNG GIÁ & CÁCH ĐẶT BÀI:\n1️⃣ Gói Tiêu Chuẩn (30.000đ): Bài quảng cáo Facebook, mô tả Shopee.\n👉 Gõ: /datbai + yêu cầu của bạn\n\n2️⃣ Gói Chuyên Sâu (80.000đ): Bài chuẩn SEO dài, kịch bản TikTok, Email B2B.\n👉 Gõ: /datseo + yêu cầu của bạn\n\n🎨 DỊCH VỤ THIẾT KẾ & VẼ ẢNH AI (MIỄN PHÍ CHO VIP):\n• /taoanh : Vẽ ảnh AI nghệ thuật tự làm nét (10.000đ/ảnh) — Gõ thẳng /taoanh, /taoanh1 (Vừa), /taoanh2 (Căng), /taoanh3 (Siêu nét 8K) + mô tả để vẽ ngay lập tức!\n• /banner : Thiết kế biển quảng cáo Pro (20.000đ/mẫu)\n• /postcard : Tạo thiệp Postcard lời chúc (10.000đ/thiệp)\n• /danhtiep : Thiết kế Danh thiếp AI sang trọng (15.000đ/mẫu)\n• /huongdan : Xem cẩm nang hướng dẫn & ví dụ mẫu\n• /hotro : Gặp trực tiếp Sếp khi cần hỗ trợ/khiếu nại\n• /sua : Chỉnh sửa miễn phí sản phẩm vừa tạo (tối đa 3 lần)\n• /gioithieu : Lấy link mời bạn bè nhận +2h VIP\n• /donhang : Kiểm tra đơn hàng đang chờ\n\n👑 GÓI VIP KHÔNG GIỚI HẠN (CHAT & VẼ ẢNH FREE):\n• /muavip : Xem bảng giá gói VIP (chỉ từ 110.000đ/ngày)\n• /datvip : Đăng ký mua VIP nhanh (VD: /datvip 1)\n\n✨ Cam kết: Trả bài sau 10 giây - Xem trước miễn phí 30% - Quét QR mở khóa tự động 100%!");
                 continue;
             }
             if (rawText.trim().equalsIgnoreCase("/en")) {
@@ -1601,7 +1609,7 @@ if (chatId.equals(ADMIN_ID)) {
                               + "2️⃣ Deep Pro Package (80,000 VND): Long SEO article, TikTok script, B2B Email.\n"
                               + "👉 Type: /datseo + your request\n\n"
                               + "🎨 AI DESIGN & ART SERVICES (FREE FOR VIP):\n"
-                              + "• /taoanh_en : Generate Auto-Sharp AI Art (10,000 VND/image) — Type /taoanh_en prompt, bot will ask sharpness 1 (Standard) / 2 (Sharp) / 3 (8K Ultra), or add it directly in prompt!\n"
+                              + "• /taoanh_en : Generate Auto-Sharp AI Art (10,000 VND/image) — Type /taoanh_en (Default), /taoanh_en1 (Standard), /taoanh_en2 (High Sharp), or /taoanh_en3 (8K Ultra) + prompt to generate immediately!\n"
                               + "• /banner : Pro Advertising Banner design (20,000 VND/design)\n"
                               + "• /postcard : Create artistic greeting Postcard (15,000 VND/card)\n"
                               + "• /huongdan : View detailed user guide & sample prompts\n"
