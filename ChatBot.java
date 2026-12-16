@@ -1652,9 +1652,9 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                 StringBuilder pb = new StringBuilder();
                 pb.append("[SLOT_PROMPT] Cinematic wide luxury commercial advertising banner, 8k photorealistic agency masterpiece. ");
                 pb.append("Rich dark textured background with dark vignette in the center, ").append(translatedStyle).append(". ");
-                pb.append("In the center, prominent elegant metallic gold serif main title reading exact text \"").append(brandPart.toUpperCase()).append("\"");
+                pb.append("In the center, an empty clean dark space framed by subtle ornate gold filigree flourishes, completely blank center area for typography, no text, no letters, no words");
                 if (!offerPart.isEmpty()) {
-                    pb.append(", framed below by fine ornamental gold lines and a stylish vintage frame containing bold clear metallic gold lettering \"").append(offerPart.toUpperCase()).append("\"");
+                    // offer text rendered cleanly by Java
                 }
                 pb.append(". Framing the bottom left and right corners are ").append(propsDesc).append(". ");
                 pb.append("Warm atmospheric depth, ultra sharp focus, clean symmetrical framing, no garbled extra text.");
@@ -1663,6 +1663,7 @@ if (lowerCmd.startsWith("/datsèo") || lowerCmd.startsWith("/datséo") || lowerC
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
                     String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
                     java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
+                if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart); }
                     if (chatId.equals(ADMIN_ID)) {
                     PostcardMaker.sendTelegramPhoto(token, chatId, origFile,
                         "👑 *BẢN THIẾT KẾ GỐC 8K (ĐẶC QUYỀN SẾP)*\n" +

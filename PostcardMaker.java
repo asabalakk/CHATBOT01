@@ -764,4 +764,113 @@ public class PostcardMaker {
         javax.imageio.ImageIO.write(preview, "jpg", outFile);
         return outFile;
     }
+
+    public static void applyLuxuryBannerText(java.io.File imageFile, String brandText, String offerText) {
+        if (imageFile == null || !imageFile.exists()) return;
+        try {
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(imageFile);
+            if (img == null) return;
+            int w = img.getWidth();
+            int h = img.getHeight();
+            java.awt.Graphics2D g2 = img.createGraphics();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            // Phủ lớp tối nhẹ ở tâm để chữ vàng kim luôn nổi bật sắc nét
+            java.awt.RadialGradientPaint vignette = new java.awt.RadialGradientPaint(
+                new java.awt.geom.Point2D.Float(w / 2f, h * 0.45f),
+                Math.max(w, h) * 0.45f,
+                new float[]{0.0f, 0.7f, 1.0f},
+                new java.awt.Color[]{
+                    new java.awt.Color(0, 0, 0, 155),
+                    new java.awt.Color(0, 0, 0, 75),
+                    new java.awt.Color(0, 0, 0, 0)
+                }
+            );
+            g2.setPaint(vignette);
+            g2.fillRect(0, 0, w, h);
+
+            String title = (brandText == null ? "" : brandText.trim().toUpperCase());
+            if (!title.isEmpty()) {
+                int fontSize = Math.max(36, w / 11);
+                java.awt.Font titleFont = new java.awt.Font("DejaVu Serif", java.awt.Font.BOLD, fontSize);
+                g2.setFont(titleFont);
+                java.awt.FontMetrics fm = g2.getFontMetrics();
+                while (fm.stringWidth(title) > w * 0.78 && fontSize > 24) {
+                    fontSize -= 2;
+                    titleFont = new java.awt.Font("DejaVu Serif", java.awt.Font.BOLD, fontSize);
+                    g2.setFont(titleFont);
+                    fm = g2.getFontMetrics();
+                }
+
+                int textX = (w - fm.stringWidth(title)) / 2;
+                int textY = (offerText == null || offerText.trim().isEmpty()) ? (int)(h * 0.52) : (int)(h * 0.44);
+
+                // Đổ bóng 3D đậm phía sau chữ
+                g2.setColor(new java.awt.Color(0, 0, 0, 210));
+                g2.drawString(title, textX + 4, textY + 5);
+
+                // Màu vàng kim chuyển sắc (Metallic Gold Gradient)
+                java.awt.GradientPaint goldGrad = new java.awt.GradientPaint(
+                    0, textY - fm.getAscent(), new java.awt.Color(255, 244, 184),
+                    0, textY + 10, new java.awt.Color(201, 146, 38)
+                );
+                g2.setPaint(goldGrad);
+                g2.drawString(title, textX, textY);
+
+                // Đường kẻ hoa văn vàng mảnh phía dưới tiêu đề
+                int lineW = Math.min((int)(w * 0.45), fm.stringWidth(title) + 40);
+                int lineY = textY + (int)(h * 0.045);
+                g2.setStroke(new java.awt.BasicStroke(2.2f));
+                g2.drawLine((w - lineW) / 2, lineY, (w + lineW) / 2, lineY);
+            }
+
+            String offer = (offerText == null ? "" : offerText.trim().toUpperCase());
+            if (!offer.isEmpty()) {
+                int offerSize = Math.max(24, w / 20);
+                java.awt.Font offerFont = new java.awt.Font("DejaVu Serif", java.awt.Font.BOLD, offerSize);
+                g2.setFont(offerFont);
+                java.awt.FontMetrics fm2 = g2.getFontMetrics();
+                while (fm2.stringWidth(offer) > w * 0.68 && offerSize > 18) {
+                    offerSize -= 2;
+                    offerFont = new java.awt.Font("DejaVu Serif", java.awt.Font.BOLD, offerSize);
+                    g2.setFont(offerFont);
+                    fm2 = g2.getFontMetrics();
+                }
+
+                int padX = 36;
+                int padY = 16;
+                int boxW = fm2.stringWidth(offer) + padX * 2;
+                int boxH = fm2.getHeight() + padY;
+                int boxX = (w - boxW) / 2;
+                int boxY = (int)(h * 0.54);
+
+                // Nền khung ưu đãi bán trong suốt + viền vàng kim kép
+                g2.setColor(new java.awt.Color(15, 12, 8, 195));
+                g2.fillRoundRect(boxX, boxY, boxW, boxH, 18, 18);
+
+                java.awt.GradientPaint borderGold = new java.awt.GradientPaint(
+                    boxX, boxY, new java.awt.Color(255, 236, 158),
+                    boxX + boxW, boxY + boxH, new java.awt.Color(184, 134, 32)
+                );
+                g2.setPaint(borderGold);
+                g2.setStroke(new java.awt.BasicStroke(2.5f));
+                g2.drawRoundRect(boxX, boxY, boxW, boxH, 18, 18);
+
+                int offerX = (w - fm2.stringWidth(offer)) / 2;
+                int offerY = boxY + ((boxH - fm2.getHeight()) / 2) + fm2.getAscent();
+                g2.setColor(new java.awt.Color(0, 0, 0, 200));
+                g2.drawString(offer, offerX + 2, offerY + 3);
+
+                g2.setPaint(borderGold);
+                g2.drawString(offer, offerX, offerY);
+            }
+
+            g2.dispose();
+            javax.imageio.ImageIO.write(img, "jpg", imageFile);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
 }
