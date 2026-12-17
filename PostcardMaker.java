@@ -411,7 +411,7 @@ public class PostcardMaker {
 
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
         if (img == null) {
-            String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + "" + (enPrompt.contains("no people") ? "" : ", wearing modest full clothing, fully dressed") + ", safe for work, highly detailed, 8k masterpiece";
+            String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + "" + (enPrompt.contains("no people") ? "" : ", commercial product photography, no people, no humans") + ", safe for work, highly detailed, 8k masterpiece";
             if (shortEn.length() > 200) shortEn = shortEn.substring(0, 200);
                 String[] models = {"flux", "turbo", "flux"};
             for (int i = 0; i < models.length; i++) {
@@ -436,7 +436,12 @@ public class PostcardMaker {
             } catch (Exception cfEx) { System.err.println("[CF AI ERR]: " + cfEx.getMessage()); }
         }
         if (img == null) {
-            throw new Exception("May chu AI dang qua tai, vui long thu lai sau 10 giay!");
+            img = new BufferedImage(1024, 576, BufferedImage.TYPE_INT_RGB);
+                java.awt.Graphics2D gFb = img.createGraphics();
+                java.awt.GradientPaint gp = new java.awt.GradientPaint(0, 0, new java.awt.Color(255, 214, 224), 1024, 576, new java.awt.Color(255, 179, 198));
+                gFb.setPaint(gp);
+                gFb.fillRect(0, 0, 1024, 576);
+                gFb.dispose();
         }
                 if (img.getHeight() > 200) {
             img = img.getSubimage(0, 0, img.getWidth(), img.getHeight() - 48);
