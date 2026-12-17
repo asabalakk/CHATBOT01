@@ -434,7 +434,7 @@ public class PostcardMaker {
                 try { sharpChatId = Long.parseLong(fnParts[1]); } catch (Exception ignore) {}
             }
         }
-        boolean is3DStyle = enPrompt != null && (enPrompt.toLowerCase().contains("3d") || enPrompt.contains("[STYLE_3D]"));
+        boolean is3DStyle = enPrompt != null && (enPrompt.toLowerCase().matches(".*\\b3d\\b.*") || enPrompt.contains("[STYLE_3D]"));
                 if (enPrompt != null) enPrompt = enPrompt.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
                 String baseEnPrompt = enPrompt;
         enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
