@@ -312,7 +312,9 @@ public class PostcardMaker {
             String cfToken = System.getenv("CF_API_TOKEN");
             if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
                 String cfUrl = "https" + "://api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-                String safeEn = enPrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll(" +", " ").trim();
+                String safeEn = (enPrompt == null ? "" : enPrompt).replaceAll("[\\r\\n\\t]+", " ").replaceAll("[^a-zA-Z0-9 .,\\-]", " ").replaceAll(" +", " ").trim();
+                if (safeEn.length() > 700) safeEn = safeEn.substring(0, 700);
+                if (safeEn.isEmpty()) safeEn = "cute pastel pink bubble tea shop banner background, 8k";
                 String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"steps\": 8}";
                 HttpRequest req = HttpRequest.newBuilder()
                         .uri(URI.create(cfUrl))
