@@ -331,8 +331,8 @@ public class PostcardMaker {
             try {
                 String cfUrl = "https://" + "api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/" + model;
                 String jsonBody = model.contains("flux")
-                    ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 8}"
-                    : "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + ", \"num_steps\": 8}";
+                    ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 4}"
+                    : "{\"prompt\": \"" + safeEn + "\", \"width\": 1024, \"height\": 576}";
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
                         .header("Content-Type", "application/json")
