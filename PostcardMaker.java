@@ -439,9 +439,54 @@ public class PostcardMaker {
             if (outputFileName != null && outputFileName.startsWith("orig_")) {
                 img = new BufferedImage(1024, 576, BufferedImage.TYPE_INT_RGB);
                 java.awt.Graphics2D gFb = img.createGraphics();
-                java.awt.GradientPaint gp = new java.awt.GradientPaint(0, 0, new java.awt.Color(255, 214, 224), 1024, 576, new java.awt.Color(255, 179, 198));
-                gFb.setPaint(gp);
+                gFb.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                String lowP = baseEnPrompt.toLowerCase();
+                java.awt.Color c1 = new java.awt.Color(255, 224, 232);
+                java.awt.Color c2 = new java.awt.Color(255, 182, 203);
+                if (lowP.contains("coffee") || lowP.contains("cafe") || lowP.contains("latte")) {
+                    c1 = new java.awt.Color(245, 230, 211);
+                    c2 = new java.awt.Color(210, 180, 140);
+                } else if (lowP.contains("blue") || lowP.contains("royal")) {
+                    c1 = new java.awt.Color(214, 234, 248);
+                    c2 = new java.awt.Color(174, 214, 241);
+                }
+                gFb.setPaint(new java.awt.GradientPaint(0, 0, c1, 1024, 576, c2));
                 gFb.fillRect(0, 0, 1024, 576);
+
+                // Vong tron trang tri nen
+                gFb.setColor(new java.awt.Color(255, 255, 255, 95));
+                gFb.fillOval(50, 250, 340, 340);
+                gFb.fillOval(680, -60, 380, 380);
+
+                // Ve minh hoa ly tra sua / ca phe o goc duoi ben trai
+                if (lowP.contains("milk tea") || lowP.contains("boba") || lowP.contains("tea") || lowP.contains("coffee") || lowP.contains("cafe")) {
+                    // Ong hut
+                    gFb.setColor(new java.awt.Color(231, 76, 60));
+                    java.awt.Graphics2D gStraw = (java.awt.Graphics2D) gFb.create();
+                    gStraw.rotate(Math.toRadians(18), 220, 330);
+                    gStraw.fillRoundRect(212, 225, 18, 120, 8, 8);
+                    gStraw.dispose();
+
+                    // Than ly
+                    int[] xCup = {155, 285, 265, 175};
+                    int[] yCup = {320, 320, 515, 515};
+                    gFb.setColor(new java.awt.Color(235, 195, 155));
+                    gFb.fillPolygon(xCup, yCup, 4);
+                    gFb.setColor(new java.awt.Color(255, 255, 255, 210));
+                    gFb.setStroke(new java.awt.BasicStroke(5f));
+                    gFb.drawPolygon(xCup, yCup, 4);
+
+                    // Nap vom
+                    gFb.setColor(new java.awt.Color(255, 255, 255, 180));
+                    gFb.fillArc(155, 280, 130, 80, 0, 180);
+
+                    // Tran chau duong den
+                    gFb.setColor(new java.awt.Color(62, 39, 35));
+                    int[][] pearls = {{185, 485}, {210, 490}, {235, 485}, {195, 465}, {222, 468}, {245, 465}};
+                    for (int[] pt : pearls) {
+                        gFb.fillOval(pt[0], pt[1], 18, 18);
+                    }
+                }
                 gFb.dispose();
             } else {
                 throw new Exception("May chu AI dang qua tai hoac het luot mien phi hom nay, vui long thu lai sau!");
