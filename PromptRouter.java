@@ -93,7 +93,8 @@ public class PromptRouter {
 
             case "THIEN_SU":
             default:
-                return "Ethereal photorealistic fantasy portrait of a graceful angel " + translatedSubjectEn + " " + poseEn
+                String cleanAngelSub = translatedSubjectEn.replaceAll("(?i)\\b3d\\b", "").trim();
+                return "Masterpiece photorealistic fine art photography portrait of a graceful realistic young woman angel " + cleanAngelSub + " " + poseEn
                         + ", long wavy golden blonde hair, delicate golden laurel wreath, glowing thin golden halo, "
                         + "massive majestic pure white feathered wings, wearing flowing ivory cream silk Grecian gown with gold embroidery, "
                         + "surrounded by blooming white roses, marble colonnade and heavenly white marble palace in the clouds, "

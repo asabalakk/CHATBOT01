@@ -31,6 +31,7 @@ public class BannerBrain {
             String low = item.toLowerCase();
 
             if (low.startsWith("tên quán") || low.startsWith("tên shop") || low.startsWith("tên ") || low.startsWith("thương hiệu") || low.startsWith("quán ")) {
+                item = item.replaceAll("(?i)^tên quán\\s+", "");
                 String val = item.replaceAll("(?i)^(tên quán|tên shop|thương hiệu|tên)\\s*[:\\-]?\\s*", "").trim();
                 if (!val.isEmpty()) slots.brand = val;
             } else if (low.startsWith("ưu đãi") || low.startsWith("khuyến mãi") || low.startsWith("giảm") || low.startsWith("nội dung") || low.startsWith("chương trình") || low.startsWith("sđt") || low.startsWith("hotline")) {
