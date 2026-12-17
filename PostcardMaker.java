@@ -468,7 +468,7 @@ public class PostcardMaker {
                     };
                     enPrompt += bannerScenes[java.util.concurrent.ThreadLocalRandom.current().nextInt(bannerScenes.length)];
                 }
-                if (is3DStyle) enPrompt = "hyper-realistic 3D cinematic render, Unreal Engine 5 style, lifelike textures, " + enPrompt;
+                if (is3DStyle) enPrompt = "3D Pixar Disney animation style, 3D CGI animated character, vibrant volumetric 3D rendering, " + enPrompt;
         BufferedImage img = callCloudflareFlux(enPrompt);
         if (img == null) {
             img = generateAiBackground(enPrompt);
