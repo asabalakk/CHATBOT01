@@ -1836,23 +1836,22 @@ continue;
                         pb.append("Theme and colors: ").append(cleanColor).append(". ");
                 pb.append("Main featured subjects arranged neatly at the bottom corners and sides: ").append(propsDesc).append(". ");
                 pb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
-                String fullLower = (brandPart + " " + visualPart + " " + propsDesc).toLowerCase();
-                    String fullPrompt = pb.toString();
-                    String layoutCue = ", commercial banner layout, clean bright pastel space on left for typography, main product centered, sunlit cozy cafe interior on right sharp focus throughout, crystal clear details, glossy 3D commercial graphics, product photography, no people, no humans, no couple, no wedding, no blur, floating ribbons, 8k, no text, no watermark";
-                    if (fullLower.contains("trà sữa") || fullLower.contains("tra sua")) {
-                        fullPrompt = "wide angle zoomed out shot, two cute iced bubble milk tea cups on table next to a cute chibi white cat mascot drinking milk tea, spacious dreamy pastel pink cafe interior, " + cleanColor + ", dreamy pastel pink aesthetic, marble counter" + layoutCue;
-                    } else if (fullLower.contains("cafe") || fullLower.contains("cà phê") || fullLower.contains("ca phe")) {
-                        fullPrompt = "artisan latte art coffee cup, iced caramel macchiato, and roasted coffee beans on warm wooden table, " + cleanColor + ", warm golden morning sunlight" + layoutCue;
-                    } else {
-                        fullPrompt = fullPrompt + ", " + cleanColor + layoutCue;
-                    }
-                    String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
-                    String origPath = "orig_" + orderCode + "_" + chatId + ".png";
-                    String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
-                    java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
-                brandPart = brandPart.replaceAll("[*_`\\[\\]]", "").trim();
-                        offerPart = offerPart.replaceAll("[*_`\\[\\]]", "").trim();
-                        if (origFile != null && origFile.exists()) { PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart, stylePart + " " + visualPart + " " + brandPart); }
+                BannerBrain.BannerSlots bSlots = BannerBrain.parse4Slots(rawText);
+                        if (!bSlots.brand.equals("THƯƠNG HIỆU")) brandPart = bSlots.brand;
+                        if (!bSlots.offer.equals("ƯU ĐÃI ĐẶC BIỆT")) offerPart = bSlots.offer;
+                        if (!bSlots.color.isEmpty()) stylePart = bSlots.color;
+                        if (!bSlots.visual.isEmpty()) visualPart = bSlots.visual;
+
+                        String fullPrompt = BannerBrain.buildCleanBackgroundPrompt(bSlots);
+                        String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
+                        String origPath = "orig_" + orderCode + "_" + chatId + ".png";
+                        String prevPath = "prev_" + orderCode + "_" + chatId + ".jpg";
+                        java.io.File origFile = PostcardMaker.createPureAiImage(fullPrompt, origPath);
+                        brandPart = brandPart.replaceAll("[*_\\[\\]]", "").trim();
+                        offerPart = offerPart.replaceAll("[*_\\[\\]]", "").trim();
+                        if (origFile != null && origFile.exists()) {
+                            PostcardMaker.applyLuxuryBannerText(origFile, brandPart, offerPart, "");
+                        }
                     LAST_BANNER_DESIGN.put(chatId,
                     designType + "|||" + brandPart + "|||" + offerPart + "|||" + stylePart + "|||" + visualPart + "|||" + orderCode + "|||0");
                 if (chatId.equals(ADMIN_ID)) {
@@ -2003,6 +2002,7 @@ continue;
 // --- BAT DAU LUONG TAO ANH 6 NGAN DOC LAP ---
         if (rawText.trim().toLowerCase().startsWith("/taoanh")) {
             PENDING_SHARP_PROMPT.remove(chatId);
+            CONSULT_STATE.remove(chatId); // Quên sạch phòng Banner khi sang phòng Tạo ảnh
             String rawInput6 = rawText.trim().replaceFirst("(?i)^/taoanh(_en|[1-3]d)?", "").trim();
             String reply6 = TaoAnhSessionManager.startNewSession(chatId, rawInput6);
             sendTelegramMessage(token, chatId, reply6);
