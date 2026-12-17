@@ -1888,8 +1888,17 @@ continue;
                 continue;
             }
 
-            // NHAN DIEN Y DINH THIET KE TU NHIEN
-            boolean isDesignIntent = clean.matches(".*(banner|benner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|vẽ ảnh|tạo ảnh|thiết kế).*");
+            // TACH RIENG VE ANH / TAO ANH KHOI BANNER
+        if (!clean.startsWith("/") && clean.matches("^(vẽ ảnh|tạo ảnh|vẽ hình|tạo hình).*")) {
+            String imgPrompt = rawText.replaceFirst("(?i)^(vẽ ảnh|tạo ảnh|vẽ hình|tạo hình)\\s*", "").trim();
+            if (!imgPrompt.isEmpty()) {
+                rawText = "/anh " + imgPrompt;
+                clean = rawText.toLowerCase();
+            }
+        }
+
+        // NHAN DIEN Y DINH THIET KE TU NHIEN
+            boolean isDesignIntent = clean.matches(".*(banner|benner|biển quảng cáo|bảng hiệu|logo|biểu tượng|menu|thực đơn|bảng giá|danh thiếp|card visit|thiệp|postcard|thông báo|tuyển dụng|thiết kế).*");
             if (isDesignIntent && !clean.startsWith("/")) {
                 String customTopic = rawText.trim().replaceFirst("(?i)^(làm|thiết kế|tạo|vẽ|cho xin|giúp|em|mình|tôi|anh|chị|sếp)\s+", "").trim();
                     customTopic = customTopic.replaceFirst("(?i)^(banner|benner)\b", "Banner").trim();
@@ -1900,7 +1909,7 @@ continue;
                 else if (clean.contains("danh thiếp") || clean.contains("card")) detectedType = "Danh thiếp (Card Visit)";
                 else if (clean.contains("thiệp") || clean.contains("postcard")) detectedType = "Thiệp chúc mừng";
                 else if (clean.contains("thông báo") || clean.contains("tuyển")) detectedType = "Bảng thông báo";
-                else if (clean.contains("vẽ ảnh") || clean.contains("tạo ảnh")) detectedType = "Ảnh nghệ thuật AI";
+                
                 CONSULT_STATE.put(chatId, detectedType + "|||1|||");
                 String savedMemory = USER_STYLE_MEMORY.containsKey(chatId) ? "\n_(Em vẫn nhớ phong cách lần trước của mình, chỉ cần nhắn tên và nội dung mới nha!)_" : "";
                 sendTelegramMessage(token, chatId,
