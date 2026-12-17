@@ -242,7 +242,7 @@ public class PostcardMaker {
         }
 
         try {
-            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation (translate Vietnamese idioms accurately by meaning, e.g., 'vàng ròng' = 'pure 24k solid gold', and auto-correct common Vietnamese typos like 'thổi vàng' to 'gold bars / gold ingots'). ONLY if the prompt describes a human or humanoid character, include full body shot from head to toe, camera zoomed out showing entire body and feet, exquisite anime fantasy illustration, radiant sunset clouds, floating feathers, ethereal fantasy background, dreamy golden hour lighting, and modest elegant fully-clothed attire (never NSFW). If it describes an object, animal, or scenery, focus purely on describing the main subject clearly without adding any people or faces. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
+            String gemEn = ChatBot.askGemini("Translate this Vietnamese image description into natural, vivid English keywords for AI image generation (translate Vietnamese idioms accurately by meaning, e.g., 'vàng ròng' = 'pure 24k solid gold', and auto-correct common Vietnamese typos like 'thổi vàng' to 'gold bars / gold ingots'). ONLY if the prompt describes a human or humanoid character, include full body shot from head to toe, camera zoomed out showing entire body and feet, exquisite anime fantasy illustration, radiant sunset clouds, floating feathers, ethereal fantasy background, dreamy golden hour lighting, and wearing a flowing floor-length white silk gown, modest long-sleeved dress, layered fabric folds (never NSFW). If it describes an object, animal, or scenery, focus purely on describing the main subject clearly without adding any people or faces. Return ONLY the English translation, no quotes, no explanation: " + cleanVi, null);
             if (gemEn != null) {
                 gemEn = gemEn.replace("\"", "").replace("*", "").replace("\\n", " ").trim();
                 if (!gemEn.isEmpty() && !gemEn.equalsIgnoreCase(cleanVi) && gemEn.length() < 800) {
@@ -402,7 +402,7 @@ public class PostcardMaker {
                 try { sharpChatId = Long.parseLong(fnParts[1]); } catch (Exception ignore) {}
             }
         }
-        boolean is3DStyle = enPrompt != null && enPrompt.contains("[STYLE_3D]");
+        boolean is3DStyle = enPrompt != null && (enPrompt.toLowerCase().contains("3d") || enPrompt.contains("[STYLE_3D]"));
                 if (enPrompt != null) enPrompt = enPrompt.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
                 String baseEnPrompt = enPrompt;
         enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
