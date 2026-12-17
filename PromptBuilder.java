@@ -82,7 +82,7 @@ parts.add("soft glow, harmonious lighting");
 // 5. Đẩy qua PromptRouter (GĐ 3) để lấy thông số chủ đề (Person/Object/Landscape...)
 String rawCombinedVi = slots.mainSubject + " " + slots.surrounding;
 String baseEn = String.join(", ", parts);
-String routedEn = PromptRouter.buildEnPrompt(rawCombinedVi, baseEn);
+String routedEn = PromptRouter.buildEnPrompt((rawCombinedVi + " " + slots.style + " " + slots.layout).trim(), baseEn);
 // 6. Ép quy tắc chặn lỗi chuẩn của Sếp
 StringBuilder finalPrompt = new StringBuilder(routedEn);
 if (!slots.quantity.isEmpty()) {
