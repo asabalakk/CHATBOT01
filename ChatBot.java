@@ -1412,8 +1412,7 @@ String lowerCmd = rawText.toLowerCase();
                     String fName = "ai_" + chatId + "_" + System.currentTimeMillis() + ".png";
                     java.io.File imgFile = PostcardMaker.createPureAiImage(prompt, fName);
                     String capText = EN_USERS.contains(chatId)
-                            ? "✨ AI Artwork completed for: " + prompt.replace("[RAW_EN]", "") + "\n🎨 AI Prompt: " + PostcardMaker.translateViToEn(prompt)
-                            : "✨ Ảnh AI hoàn thành theo mô tả: " + prompt.replace("[RAW_EN]", "") + "\n🎨 AI hiểu là: " + PostcardMaker.translateViToEn(prompt);
+                            ? "✨ AI Artwork completed for: " + prompt.replace("[RAW_EN]", "") : "✨ Ảnh AI hoàn thành theo mô tả: " + prompt.replace("[RAW_EN]", "");
 PostcardMaker.sendTelegramPhoto(token, chatId, imgFile, capText);
 imgFile.delete(); FREE_EDITS.put(chatId, "IMG|3|" + prompt);
 String editTip = EN_USERS.contains(chatId)
