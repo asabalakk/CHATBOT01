@@ -406,8 +406,9 @@ public class PostcardMaker {
                 if (enPrompt != null) enPrompt = enPrompt.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
                 String baseEnPrompt = enPrompt;
         enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
-                if (outputFileName == null || !outputFileName.startsWith("orig_")) {
-                    String[] scenes = {
+                boolean isBannerOrder = outputFileName != null && outputFileName.startsWith("orig_");
+                if (!isBannerOrder) {
+                    String[] artScenes = {
                         ", golden sunrise over a vast sea of clouds, warm morning sunbeams",
                         ", starry twilight sky with silver crescent moonlight and glowing fireflies",
                         ", heavenly blooming cherry blossom garden bathed in soft morning sunlight",
@@ -425,9 +426,32 @@ public class PostcardMaker {
                         ", royal rose garden archway with golden hour lens flare and floating petals",
                         ", ethereal cloud staircase leading up to a radiant celestial gate",
                         ", dynamic low-angle cinematic shot with wind blowing hair and flowing fabric",
-                        ", soft dreamy pastel morning mist over rolling lavender fields"
+                        ", soft dreamy pastel morning mist over rolling lavender fields",
+                        ", ancient golden palace courtyard at sunset with towering columns and warm glow",
+                        ", underwater coral kingdom bathed in shimmering turquoise sunbeams",
+                        ", celestial observatory balcony overlooking a vibrant spiral galaxy",
+                        ", sunlit bamboo forest with drifting golden leaves and serene atmosphere",
+                        ", fairytale castle on a misty cliffside under a pastel rainbow sky",
+                        ", glowing lantern festival night sky with warm golden bokeh lights",
+                        ", majestic snow-capped mountain peak above golden clouds at dawn"
                     };
-                    enPrompt += scenes[java.util.concurrent.ThreadLocalRandom.current().nextInt(scenes.length)];
+                    enPrompt += artScenes[java.util.concurrent.ThreadLocalRandom.current().nextInt(artScenes.length)];
+                } else {
+                    String[] bannerScenes = {
+                        ", clean minimalist pastel studio backdrop with soft natural window shadows, empty space for text",
+                        ", warm cozy wooden cafe counter with soft golden bokeh lights in background, clean layout",
+                        ", luxury silk fabric waves in soft pastel tones, subtle studio lighting, minimal composition",
+                        ", bright airy commercial product stage with soft floral border accents, clean center space",
+                        ", modern aesthetic gradient backdrop with delicate floating light particles, high-end poster style",
+                        ", sunlit marble tabletop background with soft blurred greenery, clean commercial photography",
+                        ", dreamy pastel cloud aesthetic background with gentle warm glow, minimal poster layout",
+                        ", elegant boutique display podium with soft diffused studio light, clean uncluttered background",
+                        ", fresh morning sunlight rays on soft cream and pastel wall, minimalist commercial backdrop",
+                        ", festive subtle golden sparkle bokeh on soft pastel background, clean text-friendly area",
+                        ", Scandinavian minimalist studio backdrop with gentle geometric light shadows, no clutter",
+                        ", soft watercolor pastel wash background with delicate botanical leaf shadows on edges"
+                    };
+                    enPrompt += bannerScenes[java.util.concurrent.ThreadLocalRandom.current().nextInt(bannerScenes.length)];
                 }
                 if (is3DStyle) enPrompt = "hyper-realistic 3D cinematic render, Unreal Engine 5 style, lifelike textures, " + enPrompt;
         BufferedImage img = callCloudflareFlux(enPrompt);
