@@ -1,5 +1,6 @@
 public class FallbackPrompt {
     public static String enhance(String enBase) {
-        return enBase + ", artistic composition, safe for work, balanced lighting, crisp details, highly detailed, 8k masterpiece, no text, no watermark";
+        String clean = enBase.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
+        return clean + ", high quality detailed digital art, balanced wide composition, dramatic lighting, crisp details, no text, no watermark";
     }
 }

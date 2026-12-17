@@ -1,5 +1,6 @@
 public class ObjectPrompt {
     public static String enhance(String enBase) {
-        return enBase + ", isolated single object, clear focus, natural lighting, high quality, 8k, no humans, no people, no person, no hands, no portrait";
+        String clean = enBase.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
+        return clean + ", isolated object, studio product photography, sharp focus, clean aesthetic background, no humans, no people, no text, no watermark";
     }
 }

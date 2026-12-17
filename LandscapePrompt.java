@@ -1,5 +1,6 @@
 public class LandscapePrompt {
     public static String enhance(String enBase) {
-        return enBase + ", epic wide-angle landscape photography, no people, no humans, volumetric clouds, realistic water reflection, golden hour atmosphere, highly detailed, 8k masterpiece, no text, no watermark";
+        String clean = enBase.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
+        return clean + ", breathtaking expansive scenery, sweeping panoramic landscape view, dramatic natural lighting, atmospheric depth, ultra detailed environment, no people, no humans, no characters, no text, no watermark";
     }
 }

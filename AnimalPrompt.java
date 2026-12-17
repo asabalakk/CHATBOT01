@@ -1,5 +1,6 @@
 public class AnimalPrompt {
     public static String enhance(String enBase) {
-        return enBase + ", wildlife photography, no people, no humans, detailed fur and feathers, expressive eyes, natural habitat, cinematic lighting, highly detailed, 8k masterpiece, no text, no watermark";
+        String clean = enBase.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
+        return clean + ", full body wildlife shot in natural habitat, expressive eyes, intricate fur or feather details, natural cinematic lighting, no humans, no people, no text, no watermark";
     }
 }

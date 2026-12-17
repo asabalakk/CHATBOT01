@@ -1,5 +1,6 @@
 public class PlantPrompt {
     public static String enhance(String enBase) {
-        return enBase + ", botanical photography, no people, no humans, vibrant natural colors, delicate petals and leaves, soft morning light, highly detailed, 8k masterpiece, no text, no watermark";
+        String clean = enBase.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
+        return clean + ", vibrant botanical photography, lush petals and leaves with morning dew, soft natural sunlight bokeh background, no people, no humans, no text, no watermark";
     }
 }
