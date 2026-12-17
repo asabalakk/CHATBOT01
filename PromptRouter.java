@@ -93,9 +93,12 @@ public class PromptRouter {
 
             case "THIEN_SU":
             default:
-                return "3D Pixar Disney style majestic angel " + translatedSubjectEn + " " + poseEn + ", large glowing pure white feathered wings, "
-                        + "radiant golden divine light halo and rays, " + timeEn + ", " + angleEn
-                        + ", cinematic 3D animation render, ultra detailed, soft golden glow, 8k";
+                return "Ethereal photorealistic fantasy portrait of a graceful angel " + translatedSubjectEn + " " + poseEn
+                        + ", long wavy golden blonde hair, delicate golden laurel wreath, glowing thin golden halo, "
+                        + "massive majestic pure white feathered wings, wearing flowing ivory cream silk Grecian gown with gold embroidery, "
+                        + "surrounded by blooming white roses, marble colonnade and heavenly white marble palace in the clouds, "
+                        + "floating white feathers, soft warm morning sunlight rays, " + timeEn + ", " + angleEn
+                        + ", dreamy romantic fine art photography, ultra detailed skin and feathers, 8k, no text, no watermark";
         }
     }
 
