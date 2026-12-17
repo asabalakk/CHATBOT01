@@ -1897,6 +1897,7 @@ continue;
                 imgPrompt = "[STYLE_2D] " + imgPrompt.replaceFirst("(?i)^(3d|2d)[.,:\\s]+", "").trim();
             }
             if (!imgPrompt.isEmpty()) {
+                imgPrompt = imgPrompt.replaceAll("(?i)thiên sứ|thien su", "beautiful winged angel");
                 rawText = "/anh " + imgPrompt;
                 clean = rawText.toLowerCase();
             }
@@ -2470,12 +2471,12 @@ if (!chatId.equals(ADMIN_ID) && rawText.equals("[IMAGE_BILL]") && photoFileId !=
             }
             if (rawText.startsWith("/datbai ")) {
                 if (!ensureContractSigned(token, chatId, rawText)) { continue; }
-handleOrder(token, chatId, rawText.replaceFirst("(?i)^/taoanh3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+2d[.,:\\s]+", "[STYLE_2D] ").replaceFirst("(?i)^/taoanh\\s+", "").trim(), 30000, "Gói Tiêu Chuẩn 30k");
+handleOrder(token, chatId, rawText.replaceAll("(?i)thiên sứ|thien su", "beautiful winged angel").replaceFirst("(?i)^/taoanh3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+2d[.,:\\s]+", "[STYLE_2D] ").replaceFirst("(?i)^/taoanh\\s+", "").trim(), 30000, "Gói Tiêu Chuẩn 30k");
 continue;
 }
 if (rawText.startsWith("/datseo ")) {
                 if (!ensureContractSigned(token, chatId, rawText)) { continue; }
-handleOrder(token, chatId, rawText.replaceFirst("(?i)^/taoanh3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+2d[.,:\\s]+", "[STYLE_2D] ").replaceFirst("(?i)^/taoanh\\s+", "").trim(), 80000, "Gói Chuyên Sâu 80k");
+handleOrder(token, chatId, rawText.replaceAll("(?i)thiên sứ|thien su", "beautiful winged angel").replaceFirst("(?i)^/taoanh3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+2d[.,:\\s]+", "[STYLE_2D] ").replaceFirst("(?i)^/taoanh\\s+", "").trim(), 80000, "Gói Chuyên Sâu 80k");
 continue;
 }
 if (rawText.startsWith("/duyet ")) {
@@ -2515,7 +2516,7 @@ sendTelegramMessage(token, chatId, "Cú pháp đúng: /qr [Số tiền] [Nội d
 continue;
 }
 if (rawText.startsWith("/congty ")) {
-String yeuCau = rawText.replaceFirst("(?i)^/taoanh3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+2d[.,:\\s]+", "[STYLE_2D] ").replaceFirst("(?i)^/taoanh\\s+", "").trim();
+String yeuCau = rawText.replaceAll("(?i)thiên sứ|thien su", "beautiful winged angel").replaceFirst("(?i)^/taoanh3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+3d[.,:\\s]+", "[STYLE_3D] ").replaceFirst("(?i)^/taoanh\\s+2d[.,:\\s]+", "[STYLE_2D] ").replaceFirst("(?i)^/taoanh\\s+", "").trim();
 sendTelegramMessage(token, chatId, "🏢 [CEO] Đang phân tích yêu cầu và lập kế hoạch...");
 String keHoach = askGemini("Ban la CEO giam doc chien luoc. Hay phan tich yeu cau sau va lap dan y chi tiet: " + yeuCau, "");
 sendTelegramMessage(token, chatId, "✍️ [Nhân viên] Đang triển khai viết nội dung theo chỉ đạo của CEO...");
