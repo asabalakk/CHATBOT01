@@ -1833,7 +1833,7 @@ continue;
                 pb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
                 String fullLower = (brandPart + " " + visualPart + " " + propsDesc).toLowerCase();
                     String fullPrompt = pb.toString();
-                    String layoutCue = ", commercial advertising banner layout, clean bright space on the left side for typography, main product centered, dreamy sunlit cozy shop interior on the right side with soft bokeh depth of field, glossy 3D commercial graphics, floating sparkles and ribbons, ultra detailed 8k, no text, no letters, no watermark";
+                    String layoutCue = ", commercial banner layout, clean bright pastel space on left for typography, main product centered, sunlit cozy cafe interior on right with soft bokeh, glossy 3D commercial graphics, floating ribbons, 8k, no text, no watermark";
                     if (fullLower.contains("trà sữa") || fullLower.contains("tra sua")) {
                         fullPrompt = "luxurious iced bubble milk tea cups with glossy brown sugar tapioca pearls, strawberry cream topping, and cute ribbon bows, " + cleanColor + ", dreamy pastel pink aesthetic, marble counter" + layoutCue;
                     } else if (fullLower.contains("cafe") || fullLower.contains("cà phê") || fullLower.contains("ca phe")) {
