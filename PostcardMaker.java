@@ -323,15 +323,16 @@ public class PostcardMaker {
         if (safeEn.isEmpty()) safeEn = "cute pastel pink bubble tea shop banner background, 8k";
 
         String[] cfModels = {
-            "@cf/black-forest-labs/flux-1-dev",
+            "@cf/bytedance/stable-diffusion-xl-lightning",
             "@cf/black-forest-labs/flux-1-schnell"
         };
 
         for (String model : cfModels) {
             try {
-                int steps = model.contains("dev") ? 20 : 8;
                 String cfUrl = "https://" + "api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/" + model;
-                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + ", \"steps\": " + steps + "}";
+                String jsonBody = model.contains("flux")
+                    ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 8}"
+                    : "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + ", \"num_steps\": 8}";
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
                         .header("Content-Type", "application/json")
