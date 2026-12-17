@@ -852,7 +852,7 @@ public class PostcardMaker {
                 w * 0.45f,
                 new float[]{0.0f, 0.7f, 1.0f},
                 new java.awt.Color[]{
-                    isCute ? new java.awt.Color(255, 238, 244, 155) : new java.awt.Color(0, 0, 0, 125),
+                    isCute ? new java.awt.Color(255, 238, 244, 85) : new java.awt.Color(0, 0, 0, 125),
                     isCute ? new java.awt.Color(255, 238, 244, 65) : new java.awt.Color(0, 0, 0, 45),
                     new java.awt.Color(0, 0, 0, 0)
                 }
@@ -989,7 +989,7 @@ g2.setColor(badgeBg);
 g2.drawString(offer, ox, oy);
 }
 g2.dispose();
-javax.imageio.ImageIO.write(img, "jpg", imageFile);
+javax.imageio.ImageIO.write(img, "png", imageFile);
 } catch (Exception e) {
 e.printStackTrace();
 }
