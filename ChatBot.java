@@ -239,7 +239,12 @@ public class ChatBot {
 
                 if (matchedParts[2].startsWith("VIP_HOURS:")) {
                     int hours = Integer.parseInt(matchedParts[2].substring(10).trim());
-                    String vipCode = QuotaManager.generateOneTimeVipCode();
+                    if (!PAID_ORDERS.add(expectedOrderCode)) {
+                            sendTelegramMessage(botToken, chatId, "ℹ️ Đơn hàng #" + expectedOrderCode + " đã được xác nhận thanh toán trước đó rồi, hệ thống không trừ hay xử lý lặp lại!");
+                            return;
+                        }
+                        PENDING_ORDERS.remove(expectedOrderCode);
+                        String vipCode = QuotaManager.generateOneTimeVipCode();
                     QuotaManager.addBonusHours(chatId, hours);
                     String webUrl = "https://" + "chatbot01-ynrh" + ".onrender.com";
                     String vipMsg = "🎉 KẾ TOÁN AI XÁC NHẬN THANH TOÁN THÀNH CÔNG ĐƠN #" + expectedOrderCode + "!\n\n"
@@ -333,7 +338,8 @@ public class ChatBot {
     private static volatile boolean isPaused = false;
     private static final String WEBHOOK_SECRET = "THINH_VIP_2026";
     private static final String SYSTEM_PROMPT = "Ban la tro ly AI cua ANGEL AI. Hay noi chuyen tu nhien, ngan gon, than thien va thuc te. Khi duoc giao viet bai, lam SEO hoac xu ly du lieu, hay tuan thu tuyet doi rang buoc ve so chu, tu cam va xuat noi dung sach se khong kem loi chao thua. Chi nhac den dich vu viet bai/SEO khi khach chu dong hoi thue hoac hoi bang gia. Luon tuan thu du lieu trong Kien thuc bo sung.";
-    private static final Map<String, String> PENDING_ORDERS = new ConcurrentHashMap<>();
+    private static final java.util.Set<String> PAID_ORDERS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static final java.util.Map<String, String> PENDING_ORDERS = new ConcurrentHashMap<>();
     private static final Map<String, String> FREE_EDITS = new ConcurrentHashMap<>();
     private static final List<String> CHAT_HISTORY = Collections.synchronizedList(new ArrayList<>());
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(30)).build();
