@@ -331,8 +331,8 @@ public class PostcardMaker {
             try {
                 String cfUrl = "https://" + "api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/" + model;
                 String jsonBody = model.contains("flux")
-                    ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 4}"
-                    : "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + "}";
+                    ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 4, \"seed\": " + java.util.concurrent.ThreadLocalRandom.current().nextInt(1, 999999999) + "}"
+                    : "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + ", \"seed\": " + java.util.concurrent.ThreadLocalRandom.current().nextInt(1, 999999999) + "}";
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
                         .header("Content-Type", "application/json")
@@ -408,11 +408,24 @@ public class PostcardMaker {
         enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
                 if (outputFileName == null || !outputFileName.startsWith("orig_")) {
                     String[] scenes = {
-                        ", golden sunrise over sea of clouds, warm morning rays",
-                        ", starry twilight sky with silver moonlight and glowing fireflies",
-                        ", heavenly blooming flower garden bathed in soft sunlight",
-                        ", dreamy pastel pink and purple sunset with floating petals",
-                        ", radiant crystal sanctuary under a glowing aurora sky"
+                        ", golden sunrise over a vast sea of clouds, warm morning sunbeams",
+                        ", starry twilight sky with silver crescent moonlight and glowing fireflies",
+                        ", heavenly blooming cherry blossom garden bathed in soft morning sunlight",
+                        ", dreamy pastel pink and purple sunset with floating sakura petals",
+                        ", radiant crystal sanctuary under a glowing green and violet aurora sky",
+                        ", majestic floating sky islands with waterfalls and rainbow mist",
+                        ", enchanted glowing forest at dusk with luminescent blue butterflies",
+                        ", grand marble celestial temple with golden pillars and divine light rays",
+                        ", serene sunset beach with shimmering golden waves and pastel clouds",
+                        ", magical snowy winter wonderland with sparkling ice crystals and warm lantern glow",
+                        ", vibrant autumn maple grove with falling golden leaves and warm afternoon light",
+                        ", dramatic crimson and gold sunset horizon with billowing cumulus clouds",
+                        ", tranquil lotus pond under a glowing full moon with soft mist",
+                        ", mystical waterfall oasis surrounded by glowing crystals and lush ferns",
+                        ", royal rose garden archway with golden hour lens flare and floating petals",
+                        ", ethereal cloud staircase leading up to a radiant celestial gate",
+                        ", dynamic low-angle cinematic shot with wind blowing hair and flowing fabric",
+                        ", soft dreamy pastel morning mist over rolling lavender fields"
                     };
                     enPrompt += scenes[java.util.concurrent.ThreadLocalRandom.current().nextInt(scenes.length)];
                 }
