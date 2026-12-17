@@ -296,7 +296,7 @@ public class PostcardMaker {
                 if (attempt > 0) Thread.sleep(2500);
                 long seed = (System.currentTimeMillis() + attempt * 997) % 999999;
                 String pUrl = "https://" + "image.pollinations." + "ai/prompt/"
-                        + java.net.URLEncoder.encode(cleanEn + ", octane render 3d, ultra sharp, vibrant studio lighting, masterpiece, no text", java.nio.charset.StandardCharsets.UTF_8)
+                        + java.net.URLEncoder.encode(cleanEn + (isWide ? ", aesthetic flat commercial poster background, soft pastel studio lighting, clean composition, no text, no people" : ", octane render 3d, ultra sharp, vibrant studio lighting, masterpiece, no text"), java.nio.charset.StandardCharsets.UTF_8)
                         + "?width=" + pw + "&height=" + ph + "&model=flux&enhance=true&nologo=true&seed=" + seed;
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(35)).GET().build();
                 HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
