@@ -387,7 +387,7 @@ public class PostcardMaker {
                         }
                     }
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception cfEx) { System.err.println("[CF AI ERR]: " + cfEx.getMessage()); }
             if (outputFileName != null && outputFileName.startsWith("ai_")) {
                 String[] fnParts = outputFileName.split("_");
                 if (fnParts.length >= 2) {
@@ -433,7 +433,7 @@ public class PostcardMaker {
         if (img == null) {
             try {
                 img = callCloudflareFlux(baseEnPrompt);
-            } catch (Exception ignored) {}
+            } catch (Exception cfEx) { System.err.println("[CF AI ERR]: " + cfEx.getMessage()); }
         }
         if (img == null) {
             throw new Exception("May chu AI dang qua tai, vui long thu lai sau 10 giay!");
