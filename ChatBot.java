@@ -1833,10 +1833,13 @@ continue;
                 pb.append("Keep the upper-center area clean and uncluttered for title text, cinematic lighting, rich details, no text, no letters, no watermark.");
                 String fullLower = (brandPart + " " + visualPart + " " + propsDesc).toLowerCase();
                     String fullPrompt = pb.toString();
+                    String layoutCue = ", commercial advertising banner layout, clean bright space on the left side for typography, main product centered, dreamy sunlit cozy shop interior on the right side with soft bokeh depth of field, glossy 3D commercial graphics, floating sparkles and ribbons, ultra detailed 8k, no text, no letters, no watermark";
                     if (fullLower.contains("trà sữa") || fullLower.contains("tra sua")) {
-                        fullPrompt = "delicious iced bubble milk tea cups with black tapioca pearls, cute pastel aesthetic, " + cleanColor + ", commercial product photography, clean upper space, no text, no people";
+                        fullPrompt = "luxurious iced bubble milk tea cups with glossy brown sugar tapioca pearls, strawberry cream topping, and cute ribbon bows, " + cleanColor + ", dreamy pastel pink aesthetic, marble counter" + layoutCue;
                     } else if (fullLower.contains("cafe") || fullLower.contains("cà phê") || fullLower.contains("ca phe")) {
-                        fullPrompt = "latte art coffee cup and roasted coffee beans, " + cleanColor + ", commercial product photography, clean upper space, no text, no people";
+                        fullPrompt = "artisan latte art coffee cup, iced caramel macchiato, and roasted coffee beans on warm wooden table, " + cleanColor + ", warm golden morning sunlight" + layoutCue;
+                    } else {
+                        fullPrompt = fullPrompt + ", " + cleanColor + layoutCue;
                     }
                     String orderCode = "IMG" + (1000 + new java.util.Random().nextInt(9000));
                     String origPath = "orig_" + orderCode + "_" + chatId + ".png";
