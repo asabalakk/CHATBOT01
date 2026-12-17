@@ -943,12 +943,20 @@ public class PostcardMaker {
 
             int ow = orig.getWidth();
             int oh = orig.getHeight();
-            java.awt.image.BufferedImage img = orig;
+            java.awt.image.BufferedImage cropped = orig;
             if (oh >= ow * 0.75) {
                 int targetH = (int)(ow * 0.56);
                 int cropY = (oh - targetH) / 2;
-                img = orig.getSubimage(0, cropY, ow, targetH);
+                cropped = orig.getSubimage(0, cropY, ow, targetH);
             }
+            int hdW = 1600;
+            int hdH = (int)(1600.0 * cropped.getHeight() / cropped.getWidth());
+            java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(hdW, hdH, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D gScale = img.createGraphics();
+            gScale.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            gScale.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+            gScale.drawImage(cropped, 0, 0, hdW, hdH, null);
+            gScale.dispose();
 
             int w = img.getWidth();
             int h = img.getHeight();
@@ -1105,21 +1113,43 @@ public class PostcardMaker {
                 g2.setColor(badgeBg);
                 g2.drawString(tag, bx + (badgeSize - fmSub.stringWidth(tag)) / 2, by + (int)(badgeSize * 0.30));
 
-                // Chữ ưu đãi chính ở giữa huy hiệu
-                int offerSize = Math.max(20, badgeSize / 4);
-                java.awt.Font offerFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, offerSize);
+                // Tự động chia đôi thành 2 dòng to rõ nếu chuỗi ưu đãi dài (VD: GIẢM 30% / CHO SINH VIÊN)
+            java.util.List<String> offerLines = new java.util.ArrayList<>();
+            String[] oWords = offer.split("\\s+");
+            if (oWords.length >= 3 && offer.length() > 10) {
+                int midO = Math.min(2, (oWords.length + 1) / 2);
+                offerLines.add(String.join(" ", java.util.Arrays.copyOfRange(oWords, 0, midO)));
+                offerLines.add(String.join(" ", java.util.Arrays.copyOfRange(oWords, midO, oWords.length)));
+            } else {
+                offerLines.add(offer);
+            }
+
+            int offerSize = Math.max(34, badgeSize / 5);
+            java.awt.Font offerFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, offerSize);
+            g2.setFont(offerFont);
+            java.awt.FontMetrics fm2 = g2.getFontMetrics();
+            int maxOfferW = 0;
+            for (String ol : offerLines) maxOfferW = Math.max(maxOfferW, fm2.stringWidth(ol));
+            while (maxOfferW > badgeSize * 0.86 && offerSize > 22) {
+                offerSize -= 2;
+                offerFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, offerSize);
                 g2.setFont(offerFont);
-                java.awt.FontMetrics fm2 = g2.getFontMetrics();
-                while (fm2.stringWidth(offer) > badgeSize * 0.84 && offerSize > 14) {
-                    offerSize -= 2;
-                    offerFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, offerSize);
-g2.setFont(offerFont);
-fm2 = g2.getFontMetrics();
-}
-int ox = bx + (badgeSize - fm2.stringWidth(offer)) / 2;
-int oy = by + (int)(badgeSize * 0.62);
-g2.setColor(new java.awt.Color(110, 35, 50, 120));
-g2.drawString(offer, ox + 2, oy + 3);
+                fm2 = g2.getFontMetrics();
+                maxOfferW = 0;
+                for (String ol : offerLines) maxOfferW = Math.max(maxOfferW, fm2.stringWidth(ol));
+            }
+            if (offerLines.size() > 1) {
+                int lineHO = (int)(fm2.getHeight() * 1.05);
+                int startYO = by + (int)(badgeSize * 0.56);
+                for (int k = 0; k < offerLines.size(); k++) {
+                    String ol = offerLines.get(k);
+                    g2.drawString(ol, bx + (badgeSize - fm2.stringWidth(ol)) / 2, startYO + k * lineHO);
+                }
+                offer = "";
+            }
+            int ox = bx + (badgeSize - fm2.stringWidth(offer)) / 2;
+            int oy = by + (int)(badgeSize * 0.62);
+            g2.drawString(offer, ox + 2, oy + 3);
 g2.setColor(badgeBg);
 g2.drawString(offer, ox, oy);
 }
