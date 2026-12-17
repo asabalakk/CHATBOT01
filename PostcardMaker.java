@@ -435,6 +435,21 @@ public class PostcardMaker {
                         ", glowing lantern festival night sky with warm golden bokeh lights",
                         ", majestic snow-capped mountain peak above golden clouds at dawn"
                     };
+                    String[] cameraAngles = {
+                        ", dramatic low-angle full body shot looking slightly upward, grand scale",
+                        ", cinematic wide-angle full-length shot from a distance, sweeping horizon",
+                        ", dynamic three-quarter angle full body view, graceful movement in the breeze",
+                        ", elevated panoramic bird-eye perspective looking down at full figure and scenery",
+                        ", dramatic side-profile full body silhouette against glowing backlighting",
+                        ", sweeping diagonal composition full-length shot, dynamic flowing drapery",
+                        ", serene eye-level wide full body framing centered in symmetrical scenery",
+                        ", majestic over-the-shoulder wide perspective gazing out over vast landscape",
+                        ", cinematic Dutch-angle full body action framing, swirling wind and particles",
+                        ", ultra-wide environmental portrait showing tiny full figure amidst colossal architecture",
+                        ", graceful walking pose captured in wide full-length tracking shot",
+                        ", radiant backlit full body rim-light shot from head to toe, expansive sky"
+                    };
+                    enPrompt += cameraAngles[java.util.concurrent.ThreadLocalRandom.current().nextInt(cameraAngles.length)];
                     enPrompt += artScenes[java.util.concurrent.ThreadLocalRandom.current().nextInt(artScenes.length)];
                 } else {
                     String[] bannerScenes = {
