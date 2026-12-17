@@ -436,12 +436,16 @@ public class PostcardMaker {
             } catch (Exception cfEx) { System.err.println("[CF AI ERR]: " + cfEx.getMessage()); }
         }
         if (img == null) {
-            img = new BufferedImage(1024, 576, BufferedImage.TYPE_INT_RGB);
+            if (outputFileName != null && outputFileName.startsWith("orig_")) {
+                img = new BufferedImage(1024, 576, BufferedImage.TYPE_INT_RGB);
                 java.awt.Graphics2D gFb = img.createGraphics();
                 java.awt.GradientPaint gp = new java.awt.GradientPaint(0, 0, new java.awt.Color(255, 214, 224), 1024, 576, new java.awt.Color(255, 179, 198));
                 gFb.setPaint(gp);
                 gFb.fillRect(0, 0, 1024, 576);
                 gFb.dispose();
+            } else {
+                throw new Exception("May chu AI dang qua tai hoac het luot mien phi hom nay, vui long thu lai sau!");
+            }
         }
                 if (img.getHeight() > 200) {
             img = img.getSubimage(0, 0, img.getWidth(), img.getHeight() - 48);
