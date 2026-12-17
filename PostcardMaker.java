@@ -402,8 +402,11 @@ public class PostcardMaker {
                 try { sharpChatId = Long.parseLong(fnParts[1]); } catch (Exception ignore) {}
             }
         }
-        String baseEnPrompt = enPrompt;
+        boolean is3DStyle = enPrompt != null && enPrompt.contains("[STYLE_3D]");
+                if (enPrompt != null) enPrompt = enPrompt.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
+                String baseEnPrompt = enPrompt;
         enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
+                if (is3DStyle) enPrompt = "hyper-realistic 3D cinematic render, Unreal Engine 5 style, lifelike textures, " + enPrompt;
         BufferedImage img = callCloudflareFlux(enPrompt);
         if (img == null) {
             img = generateAiBackground(enPrompt);
