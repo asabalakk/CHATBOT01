@@ -2000,7 +2000,39 @@ continue;
     }
     continue;
 }
-if (PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.trim().startsWith("/")) {
+// --- BAT DAU LUONG TAO ANH 6 NGAN DOC LAP ---
+        if (rawText.trim().toLowerCase().startsWith("/taoanh")) {
+            PENDING_SHARP_PROMPT.remove(chatId);
+            String rawInput6 = rawText.trim().replaceFirst("(?i)^/taoanh(_en|[1-3]d)?", "").trim();
+            String reply6 = TaoAnhSessionManager.startNewSession(chatId, rawInput6);
+            sendTelegramMessage(token, chatId, reply6);
+            continue;
+        }
+        if (TaoAnhSessionManager.hasActiveSession(chatId) && !rawText.trim().startsWith("/")) {
+            TaoAnhSessionManager.StepResult res6 = TaoAnhSessionManager.handleUserChoice(chatId, rawText.trim());
+            if (res6 != null) {
+                sendTelegramMessage(token, chatId, res6.messageToUser);
+                if (res6.isReadyToDraw) {
+                    final String finalPrompt6 = "[RAW_EN] " + res6.finalEnglishPrompt;
+                    final String targetChat6 = chatId;
+                    new Thread(() -> {
+                        try {
+                            String fname6 = "ai_6ngan_" + targetChat6 + "_" + System.currentTimeMillis() + ".png";
+                            java.io.File imgFile6 = PostcardMaker.createPureAiImage(finalPrompt6, fname6);
+                            PostcardMaker.sendTelegramPhoto(token, targetChat6, imgFile6, "✨ Tác phẩm hoàn thành!");
+                            if (imgFile6 != null) imgFile6.delete();
+                        } catch (Exception ex6) {
+                            ex6.printStackTrace();
+                            sendTelegramMessage(token, targetChat6, "⚠️ Có lỗi khi vẽ ảnh, Sếp thử lại nhé!");
+                        }
+                    }).start();
+                }
+                continue;
+            }
+        }
+        // --- KET THUC LUONG TAO ANH 6 NGAN DOC LAP ---
+
+        if (PENDING_SHARP_PROMPT.containsKey(chatId) && !rawText.trim().startsWith("/")) {
                 String ans = rawText.trim().toLowerCase();
                 int chosenLv = 0;
                 if (ans.equals("1") || ans.contains("vừa") || ans.contains("vua") || ans.contains("standard")) chosenLv = 1;
