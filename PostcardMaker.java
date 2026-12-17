@@ -792,8 +792,8 @@ public class PostcardMaker {
             int ow = orig.getWidth();
             int oh = orig.getHeight();
             java.awt.image.BufferedImage img = orig;
-            if (oh >= ow * 0.9) {
-                int targetH = (int)(ow * 0.65);
+            if (oh >= ow * 0.75) {
+                int targetH = (int)(ow * 0.56);
                 int cropY = (oh - targetH) / 2;
                 img = orig.getSubimage(0, cropY, ow, targetH);
             }
@@ -803,154 +803,178 @@ public class PostcardMaker {
             java.awt.Graphics2D g2 = img.createGraphics();
             g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
 
             String st = (styleHint == null ? "" : styleHint.toLowerCase());
-            boolean isCute = st.contains("dễ thương") || st.contains("pastel") || st.contains("hồng") || st.contains("trà sữa") || st.contains("kute");
-            boolean isModern = st.contains("hiện đại") || st.contains("minimal") || st.contains("tối giản") || st.contains("xanh");
-            boolean isLight = isCute || st.contains("trắng") || st.contains("sáng") || st.contains("kem");
-
-            boolean isHandwriting = st.contains("viết tay") || st.contains("script") || st.contains("thư pháp") || st.contains("mềm mại");
-            String fontFamily = isHandwriting ? "DejaVu Serif" : ((isCute || isModern) ? "DejaVu Sans" : "DejaVu Serif");
-            int fontStyle = isHandwriting ? (java.awt.Font.BOLD | java.awt.Font.ITALIC) : java.awt.Font.BOLD;
+            boolean isCute = st.contains("dễ thương") || st.contains("pastel") || st.contains("hồng") || st.contains("trà sữa") || st.contains("kute") || st.contains("bánh");
+            boolean isRoyalGoldBg = (st.contains("màu vàng") || st.contains("tông vàng")) && !st.contains("đen");
 
             java.awt.Color cTop = new java.awt.Color(255, 246, 195);
-            java.awt.Color cBot = new java.awt.Color(204, 148, 36);
-            java.awt.Color shadowCol = new java.awt.Color(0, 0, 0, 215);
-            java.awt.Color boxBgCol = new java.awt.Color(14, 11, 7, 190);
+            java.awt.Color cBot = new java.awt.Color(212, 152, 38);
+            java.awt.Color cExtrude = new java.awt.Color(75, 42, 20);
+            java.awt.Color cOutline = new java.awt.Color(255, 252, 245);
+            java.awt.Color badgeBg = new java.awt.Color(225, 65, 95);
 
-            boolean isRoyalGoldBg = (st.contains("màu vàng") || st.contains("tông vàng")) && !st.contains("đen");
-            if (isRoyalGoldBg) {
-                cTop = new java.awt.Color(145, 85, 10);
-                cBot = new java.awt.Color(92, 48, 5);
-                shadowCol = new java.awt.Color(255, 245, 205, 220);
-                boxBgCol = new java.awt.Color(120, 72, 12, 225);
-            } else if (st.contains("chữ trắng") || st.contains("màu trắng")) {
-                cTop = new java.awt.Color(255, 255, 255);
-                cBot = new java.awt.Color(235, 240, 245);
-            } else if (st.contains("chữ đỏ") || st.contains("màu đỏ")) {
-                cTop = new java.awt.Color(255, 95, 95);
-                cBot = new java.awt.Color(195, 20, 20);
-            } else if (st.contains("chữ xanh") || st.contains("màu xanh")) {
-                cTop = new java.awt.Color(130, 245, 210);
-                cBot = new java.awt.Color(18, 155, 115);
-            } else if (isCute || st.contains("chữ hồng") || st.contains("màu hồng")) {
-                cTop = new java.awt.Color(255, 255, 255);
-                cBot = new java.awt.Color(255, 185, 210);
-                shadowCol = new java.awt.Color(190, 45, 105, 225);
-                boxBgCol = new java.awt.Color(215, 65, 125, 210);
-            } else if (isModern) {
-                cTop = new java.awt.Color(255, 255, 255);
-                cBot = new java.awt.Color(210, 225, 240);
-                boxBgCol = new java.awt.Color(18, 32, 48, 200);
+            if (isCute) {
+                cTop = new java.awt.Color(255, 225, 235);
+                cBot = new java.awt.Color(242, 118, 152);
+                cExtrude = new java.awt.Color(125, 58, 52);
+                cOutline = new java.awt.Color(255, 250, 252);
+                badgeBg = new java.awt.Color(238, 82, 118);
+            } else if (isRoyalGoldBg) {
+                cTop = new java.awt.Color(155, 92, 12);
+                cBot = new java.awt.Color(95, 48, 5);
+                cExtrude = new java.awt.Color(255, 235, 180);
+                cOutline = new java.awt.Color(255, 250, 240);
+                badgeBg = new java.awt.Color(185, 35, 35);
             }
 
-            java.awt.Color vigCenter = isCute ? new java.awt.Color(255, 215, 230, 95)
-                                     : (isLight ? new java.awt.Color(255, 255, 255, 85) : new java.awt.Color(0, 0, 0, 115));
-            java.awt.Color vigMid = isCute ? new java.awt.Color(255, 215, 230, 35)
-                                  : (isLight ? new java.awt.Color(255, 255, 255, 30) : new java.awt.Color(0, 0, 0, 45));
-            java.awt.RadialGradientPaint vignette = new java.awt.RadialGradientPaint(
-                new java.awt.geom.Point2D.Float(w / 2f, h * 0.44f),
-                w * 0.40f,
-                new float[]{0.0f, 0.65f, 1.0f},
-                new java.awt.Color[]{vigCenter, vigMid, new java.awt.Color(0, 0, 0, 0)}
+            // Phủ ánh sáng dịu góc trái để chữ nổi bật mà không che mất trung tâm
+            java.awt.RadialGradientPaint leftGlow = new java.awt.RadialGradientPaint(
+                new java.awt.geom.Point2D.Float(w * 0.25f, h * 0.42f),
+                w * 0.45f,
+                new float[]{0.0f, 0.7f, 1.0f},
+                new java.awt.Color[]{
+                    isCute ? new java.awt.Color(255, 238, 244, 155) : new java.awt.Color(0, 0, 0, 125),
+                    isCute ? new java.awt.Color(255, 238, 244, 65) : new java.awt.Color(0, 0, 0, 45),
+                    new java.awt.Color(0, 0, 0, 0)
+                }
             );
-            g2.setPaint(vignette);
+            g2.setPaint(leftGlow);
             g2.fillRect(0, 0, w, h);
 
             String title = (brandText == null ? "" : brandText.trim().toUpperCase());
-            int titleBottomY = (int)(h * 0.44);
             if (!title.isEmpty()) {
-                int fontSize = Math.max(38, w / 12);
-                java.awt.Font titleFont = new java.awt.Font(fontFamily, fontStyle, fontSize);
+                java.util.List<String> lines = new java.util.ArrayList<>();
+                String[] words = title.split("\\s+");
+                if (words.length >= 3) {
+                    int mid = (words.length + 1) / 2;
+                    lines.add(String.join(" ", java.util.Arrays.copyOfRange(words, 0, mid)));
+                    lines.add(String.join(" ", java.util.Arrays.copyOfRange(words, mid, words.length)));
+                } else if (words.length == 2 && title.length() > 8) {
+                    lines.add(words[0]);
+                    lines.add(words[1]);
+                } else {
+                    lines.add(title);
+                }
+
+                int fontSize = Math.max(42, w / 10);
+                java.awt.Font titleFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, fontSize);
                 g2.setFont(titleFont);
                 java.awt.FontMetrics fm = g2.getFontMetrics();
-                while (fm.stringWidth(title) > w * 0.74 && fontSize > 26) {
+                int maxLineW = 0;
+                for (String ln : lines) maxLineW = Math.max(maxLineW, fm.stringWidth(ln));
+                while (maxLineW > w * 0.42 && fontSize > 28) {
                     fontSize -= 2;
-                    titleFont = new java.awt.Font(fontFamily, fontStyle, fontSize);
+                    titleFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, fontSize);
                     g2.setFont(titleFont);
                     fm = g2.getFontMetrics();
+                    maxLineW = 0;
+                    for (String ln : lines) maxLineW = Math.max(maxLineW, fm.stringWidth(ln));
                 }
 
-                int textX = (w - fm.stringWidth(title)) / 2;
-                int textY = (offerText == null || offerText.trim().isEmpty()) ? (int)(h * 0.50) : (int)(h * 0.40);
+                java.awt.geom.AffineTransform oldTx = g2.getTransform();
+                double centerBlockX = w * 0.25;
+                double startBlockY = (lines.size() > 1) ? h * 0.34 : h * 0.46;
+                g2.rotate(Math.toRadians(-5.5), centerBlockX, startBlockY);
 
-                g2.setColor(shadowCol);
-                g2.drawString(title, textX + 4, textY + 5);
-                if (isCute) {
-                    g2.drawString(title, textX - 2, textY - 2);
-                    g2.drawString(title, textX + 2, textY - 2);
-                    g2.drawString(title, textX - 2, textY + 2);
+                java.awt.font.FontRenderContext frc = g2.getFontRenderContext();
+                int lineH = (int)(fm.getHeight() * 0.92);
+
+                for (int i = 0; i < lines.size(); i++) {
+                    String ln = lines.get(i);
+                    int lw = fm.stringWidth(ln);
+                    float lx = (float)(centerBlockX - lw / 2.0);
+                    float ly = (float)(startBlockY + i * lineH);
+
+                    java.awt.font.TextLayout tl = new java.awt.font.TextLayout(ln, titleFont, frc);
+                    java.awt.Shape sha = tl.getOutline(java.awt.geom.AffineTransform.getTranslateInstance(lx, ly));
+
+                    // 1. Bóng đổ mềm phía xa
+                    g2.setColor(new java.awt.Color(40, 15, 25, 95));
+                    g2.fill(java.awt.geom.AffineTransform.getTranslateInstance(8, 11).createTransformedShape(sha));
+
+                    // 2. Viền ngoài trắng kem dày dặn
+                    g2.setStroke(new java.awt.BasicStroke(Math.max(10f, fontSize * 0.16f), java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+                    g2.setColor(cOutline);
+                    g2.draw(sha);
+
+                    // 3. Khối đùn 3D nhiều lớp
+                    g2.setStroke(new java.awt.BasicStroke(Math.max(4f, fontSize * 0.06f), java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+                    g2.setColor(cExtrude);
+                    for (int d = 6; d >= 1; d--) {
+                        java.awt.Shape extSha = java.awt.geom.AffineTransform.getTranslateInstance(d * 0.7, d * 1.1).createTransformedShape(sha);
+                        g2.draw(extSha);
+                        g2.fill(extSha);
+                    }
+
+                    // 4. Bề mặt chữ Gradient 3D
+                    java.awt.GradientPaint gp = new java.awt.GradientPaint(0, ly - fm.getAscent(), cTop, 0, ly + 8, cBot);
+                    g2.setPaint(gp);
+                    g2.fill(sha);
+
+                    // 5. Viền sáng bóng trên mặt chữ
+                    g2.setStroke(new java.awt.BasicStroke(1.8f));
+                    g2.setColor(new java.awt.Color(255, 255, 255, 190));
+                    g2.draw(sha);
                 }
-
-                java.awt.GradientPaint textGrad = new java.awt.GradientPaint(
-                    0, textY - fm.getAscent(), cTop,
-                    0, textY + 12, cBot
-                );
-                g2.setPaint(textGrad);
-                g2.drawString(title, textX, textY);
-
-                int lineW = Math.min((int)(w * 0.46), fm.stringWidth(title) + 50);
-                int lineY = textY + (int)(h * 0.045);
-                int midX = w / 2;
-                g2.setStroke(new java.awt.BasicStroke(2.2f));
-                g2.drawLine(midX - lineW / 2, lineY, midX - 14, lineY);
-                g2.drawLine(midX + 14, lineY, midX + lineW / 2, lineY);
-                if (isCute) {
-                    g2.fillOval(midX - 6, lineY - 6, 12, 12);
-                } else {
-                    int[] dx = {midX, midX + 7, midX, midX - 7};
-                    int[] dy = {lineY - 7, lineY, lineY + 7, lineY};
-                    g2.fillPolygon(dx, dy, 4);
-                }
-                titleBottomY = lineY;
+                g2.setTransform(oldTx);
             }
 
+            // Vẽ cụm huy hiệu ưu đãi nổi bật ở góc phải (không che trung tâm)
             String offer = (offerText == null ? "" : offerText.trim().toUpperCase());
             if (!offer.isEmpty()) {
-                int offerSize = Math.max(22, w / 24);
-                java.awt.Font offerFont = new java.awt.Font(fontFamily, fontStyle, offerSize);
+                int badgeSize = (int)(Math.min(w * 0.25, h * 0.46));
+                int bx = (int)(w * 0.81 - badgeSize / 2.0);
+                int by = (int)(h * 0.62 - badgeSize / 2.0);
+
+                // Bóng huy hiệu
+                g2.setColor(new java.awt.Color(45, 15, 25, 110));
+                g2.fillOval(bx + 5, by + 8, badgeSize, badgeSize);
+
+                // Vòng ngoài trắng kem
+                g2.setColor(cOutline);
+                g2.fillOval(bx - 8, by - 8, badgeSize + 16, badgeSize + 16);
+
+                // Vòng nền hồng/đỏ pastel bên trong
+                g2.setColor(isCute ? new java.awt.Color(255, 232, 240) : new java.awt.Color(255, 248, 225));
+                g2.fillOval(bx, by, badgeSize, badgeSize);
+
+                // Đường viền đứt nét trang trí bên trong huy hiệu
+                g2.setColor(badgeBg);
+                g2.setStroke(new java.awt.BasicStroke(3f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND, 0, new float[]{8f, 6f}, 0));
+                g2.drawOval(bx + 8, by + 8, badgeSize - 16, badgeSize - 16);
+
+                // Chữ nhỏ "ƯU ĐÃI" phía trên
+                int subSize = Math.max(13, badgeSize / 10);
+                g2.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, subSize));
+                java.awt.FontMetrics fmSub = g2.getFontMetrics();
+                String tag = "★ ƯU ĐÃI ★";
+                g2.setColor(badgeBg);
+                g2.drawString(tag, bx + (badgeSize - fmSub.stringWidth(tag)) / 2, by + (int)(badgeSize * 0.30));
+
+                // Chữ ưu đãi chính ở giữa huy hiệu
+                int offerSize = Math.max(20, badgeSize / 4);
+                java.awt.Font offerFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, offerSize);
                 g2.setFont(offerFont);
                 java.awt.FontMetrics fm2 = g2.getFontMetrics();
-                while (fm2.stringWidth(offer) > w * 0.66 && offerSize > 16) {
+                while (fm2.stringWidth(offer) > badgeSize * 0.84 && offerSize > 14) {
                     offerSize -= 2;
-                    offerFont = new java.awt.Font(fontFamily, fontStyle, offerSize);
-                    g2.setFont(offerFont);
-                    fm2 = g2.getFontMetrics();
-                }
-
-                int padX = 34;
-                int padY = 14;
-                int boxW = fm2.stringWidth(offer) + padX * 2;
-                int boxH = fm2.getHeight() + padY;
-                int boxX = (w - boxW) / 2;
-                int boxY = titleBottomY + (int)(h * 0.045);
-                int radius = isCute ? 28 : 16;
-
-                g2.setColor(boxBgCol);
-                g2.fillRoundRect(boxX, boxY, boxW, boxH, radius, radius);
-
-                java.awt.GradientPaint borderGrad = new java.awt.GradientPaint(
-                    boxX, boxY, cTop,
-                    boxX + boxW, boxY + boxH, cBot
-                );
-                g2.setPaint(borderGrad);
-                g2.setStroke(new java.awt.BasicStroke(2.4f));
-                g2.drawRoundRect(boxX, boxY, boxW, boxH, radius, radius);
-
-                int offerX = (w - fm2.stringWidth(offer)) / 2;
-                int offerY = boxY + ((boxH - fm2.getHeight()) / 2) + fm2.getAscent();
-                g2.setColor(new java.awt.Color(0, 0, 0, 170));
-                g2.drawString(offer, offerX + 2, offerY + 2);
-
-                g2.setPaint((isCute || isRoyalGoldBg) ? java.awt.Color.WHITE : borderGrad);
-                g2.drawString(offer, offerX, offerY);
-            }
-
-            g2.dispose();
-            javax.imageio.ImageIO.write(img, "jpg", imageFile);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
+                    offerFont = new java.awt.Font("SansSerif", java.awt.Font.BOLD, offerSize);
+g2.setFont(offerFont);
+fm2 = g2.getFontMetrics();
+}
+int ox = bx + (badgeSize - fm2.stringWidth(offer)) / 2;
+int oy = by + (int)(badgeSize * 0.62);
+g2.setColor(new java.awt.Color(110, 35, 50, 120));
+g2.drawString(offer, ox + 2, oy + 3);
+g2.setColor(badgeBg);
+g2.drawString(offer, ox, oy);
+}
+g2.dispose();
+javax.imageio.ImageIO.write(img, "jpg", imageFile);
+} catch (Exception e) {
+e.printStackTrace();
+}
+}
 }
