@@ -406,6 +406,16 @@ public class PostcardMaker {
                 if (enPrompt != null) enPrompt = enPrompt.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
                 String baseEnPrompt = enPrompt;
         enPrompt = SharpPrompt.enhance(baseEnPrompt, sharpChatId, false);
+                if (outputFileName == null || !outputFileName.startsWith("orig_")) {
+                    String[] scenes = {
+                        ", golden sunrise over sea of clouds, warm morning rays",
+                        ", starry twilight sky with silver moonlight and glowing fireflies",
+                        ", heavenly blooming flower garden bathed in soft sunlight",
+                        ", dreamy pastel pink and purple sunset with floating petals",
+                        ", radiant crystal sanctuary under a glowing aurora sky"
+                    };
+                    enPrompt += scenes[java.util.concurrent.ThreadLocalRandom.current().nextInt(scenes.length)];
+                }
                 if (is3DStyle) enPrompt = "hyper-realistic 3D cinematic render, Unreal Engine 5 style, lifelike textures, " + enPrompt;
         BufferedImage img = callCloudflareFlux(enPrompt);
         if (img == null) {
