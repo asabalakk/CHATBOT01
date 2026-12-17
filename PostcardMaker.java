@@ -285,19 +285,22 @@ public class PostcardMaker {
         BufferedImage cfImg = callCloudflareFlux(enThemePrompt);
         if (cfImg != null) return cfImg;
 
-        // Neu Cloudflare het han muc/ban, tu dong dung nguon AI du phong cho Postcard
-        String cleanEn = enThemePrompt.replaceAll("[^a-zA-Z0-9 ,.-]", " ").replaceAll("\\s+", " ").trim();
-        if (cleanEn.length() > 220) cleanEn = cleanEn.substring(0, 220);
+        boolean isWide = enThemePrompt != null && (enThemePrompt.contains("banner layout") || enThemePrompt.contains("wide"));
+        int pw = isWide ? 1280 : 896;
+        int ph = isWide ? 720 : 1152;
+
+        String cleanEn = (enThemePrompt == null ? "" : enThemePrompt).replaceAll("[^a-zA-Z0-9 .,\\-]", " ").replaceAll("\\s+", " ").trim();
+        if (cleanEn.length() > 380) cleanEn = cleanEn.substring(0, 380);
         for (int attempt = 0; attempt < 2; attempt++) {
             try {
-                if (attempt > 0) Thread.sleep(3500);
+                if (attempt > 0) Thread.sleep(2500);
                 long seed = (System.currentTimeMillis() + attempt * 997) % 999999;
                 String pUrl = "https://" + "image.pollinations." + "ai/prompt/"
-                        + java.net.URLEncoder.encode(cleanEn + ", high quality, detailed, no text", java.nio.charset.StandardCharsets.UTF_8)
-                        + "?width=800&height=800&nologo=true&seed=" + seed;
-                HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(30)).GET().build();
+                        + java.net.URLEncoder.encode(cleanEn + ", octane render 3d, ultra sharp, vibrant studio lighting, masterpiece, no text", java.nio.charset.StandardCharsets.UTF_8)
+                        + "?width=" + pw + "&height=" + ph + "&model=flux&enhance=true&nologo=true&seed=" + seed;
+                HttpRequest req = HttpRequest.newBuilder().uri(URI.create(pUrl)).header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(35)).GET().build();
                 HttpResponse<byte[]> res = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
-                if (res.statusCode() == 200 && res.body() != null && res.body().length > 1000) {
+                if (res.statusCode() == 200 && res.body() != null && res.body().length > 1500) {
                     BufferedImage img = ImageIO.read(new ByteArrayInputStream(res.body()));
                     if (img != null) return img;
                 }
@@ -307,41 +310,52 @@ public class PostcardMaker {
     }
 
     private static BufferedImage callCloudflareFlux(String enPrompt) {
-        try {
-            String cfAcc = System.getenv("CF_ACCOUNT_ID");
-            String cfToken = System.getenv("CF_API_TOKEN");
-            if (cfAcc != null && !cfAcc.isEmpty() && cfToken != null && !cfToken.isEmpty()) {
-                String cfUrl = "https" + "://api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-                String safeEn = (enPrompt == null ? "" : enPrompt).replaceAll("[\\r\\n\\t]+", " ").replaceAll("[^a-zA-Z0-9 .,\\-]", " ").replaceAll(" +", " ").trim();
-                if (safeEn.length() > 700) safeEn = safeEn.substring(0, 700);
-                if (safeEn.isEmpty()) safeEn = "cute pastel pink bubble tea shop banner background, 8k";
-                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"steps\": 8}";
-                HttpRequest req = HttpRequest.newBuilder()
-                        .uri(URI.create(cfUrl))
+        String cfAcc = System.getenv("CF_ACCOUNT_ID");
+        String cfToken = System.getenv("CF_API_TOKEN");
+        if (cfAcc == null || cfAcc.isEmpty() || cfToken == null || cfToken.isEmpty()) return null;
+
+        boolean isWide = enPrompt != null && (enPrompt.contains("banner layout") || enPrompt.contains("wide"));
+        int w = isWide ? 1024 : 832;
+        int h = isWide ? 576 : 1152;
+
+        String safeEn = (enPrompt == null ? "" : enPrompt).replaceAll("[\\r\\n\\t]+", " ").replaceAll("[^a-zA-Z0-9 .,\\-]", " ").replaceAll(" +", " ").trim();
+        if (safeEn.length() > 700) safeEn = safeEn.substring(0, 700);
+        if (safeEn.isEmpty()) safeEn = "cute pastel pink bubble tea shop banner background, 8k";
+
+        String[] cfModels = {
+            "@cf/black-forest-labs/flux-1-dev",
+            "@cf/black-forest-labs/flux-1-schnell"
+        };
+
+        for (String model : cfModels) {
+            try {
+                int steps = model.contains("dev") ? 20 : 8;
+                String cfUrl = "https://" + "api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/" + model;
+                String jsonBody = "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + ", \"steps\": " + steps + "}";
+                HttpRequest req = HttpRequest.newBuilder().uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
                         .header("Content-Type", "application/json")
-                        .timeout(Duration.ofSeconds(45))
+                        .timeout(Duration.ofSeconds(50))
                         .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                         .build();
                 HttpResponse<String> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
                 if (resp.statusCode() == 200) {
-                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"image\"\s*:\s*\"([A-Za-z0-9+/=]+)\"").matcher(resp.body());
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"image\"\\s*:\\s*\"([A-Za-z0-9+/=]+)\"").matcher(resp.body());
                     if (m.find()) {
                         byte[] imgBytes = java.util.Base64.getDecoder().decode(m.group(1));
                         BufferedImage img = ImageIO.read(new ByteArrayInputStream(imgBytes));
                         if (img != null) return img;
                     }
                 } else {
-                    System.err.println("[CF HTTP " + resp.statusCode() + "]: " + resp.body());
+                    System.err.println("[CF HTTP " + model + " " + resp.statusCode() + "]: " + resp.body());
                 }
+            } catch (Exception e) {
+                System.err.println("[CF ERROR " + model + "]: " + e.getMessage());
             }
-        } catch (Exception e) {
-            System.err.println("[CF ERROR]: " + e.getMessage());
         }
         return null;
     }
 
-    // ==========================================
     // LUONG 2: XU LY RIENG CHO LENH /TAOANH (ANH THUAN TUY)
     // ==========================================
     public static java.io.File createPureAiImage(String rawUserPrompt, String outputFileName) throws Exception {
