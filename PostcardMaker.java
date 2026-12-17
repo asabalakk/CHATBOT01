@@ -37,7 +37,7 @@ public class PostcardMaker {
         if (bgImage == null) {
             try {
                 String kw = URLEncoder.encode(cleanPrompt + ", bright watercolor illustration art", StandardCharsets.UTF_8).replace("+", "%20");
-                String u1 = "https://" + "image.pollinations.ai/prompt/" + kw + "?width=880&height=360&nologo=true";
+                String u1 = "https://" + "image.pollinations.ai/prompt/" + kw + "?width=880&height=360&nologo=true&seed=" + java.util.concurrent.ThreadLocalRandom.current().nextInt(1, 999999999);
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(u1)).timeout(Duration.ofSeconds(18)).GET().build();
                 HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
                 if (resp.statusCode() == 200 && resp.body() != null && resp.body().length > 1500) {
@@ -331,8 +331,8 @@ public class PostcardMaker {
             try {
                 String cfUrl = "https://" + "api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/" + model;
                 String jsonBody = model.contains("flux")
-                    ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 4, \"seed\": " + java.util.concurrent.ThreadLocalRandom.current().nextInt(1, 999999999) + "}"
-                    : "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + ", \"seed\": " + java.util.concurrent.ThreadLocalRandom.current().nextInt(1, 999999999) + "}";
+                    ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 4}"
+                    : "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + "}";
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
                         .header("Content-Type", "application/json")
