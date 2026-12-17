@@ -332,7 +332,7 @@ public class PostcardMaker {
                 String cfUrl = "https://" + "api.cloudflare." + "com/client/v4/accounts/" + cfAcc + "/ai/run/" + model;
                 String jsonBody = model.contains("flux")
                     ? "{\"prompt\": \"" + safeEn + "\", \"steps\": 4}"
-                    : "{\"prompt\": \"" + safeEn + "\", \"width\": 1024, \"height\": 576}";
+                    : "{\"prompt\": \"" + safeEn + "\", \"width\": " + w + ", \"height\": " + h + "}";
                 HttpRequest req = HttpRequest.newBuilder().uri(URI.create(cfUrl))
                         .header("Authorization", "Bearer " + cfToken)
                         .header("Content-Type", "application/json")
@@ -411,7 +411,7 @@ public class PostcardMaker {
 
         // Du phong 2 lop (flux -> turbo) neu Cloudflare het quota trong ngay
         if (img == null) {
-            String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + "" + (enPrompt.contains("no people") ? "" : ", commercial product photography, no people, no humans") + ", safe for work, highly detailed, 8k masterpiece";
+            String shortEn = enPrompt.split(",")[0].replaceAll("[^a-zA-Z0-9 ]", " ").trim() + "" + (enPrompt.contains("no people") ? "" : ", " + (outputFileName != null && outputFileName.startsWith("orig_") ? "commercial product photography, no people, no humans" : "breathtaking fantasy illustration, radiant golden sunlight, intricate details, vibrant rich colors") + "") + ", safe for work, highly detailed, 8k masterpiece";
             if (shortEn.length() > 200) shortEn = shortEn.substring(0, 200);
                 String[] models = {"flux", "turbo", "flux"};
             for (int i = 0; i < models.length; i++) {
