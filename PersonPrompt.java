@@ -1,5 +1,53 @@
+import java.util.concurrent.ThreadLocalRandom;
+
 public class PersonPrompt {
     public static String enhance(String enBase) {
-        return enBase.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim() + ", fully clothed in an intricate full-length tunic, robe, and layered flowing garments covering chest and legs matching the character theme, wide angle full-length body shot from head to shoes, small full figure standing far from camera, expansive scenery, no close-up, no headshot, no portrait, " + ((enBase.toLowerCase().contains("3d") || enBase.contains("[STYLE_3D]")) ? "3D Pixar Disney animation style, 3D CGI animated character, stylized 3D digital art, vibrant volumetric 3D rendering, smooth sculpted textures," : "masterpiece anime fantasy digital painting, Makoto Shinkai and Kyoto Animation luminous lighting, ethereal glowing halo, floating light particles, intricate flowing hair and silk dress,") + " " + new String[]{"dramatic low-angle full body shot looking upward", "cinematic wide-angle full-length shot from a distance", "dynamic three-quarter angle full body view in the breeze", "elevated panoramic perspective looking down at full figure", "dramatic side-profile full body silhouette with backlighting", "sweeping diagonal composition full-length shot", "serene eye-level wide full body framing", "majestic over-the-shoulder wide perspective", "ultra-wide environmental shot showing full figure in vast scenery", "graceful walking pose in wide full-length shot", "radiant backlit full body rim-light shot from head to toe", "cinematic low-horizon wide shot with expansive sky"}[java.util.concurrent.ThreadLocalRandom.current().nextInt(12)] + ", " + new String[]{"golden sunrise over a vast sea of clouds, warm morning sunbeams", "starry twilight sky with silver crescent moonlight and glowing fireflies", "heavenly blooming cherry blossom garden bathed in soft morning sunlight", "dreamy pastel pink and purple sunset with floating sakura petals", "radiant crystal sanctuary under a glowing green and violet aurora sky", "majestic floating sky islands with waterfalls and rainbow mist", "enchanted glowing forest at dusk with luminescent blue butterflies", "grand marble celestial temple with golden pillars and divine light rays", "serene sunset beach with shimmering golden waves and pastel clouds", "magical snowy winter wonderland with sparkling ice crystals and warm lantern glow", "vibrant autumn maple grove with falling golden leaves and warm afternoon light", "dramatic crimson and gold sunset horizon with billowing cumulus clouds", "tranquil lotus pond under a glowing full moon with soft mist", "mystical waterfall oasis surrounded by glowing crystals and lush ferns", "royal rose garden archway with golden hour lens flare and floating petals", "ethereal cloud staircase leading up to a radiant celestial gate", "soft dreamy pastel morning mist over rolling lavender fields", "ancient golden palace courtyard at sunset with towering columns", "underwater coral kingdom bathed in shimmering turquoise sunbeams", "celestial observatory balcony overlooking a vibrant spiral galaxy", "sunlit bamboo forest with drifting golden leaves and serene atmosphere", "fairytale castle on a misty cliffside under a pastel rainbow sky", "glowing lantern festival night sky with warm golden bokeh lights", "majestic snow-capped mountain peak above golden clouds at dawn", "mystical ancient ruins overgrown with glowing luminous flowers"}[java.util.concurrent.ThreadLocalRandom.current().nextInt(25)] + ", natural anatomy, safe for work, cinematic lighting, highly detailed, 8k masterpiece, no text, no watermark";
+        if (enBase == null) enBase = "";
+        boolean is3D = enBase.toLowerCase().matches(".*\\b3d\\b.*") || enBase.contains("[STYLE_3D]");
+        String clean = enBase.replace("[STYLE_3D]", "").replace("[STYLE_2D]", "").trim();
+        String low = clean.toLowerCase();
+
+        // Chuan hoa thien su sang tao hinh thanh thoat giong tam 2 (tru khi khach ghi ro nam/sa nga)
+        if (low.contains("angel") && !low.matches(".*\\b(boy|man|male|prince|king|guy|fallen)\\b.*")) {
+            clean = clean.replaceAll("(?i)\\bangel\\b", "graceful ethereal angel maiden with soft wavy flowing hair, large intricately detailed white feathered wings, and a delicate glowing golden halo");
+            low = clean.toLowerCase();
+        }
+
+        // Kiem tra xem khach da tu nhap tu the chua (ngoi, nam, bay, quy, dung, buoc di...)
+        boolean hasUserPose = low.matches(".*\\b(sit|sitting|seated|lie|lying|reclining|fly|flying|soaring|kneel|kneeling|walk|walking|dance|dancing|stand|standing|crouch|crouching)\\b.*");
+
+        String[] gracefulPoses = {
+            "sitting gracefully on an ornate marble stone ledge draped with blooming white roses",
+            "standing serenely in a full-length pose gazing gently downward with soft breeze in hair",
+            "reclining elegantly amidst a bed of white lilies and glowing morning mist",
+            "floating gently above sunlit clouds with wings softly spread",
+            "walking gracefully along a classical white marble colonnade bathed in golden sunbeams",
+            "sitting peacefully beside a tranquil reflective pond surrounded by white blossoms",
+            "kneeling softly in a sunlit flower meadow with hands clasped gently",
+            "standing in a graceful three-quarter profile looking out over misty celestial temples"
+        };
+
+        String[] classicalScenes = {
+            "overlooking misty golden clouds and classical white marble celestial temples in soft warm morning sunlight",
+            "surrounded by blooming white garden roses, ivy vines, and soft diffused heavenly light",
+            "bathed in warm ivory and golden hour sunbeams with floating luminous dust motes",
+            "in an ancient marble courtyard with soft pastel dawn clouds and gentle mist",
+            "amidst a serene sunlit garden of white blossoms with soft atmospheric depth",
+            "against a luminous cream and gold sky with delicate floating feathers and warm glow"
+        };
+
+        String posePart = hasUserPose ? "" : (", " + gracefulPoses[ThreadLocalRandom.current().nextInt(gracefulPoses.length)]);
+        String scenePart = classicalScenes[ThreadLocalRandom.current().nextInt(classicalScenes.length)];
+
+        String stylePart = is3D
+            ? "3D CGI stylized animation render, soft volumetric cinematic lighting, smooth sculpted textures"
+            : "ethereal classical fantasy fine-art digital painting, photorealistic delicate facial features, soft warm heavenly morning sunlight, luminous ivory and golden cream color palette, gossamer layered silk chiffon gown, intricate realistic textures, soft diffused glow";
+
+        return stylePart
+            + ", wide full-length framing showing flowing garments and graceful posture, no close-up, no headshot, no cropped body, "
+            + clean
+            + posePart
+            + ", " + scenePart
+            + ", fully clothed in modest flowing floor-length layered silk attire, masterpiece, 8k, no text, no watermark";
     }
 }
