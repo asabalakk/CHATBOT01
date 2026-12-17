@@ -318,7 +318,7 @@ public class PostcardMaker {
         int w = isWide ? 1024 : 832;
         int h = isWide ? 576 : 1152;
 
-        String safeEn = "no people, no humans, no couple, no wedding, " + (enPrompt == null ? "" : enPrompt).replaceAll("[\\r\\n\\t]+", " ").replaceAll("[^a-zA-Z0-9 .,\\-]", " ").replaceAll(" +", " ").trim();
+        String safeEn = (enPrompt == null ? "" : enPrompt).replaceAll("[\\r\\n\\t]+", " ").replaceAll("[^a-zA-Z0-9 .,\\-]", " ").replaceAll(" +", " ").trim();
         if (safeEn.length() > 700) safeEn = safeEn.substring(0, 700);
         if (safeEn.isEmpty()) safeEn = "cute pastel pink bubble tea shop banner background, 8k";
 
